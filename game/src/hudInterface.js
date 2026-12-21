@@ -134,10 +134,10 @@ export function renderStationPanel(root, state, dispatch, store) {
   if (st === 3) {
     root.append(div('panel banner', state.manometerSeen && state.cardApplied
       ? 'LOCK 2 · CLUE CHAIN: <b>MANO 47</b> + <b>CARD 29</b>' : 'LOCK 2 · TELEGRAPH KEYPAD'));
-    const p = div('station-panel'); p.style.cssText = 'left:64px;top:80px;width:1152px;padding:0;display:flex;gap:22px;align-items:flex-start';
+    const p = div('station-panel'); p.style.cssText = 'left:92px;top:80px;width:1096px;padding:0;display:flex;gap:18px;align-items:flex-start';
     const left = div('panel machine'); left.style.padding = '10px';
-    left.append(face(560, 760, (g, w, h) => paintManometer(g, w, h, state.specimenOpen), 332, 450));
-    const mid = div('panel machine'); mid.style.cssText = 'padding:12px 18px;width:352px';
+    left.append(face(560, 760, (g, w, h) => paintManometer(g, w, h, state.specimenOpen), 318, 431));
+    const mid = div('panel machine'); mid.style.cssText = 'padding:10px 16px;width:344px';
     mid.innerHTML = `<h2 style="font-size:24px;letter-spacing:2.5px;color:#F2A93B;text-align:center">TELEGRAPH KEYPAD</h2>
       <div style="background:#0a1214;border:3px solid #C99944;margin:10px 4px 14px;padding:4px 0 8px;text-align:center;
        font-family:'IBM Plex Mono';font-size:68px;letter-spacing:14px;color:${state.lock2 ? '#9fd3c2' : '#ffb45e'};
@@ -158,7 +158,7 @@ export function renderStationPanel(root, state, dispatch, store) {
     const right = div('panel machine'); right.style.padding = '10px';
     const haveCard = state.items.includes('punch-card'); // no card in hand, no card on screen
     right.append(state.cardApplied
-      ? face(640, 560, (g, w, h) => drawTideChartMatrix(g, w, h, true), 332, 290)
+      ? face(640, 560, (g, w, h) => drawTideChartMatrix(g, w, h, true), 318, 278)
       : face(640, 560, (g, w, h) => { plate(g, 4, 4, w - 8, h - 8, '#24383c');
           if (haveCard) { caption(g, 'PUNCH CARD', w/2, 70, 46, P.amber, 5);
             g.save(); g.translate(150, 150); g.scale(2.1, 2.1); paintItemIcon(g, 'punch-card'); g.restore();
@@ -166,7 +166,7 @@ export function renderStationPanel(root, state, dispatch, store) {
           else { caption(g, 'RELAY BOX', w/2, 70, 46, P.amber, 5);
             pen(g, '#C99944', 6); g.strokeRect(w*.22, h*.26, w*.56, h*.42);
             caption(g, 'SEALED', w/2, h*.47, 58, P.chalk, 4);
-            mono(g, 'FOUR DIGITS · TWO SOURCES', w/2, h-70, 28, P.chalk); } }, 332, 290));
+            mono(g, 'FOUR DIGITS · TWO SOURCES', w/2, h-70, 28, P.chalk); } }, 318, 278));
     right.insertAdjacentHTML('beforeend',
       `<div class="sub" style="padding:4px 6px;font-size:15px">${state.cardApplied
         ? 'CARD OVER MATRIX · TWO WINDOWS ONLY'
@@ -180,11 +180,11 @@ export function renderStationPanel(root, state, dispatch, store) {
   if (st === 6) {
     root.append(div('panel banner',
       `LOCK 3 · BULKHEAD &nbsp;<span class="g">${state.water >= 3 ? '3.0M SEAL READY' : 'SEAL DRY'}</span>`));
-    const p = div('station-panel'); p.style.cssText = 'left:64px;top:78px;width:1152px;padding:0;display:flex;gap:22px;align-items:flex-start';
+    const p = div('station-panel'); p.style.cssText = 'left:92px;top:78px;width:1096px;padding:0;display:flex;gap:18px;align-items:flex-start';
     const left = div('panel machine'); left.style.cssText = 'padding:8px;display:flex;gap:14px';
-    const hf = face(760, 760, (g, w, h) => paintHatchFace(g, w, h, state.rings, state.escaped), 442, 442);
+    const hf = face(760, 760, (g, w, h) => paintHatchFace(g, w, h, state.rings, state.escaped), 420, 420);
     hf.classList.add('hatch-face'); left.append(hf);
-    const ctl = el('div'); ctl.style.width = '292px';
+    const ctl = el('div'); ctl.style.width = '280px';
     ctl.innerHTML = `<h2 style="font-size:24px;letter-spacing:2px;color:#F2A93B">FOUR TUMBLERS</h2>
       <div class="sub">${state.plateSeen ? '4,000 combinations. The room knows.'
         : 'Unlabelled iron. The keeper engraved the names somewhere dry.'}<br>W/S ring · A/D turn</div>`;
@@ -202,10 +202,10 @@ export function renderStationPanel(root, state, dispatch, store) {
     ctl.append(rings);
     const wr = div('row'); wr.style.marginTop = '14px';
     const wheel = btn('TURN THE WHEEL', 'wheel', undefined, state.water >= 3 ? 'teal' : 'red');
-    wheel.style.cssText = 'font-size:19px;padding:13px 18px;width:100%';
+    wheel.style.cssText = 'font-size:19px;padding:11px 18px;width:100%';
     wr.append(wheel); ctl.append(wr);
     left.append(ctl);
-    const right = div('panel machine'); right.style.cssText = 'padding:12px 16px;width:318px';
+    const right = div('panel machine'); right.style.cssText = 'padding:10px 14px;width:306px';
     right.append(face(420, 400, (g, w, h) => {
       plate(g, 4, 4, w - 8, h - 8, '#1d3236');
       caption(g, 'SEAL PRESSURE', w / 2, 40, 36, P.amber, 3);
@@ -233,7 +233,7 @@ export function renderStationPanel(root, state, dispatch, store) {
       });
       ['1','2','SEAL'].forEach((l,i)=>mono(g,l,258+i*56,368,19,P.horizon));
       rect(g, 'rgba(255,255,255,.35)', x+12,y0+14,7,y1-y0-28); rect(g, P.brass, x-6,y0-10,74,14); g.fillRect(x-6,y1-2,74,14);
-    }, 294, 280));
+    }, 278, 265));
     right.insertAdjacentHTML('beforeend',
       `<div style="border:2px solid #C99944;background:#101B1E;padding:10px 14px;margin-top:12px">
         <div style="font-size:22px;letter-spacing:2px;color:#F2A93B"><span class="hint-lamp ${hs.unlocked ? 'on' : ''}"></span> STALL MONITOR</div>

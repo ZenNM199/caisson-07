@@ -26,6 +26,10 @@ export function hintStatus(state, now = performance.now()) {
   const unlocked = (stall >= 90 || state.failures >= 5) && state.hintTier < 3;
   return { stall: Math.floor(stall), unlocked: unlocked && sinceHint >= 45, gated: unlocked, wait: Math.max(0, Math.ceil(45 - sinceHint)) };
 }
+export function recordProgressMilestone(state, now = performance.now()) {
+  state.lastProgressAt = now; state.failures = 0; state.hintTier = 0;
+}
+export function recordLockMistake(state) { state.failures += 1; }
 export function requestTieredHint(state, now = performance.now()) {
   const st = hintStatus(state, now);
   if (!st.unlocked || state.hintTier >= 3) return null; // three tiers, never a fourth charge

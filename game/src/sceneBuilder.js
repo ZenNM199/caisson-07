@@ -48,7 +48,7 @@ const painted = (w, h, fn, tr) => basic(canvasTexture(w, h, fn), tr);
 const torus = (m, ...a) => new Mesh(new TorusGeometry(...a), m);
 const ball = (m, ...a) => new Mesh(new SphereGeometry(...a), m);
 const round = (m, ...a) => new Mesh(new CircleGeometry(...a), m);
-function glowSprite(list) { // one additive halo for lamps and the lighthouse alike
+function glowSprite(list) {
   return new THREE.Sprite(new THREE.SpriteMaterial({
     map: canvasTexture(128, 128, (c) => rect(c, radial(c, 64, 64, 2, 64, 64, 64, list), 0, 0, 128, 128)),
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
@@ -63,7 +63,7 @@ export function buildCaissonArchitecture(scene, tex, refs) {
   const steel = mat('#39565a', .62, .45, tex.steel);
   const darkSteel = mat('#263B3E', .6, .5);
   const iron = mat('#1d3236', .55, .55);
-  const brass = mat('#f4cd8a', .36, .72, tex.brass); // brushed patina, kept saturated under the sodium lamps
+  const brass = mat('#f4cd8a', .36, .72, tex.brass);
   const copper = mat('#a96a3f', .38, .85);
   const verd = mat('#4C9A86', .5, .4);
   const rust = mat('#C94B34', .7, .25);
@@ -87,7 +87,7 @@ export function buildCaissonArchitecture(scene, tex, refs) {
       for (let x = 0; x <= w; x += 16) { const y = h * fy + sin(x / 90) * 6;
         x ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke();
     }
-    for (let x = 60; x < w; x += 342) { // riveted steel columns + wet shadows
+    for (let x = 60; x < w; x += 342) {
       rect(c, 'rgba(20,36,40,.55)', x + 26, 0, 34, h);
       rect(c, '#2c4447', x, 0, 30, h);
       rect(c, 'rgba(201,153,68,.7)', x + 30, 0, 4, h);
@@ -99,11 +99,11 @@ export function buildCaissonArchitecture(scene, tex, refs) {
     wear(c, w, h, 900);
   });
   plane(g, 14, 8.8, basic(backTex), 0, 4.4, -5.5);
-  tex.concrete.repeat.set(2, 1); // wet formwork bays, tide-stained at the foot
+  tex.concrete.repeat.set(2, 1);
   const sideM = mat('#c9d8d0', .88, .04, tex.concrete);
   plane(g, 11, 8.8, sideM, -7, 4.4, 0, PI / 2);
   plane(g, 11, 8.8, sideM, 7, 4.4, 0, -PI / 2);
-  const ceil = plane(g, 14, 11, mat('#66766f', .9, .04, tex.concrete), 0, 8.8, 0); // ribbed concrete dome
+  const ceil = plane(g, 14, 11, mat('#66766f', .9, .04, tex.concrete), 0, 8.8, 0);
   ceil.rotation.x = PI / 2;
   for (const z of [-5.2, -2.6, 0, 2.6, 5.0]) {
     const rib = torus(iron, 7.6, .13, 10, 42, PI);
@@ -113,8 +113,8 @@ export function buildCaissonArchitecture(scene, tex, refs) {
   }
   for (const x of [-6.8, -3.4, 3.4, 6.8]) pipe(g, [x, 8.55, -5.4], [x, 8.55, 5.2], .07, copper);
   const floorTex = tex.floorplate;
-  floorTex.repeat.set(1.5, 1.5); // tread plate at boot scale, not carpet
-  const floorM = mat('#a9b6a4', .46, .26, floorTex); // wet steel: no envmap, so no mirror metalness
+  floorTex.repeat.set(1.05, 1.05);
+  const floorM = mat('#626f64', .5, .26, floorTex);
   const base = plane(g, 14, 11, mat('#33504f', .8, .2, tex.tile), 0, 0, 0); base.rotation.x = -PI / 2;
   const wellFloor = plane(g, 6.4, 4.8, floorM, 0, .02, 1.2); wellFloor.rotation.x = -PI / 2;
   refs.floorPlate = plane(g, 3.4, 1.55, painted(1024, 470, paintFloorPlate), 0, .06, 1.15);
@@ -125,7 +125,7 @@ export function buildCaissonArchitecture(scene, tex, refs) {
       c.fillStyle = ['#243f42','#2c4a4a','#1f3a3e','#33524c'][Math.floor(Math.abs(sin(x*9.1+y*5.3))*3.9)];
       c.beginPath(); c.roundRect(x+3, y+3, 58, 39, 6); c.fill();
       rect(c, 'rgba(185,207,201,.14)', x+6, y+6, 52, 9); }
-    const gr = linear(c, 0, 0, 0, h, [[0, 'rgba(220,231,225,.16)'], [1, 'rgba(10,40,46,.62)']]); // wet sheen deepening down
+    const gr = linear(c, 0, 0, 0, h, [[0, 'rgba(220,231,225,.16)'], [1, 'rgba(10,40,46,.62)']]);
     rect(c, gr, 0, 0, w, h);
     for (const [fy, col, lw] of [[.18,'rgba(201,75,52,.95)',9],[.52,'rgba(229,247,242,.95)',8],[.80,'rgba(76,200,180,.8)',6]]) {
       pen(c, col, lw); c.beginPath(); // old tide lines + foam scum
@@ -148,7 +148,7 @@ export function buildCaissonArchitecture(scene, tex, refs) {
     cyl(g, .08, .1, 2.2, iron, sx * 3.7, 1.1, -2.4 + i * 1.7);
     pipe(g, [sx * 3.7, .6, -2.4 + i * 1.7], [sx * 4.6, 2.1, -2.4 + i * 1.7], .045, iron);
   }
-  for (let i = 0; i < 7; i++) box(g, .07, .03, 2.1, brass, -2.4 + i * .8, 3.52, -4.4); // balcony tread strips
+  for (let i = 0; i < 7; i++) box(g, .07, .03, 2.1, brass, -2.4 + i * .8, 3.52, -4.4);
   for (const x of [-2.78, 2.78]) { cyl(g, .11, .14, .55, iron, x, 3.78, -2.95);
     const cap = ball(brass, .13, 14, 10);
     place(g, cap, x, 4.08, -2.95); }
@@ -168,7 +168,7 @@ export function buildCaissonArchitecture(scene, tex, refs) {
     for (let i = 0; i <= n; i++) cyl(g, .032, .032, h, iron,
       a[0] + (b[0] - a[0]) * i / n, a[1] + h / 2, a[2] + (b[2] - a[2]) * i / n);
   };
-  rail([-3.45, 2.3, .1], [-3.45, 2.3, 3.6]); // staff gate open at the back
+  rail([-3.45, 2.3, .1], [-3.45, 2.3, 3.6]);
   rail([3.45, 2.3, -1.2], [3.45, 2.3, 3.6]);
   rail([-3.45, 2.3, 3.85], [-1.5, 2.3, 3.85], .8);
   rail([1.5, 2.3, 3.85], [3.45, 2.3, 3.85], .8);
@@ -206,11 +206,11 @@ export function buildCaissonArchitecture(scene, tex, refs) {
       c.globalCompositeOperation = 'destination-out';
       const f = linear(c, 0, 0, 0, 256, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.92)']]);
       rect(c, f, 0, 0, 128, 256); }) }), -2.7, 4.5, -2.7);
-  shaft.rotation.x = -1.02; shaft.rotation.z = .10; // storm light falling to the well
+  shaft.rotation.x = -1.02; shaft.rotation.z = .10;
   for (const [x, z, r] of [[-4.6, 4.5, 1.0], [4.4, 4.8, 1.2], [-5.3, 1.4, .8], [5.6, -.6, .9], [0, -2.0, 1.3]]) {
     const pd = new Mesh(new THREE.CircleGeometry(r, 26), new MeshBasicMaterial({
       color: '#1d5652', transparent: true, opacity: .22, depthWrite: false }));
-    pd.rotation.x = -PI / 2; pd.scale.y = .55; place(g, pd, x, 2.31, z); } // seawater underfoot
+    pd.rotation.x = -PI / 2; pd.scale.y = .55; place(g, pd, x, 2.31, z); }
   plane(g, 1.5, .8, painted(512, 280, (c, w, h) =>
     paintSign(c, w, h, [['DANGER', 86, P.rust], ['HIGH WATER 3.0M', 52, P.chalk]])), -6.9, 5.6, 2.2, PI / 2);
   return g;
@@ -238,16 +238,16 @@ export function buildExteriorStormSea(scene, tex, refs) {
   place(g, arch2, -3.5, 5.7, -5.2);
   box(g, .2, 3.4, .16, iron, -5.65, 4.05, -5.32); box(g, .2, 3.4, .16, iron, -1.35, 4.05, -5.32);
   box(g, 4.7, .2, .34, iron, -3.5, 2.36, -5.28); box(g, 4.7, .07, .4, brass, -3.5, 2.5, -5.28);
-  for (const dx of [-1.98, 1.98]) box(g, .07, 3.6, .07, iron, -3.5 + dx, 4.3, -5.3); // edge posts only
+  for (const dx of [-1.98, 1.98]) box(g, .07, 3.6, .07, iron, -3.5 + dx, 4.3, -5.3);
   box(g, 4.2, .06, .07, iron, -3.5, 3.05, -5.3);
   for (const [x, y, r] of [[5.95, 6.7, .58], [-6.45, 7.6, .45]]) {
     const ring = torus(brass, r, .09, 10, 30);
     place(g, ring, x, y, -5.34);
-    const glass = new Mesh(new CircleGeometry(r, 30), basic(tex.storm)); // squall and sea in the porthole
+    const glass = new Mesh(new CircleGeometry(r, 30), basic(tex.storm));
     place(g, glass, x, y, -5.4);
   }
   refs.beacon = glowSprite([[0, 'rgba(255,235,180,1)'], [.35, 'rgba(242,169,59,.55)'], [1, 'rgba(242,169,59,0)']]);
-  place(g, refs.beacon, -2.07, 6.80, -5.22); // IN the scene, in the lamp room
+  place(g, refs.beacon, -2.07, 6.80, -5.22);
   refs.beaconBeam = plane(g, 3.9, 1.2, new MeshBasicMaterial({ transparent: true,
     depthWrite: false, side: THREE.DoubleSide,
     map: canvasTexture(256, 96, (c) => { const r = linear(c, 256, 0, 0, 0, [[0, 'rgba(214,104,8,.98)'], [.55, 'rgba(232,130,18,.72)'], [1, 'rgba(242,169,59,0)']]);
@@ -281,7 +281,7 @@ function gaugeCluster(g, refs, x, y, z, ry) {
 export function buildLockAssemblies(scene, tex, refs, state) {
   const g = new Group(); scene.add(g);
   const { iron, brass, copper, verd, rust, darkSteel } = refs.mats;
-  const woodM = mat('#a87c52', .75, .05, tex.wood);
+  const woodM = mat('#77572f', .8, .05, tex.wood);
   // ---- LOCK 1 sluice: pedestal, huge wheel, dial, lever, sight tube
   const sluice = group(g, -5.35, 2.3, .55, .42);
   box(sluice, 1.25, .22, .95, iron, 0, .11, 0);
@@ -292,10 +292,10 @@ export function buildLockAssemblies(scene, tex, refs, state) {
   const dial = round(basic(refs.dialTex.t, true), .52, 36);
   place(sluice, dial, -.08, 1.55, .24);
   refs.valveWheel = group(sluice, -.08, 1.55, .42);
-  const rim = torus(rust, .62, .045, 12, 40); refs.valveWheel.add(rim);
+  const rim = torus(rust, .62, .038, 12, 40); refs.valveWheel.add(rim);
   const rim2 = torus(brass, .62, .022, 8, 40); rim2.position.z = .05; refs.valveWheel.add(rim2);
-  for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2;
-    const sp = cyl(refs.valveWheel, .024, .024, .60, rust, cos(a) * .31, sin(a) * .31, 0);
+  for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2 + .26;
+    const sp = cyl(refs.valveWheel, .018, .018, .60, rust, cos(a) * .31, sin(a) * .31, 0);
     sp.rotation.z = a - PI / 2;
     const knob = ball(brass, .06, 14, 10);
     knob.position.set(cos(a) * .62, sin(a) * .62, .09); refs.valveWheel.add(knob); }
@@ -320,9 +320,9 @@ export function buildLockAssemblies(scene, tex, refs, state) {
   cyl(pil, .13, .15, .2, brass, .60, .02, .06); cyl(pil, .13, .11, .2, brass, .60, 3.36, .06);
   refs.sightBuoy = ball(rust, .1, 14, 10);
   place(pil, refs.sightBuoy, .60, .1, .06);
-  pipe(g, [-2.42, .25, -1.02], [-3.6, .25, -.6], .06, copper); // communicating leg to the well
-  gaugeCluster(g, refs, -6.5, 4.5, -.6, PI / 2.4);
-  const desk = group(g, 4.85, 2.3, 2.75, -.55);
+  pipe(g, [-2.42, .25, -1.02], [-3.6, .25, -.6], .06, copper);
+  gaugeCluster(g, refs, -6.22, 4.5, -.6, PI / 2.4);
+  const desk = group(g, 4.66, 2.3, 2.75, -.55);
   box(desk, 2.3, .12, 1.1, woodM, 0, .92, 0);
   box(desk, 2.15, .72, .95, mat('#4a5d57', .6, .3, tex.steel), 0, .48, -.04);
   for (const dx of [-.72, 0, .72]) {
@@ -345,7 +345,7 @@ export function buildLockAssemblies(scene, tex, refs, state) {
     pan.material = brass;
   }
   refs.deskWeight = cyl(bal, .09, .11, .16, darkSteel, .5, .55, 0); refs.deskWeight.visible = false;
-  cyl(desk, .13, .17, .06, brass, -1.02, 1.0, .38); // lamp low, front corner: keypad stays clear
+  cyl(desk, .13, .17, .06, brass, -1.02, 1.0, .38);
   pipe(desk, [-1.02, 1.0, .38], [-.92, 1.34, .30], .024, brass);
   const dshade = cyl(desk, .055, .20, .19, mat('#1f6a58', .35, .5), -.88, 1.38, .28, 22);
   dshade.rotation.z = .5;
@@ -400,7 +400,7 @@ export function buildLockAssemblies(scene, tex, refs, state) {
   refs.matrixTex = dynTexture(640, 560);
   box(g, 1.34, 1.2, .1, mat('#4a3a22', .7, .1), 3.15, 4.55, -5.42);
   plane(g, 1.26, 1.12, basic(refs.matrixTex.t), 3.15, 4.55, -5.35);
-  const baro = group(g, -6.05, 3.7, -3.85, .62);
+  const baro = group(g, -5.82, 3.7, -3.85, .62);
   box(baro, 1.05, .14, .6, woodM, 0, -.62, 0);
   for (const dx of [-.45, .45]) box(baro, .09, 1.15, .5, woodM, dx, -1.2, 0);
   box(baro, 1.0, 1.18, .42, mat('#4a3a22', .65, .15, tex.wood), 0, 0, -.06);
@@ -419,18 +419,18 @@ export function buildLockAssemblies(scene, tex, refs, state) {
       paintStormSea(c, w, h, 0, false);
       const gr = radial(c, w * .62, h * .30, 30, w / 2, h / 2, w * .66, [[0, 'rgba(255,242,205,.9)'], [1, 'rgba(255,242,205,0)']]);
       rect(c, gr, 0, 0, w, h);
-      c.fillStyle = '#54706e'; c.beginPath(); // cliff face the caisson is cut into
+      c.fillStyle = '#2c4447'; c.beginPath();
       c.moveTo(w * .52, h); c.lineTo(w * .60, h * .55); c.lineTo(w * .72, h * .22);
       c.lineTo(w, 0); c.lineTo(w, h); c.fill();
       c.fillStyle = 'rgba(220,231,225,.55)';
       for (let i = 0; i < 26; i++) c.fillRect(w * .62 + (i * 67) % (w * .34), (i * 113) % h, 26 + i % 40, 5);
-      rect(c, '#2e4a4c', w * .18, h * .88, w * .64, h * .12); // stone sill platform
-      rect(c, '#C99944', w * .18, h * .88, w * .64, 7);
+      rect(c, '#2e4a4c', w * .18, h * .88, w * .64, h * .12);
+      rect(c, '#F2A93B', w * .18, h * .88, w * .64, 12);
       c.fillStyle = '#101B1E';
-      c.fillRect(w * .56, h * .06, 17, h * .84); c.fillRect(w * .73, h * .06, 17, h * .84);
+      c.fillRect(w * .56, h * .06, 26, h * .84); c.fillRect(w * .73, h * .06, 26, h * .84);
       for (let i = 0; i < 12; i++) { c.fillStyle = '#C99944';
-        c.fillRect(w * .56, h * (.10 + i * .068), w * .19, 11); }
-      for (let i = 0; i < 5; i++) { c.fillStyle = '#101B1E'; // wall ties
+        c.fillRect(w * .56, h * (.10 + i * .068), w * .205, 17); }
+      for (let i = 0; i < 5; i++) { c.fillStyle = '#101B1E';
         c.fillRect(w * .73, h * (.16 + i * .17), w * .09, 8); }
     }));
   beyond.position.z = -.12; bh.add(beyond);
@@ -441,19 +441,19 @@ export function buildLockAssemblies(scene, tex, refs, state) {
   const face = round(basic(refs.hatchTex.t, true), 1.52, 48);
   place(refs.hatchPivot, face, 1.52, 0, .095);
   const inner = new Mesh(new CircleGeometry(1.52, 48), painted(760,760,(c,w,h)=>{
-    disc(c, 380,380,378, '#466a68');
+    disc(c, 380,380,378, '#33504f');
     pen(c, '#C99944', 10);c.beginPath();c.arc(380,380,350,0,7);c.stroke();
     pen(c, 'rgba(16,27,30,.8)', 6);
     for(const r of [290,210,130]){c.beginPath();c.arc(380,380,r,0,7);c.stroke();}
     for(let i=0;i<12;i++){const a=i/12*PI*2;c.save();c.translate(380,380);c.rotate(a);
-      rect(c, '#1d3236', 120,-22,220,44);rect(c, '#C99944', 320,-22,18,44);c.restore();}
+      rect(c, '#16262a', 120,-22,185,44);rect(c, '#C99944', 290,-22,18,44);c.restore();}
     brassDisc(c,380,380,105,'#263B3E'); text(c,'07',380,380,84,'#F2A93B');
     caption(c,'CAISSON 07 · 1928',380,665,40,'#e9e2cc', 4); wear(c,w,h,180);
   }, true));
   inner.position.set(1.52,0,-.095); inner.rotation.y=PI; refs.hatchPivot.add(inner);
   refs.hatchWheel = group(refs.hatchPivot, 1.52, 0, .42);
   const hw = torus(iron, .36, .042, 12, 38); refs.hatchWheel.add(hw);
-  for (let i = 0; i < 5; i++) { const a = i / 5 * PI * 2;
+  for (let i = 0; i < 5; i++) { const a = i / 5 * PI * 2 + .31;
     const sp = cyl(refs.hatchWheel, .024, .024, .36, iron, cos(a) * .18, sin(a) * .18, 0);
     sp.rotation.z = a - PI / 2;
     const knob = ball(brass, .06, 14, 10);
@@ -478,8 +478,8 @@ export function buildLockAssemblies(scene, tex, refs, state) {
       c.clearRect(0, 0, 96, 96); text(c, n, 48, 52, 62, '#F2A93B'); }, true), x, 1.72, .16);
   });
   plane(g, 2.35, .44, painted(760, 150, (c, w, h) =>
-    paintSign(c, w, h, [['LOCK 3 · BULKHEAD', 76, P.amber]])), .35, 2.90, -2.42);
-  for (const x of [-.65, 1.35]) cyl(g, .035, .045, .75, iron, x, 2.45, -2.46);
+    paintSign(c, w, h, [['LOCK 3 · BULKHEAD', 76, P.amber]])), .35, 3.14, -2.42);
+  for (const x of [-.65, 1.35]) cyl(g, .035, .045, 1.0, iron, x, 2.62, -2.46);
   pipe(g, [-2.7, 2.42, -2.55], [2.7, 2.42, -2.55], .075, copper);
   for (const x of [-2.1, -1.25, 1.95, 2.55]) { const vw2 = torus(brass, .13, .028, 8, 20);
     place(g, vw2, x, 2.72, -2.5); cyl(g, .03, .03, .3, brass, x, 2.52, -2.53); }
@@ -496,15 +496,13 @@ export function buildLockAssemblies(scene, tex, refs, state) {
   refs.waterMat = createTidalWaterMaterial(tex.foam);
   refs.water = new Mesh(new THREE.PlaneGeometry(6.38, 4.78, 72, 54), refs.waterMat);
   refs.water.rotation.x = -PI / 2; place(g, refs.water, 0, 0, 1.2);
-  refs.buoy = group(g, -0.55, .3, .75, 0, 1.30);
+  refs.buoy = group(g, -0.30, .3, .75, 0, 1.30);
   const bb = cyl(refs.buoy, .42, .46, .34, mat('#C94B34', .45, .3), 0, 0, 0, 24);
-  cyl(refs.buoy, .44, .44, .12, mat('#e9e2cc', .6, .1), 0, .02, 0, 24);
+  cyl(refs.buoy, .44, .44, .12, mat('#263B3E', .6, .2), 0, .02, 0, 24);
   cyl(refs.buoy, .26, .30, .18, copper, 0, .26, 0, 22); cyl(refs.buoy, .06, .06, .16, brass, 0, .42, 0, 14);
-  cyl(refs.buoy, .025, .025, .26, brass, 0, .52, 0); // low lamp: never eats the LOCK 3 board
-  const blamp = ball(new MeshBasicMaterial({ color: '#F2A93B' }), .11, 16, 12);
+  cyl(refs.buoy, .025, .025, .26, brass, 0, .52, 0);
+  const blamp = ball(new MeshBasicMaterial({ color: '#F2A93B' }), .09, 16, 12);
   blamp.position.y = .68; refs.buoy.add(blamp);
-  const cage = torus(iron, .15, .018, 6, 18);
-  cage.position.y = .68; cage.rotation.x = PI / 2; refs.buoy.add(cage);
   plane(refs.buoy, .64, .20, painted(420, 150, (c, w, h) =>
     paintSign(c, w, h, [['TIDE GAUGE', 64, P.chalk]])), 0, .06, .47);
   refs.floatTube = new Group(); refs.floatTube.position.set(1.7, .3, .6);
@@ -548,20 +546,20 @@ export function buildLockAssemblies(scene, tex, refs, state) {
     for (const y of [2.45, 2.8, 3.15]) { const r = torus(iron, .35, .025, 6, 26);
       r.rotation.x = PI / 2; place(g, r, x, y, z); }
   }
-  const shelf = group(g, 6.38, 3.4, .4, -PI / 2);
+  const shelf = group(g, 6.18, 3.4, .4, -PI / 2);
   for (let s = 0; s < 3; s++) {
     box(shelf, 1.9, .07, .42, woodM, 0, s * .78, 0);
     for (let i = 0; i < 6; i++) {
       const hgt = .34 + ((i * 37 + s * 13) % 10) / 38;
       const jar = cyl(shelf, .085, .09, hgt, new THREE.MeshPhysicalMaterial({
-        color: ['#3a6a62', '#8a6a34', '#4a6266', '#7a4632'][(i + s) % 4],
-        transparent: true, opacity: .92, roughness: .15 }), -.78 + i * .31, s * .78 + hgt / 2 + .05, 0, 14);
+        color: ['#274f4a', '#6d5226', '#354e52', '#5f3626'][(i + s) % 4],
+        transparent: true, opacity: .97, roughness: .2 }), -.78 + i * .31, s * .78 + hgt / 2 + .05, 0, 14);
       cyl(shelf, .07, .07, .06, brass, -.78 + i * .31, s * .78 + hgt + .08, 0, 12);
     }
   }
   for (const dx of [-.95, .95]) box(shelf, .08, 2.3, .42, woodM, dx, .75, 0);
-  for (let i = 0; i < 4; i++) { const r = torus(mat('#a8905e', .95, 0), .42 - i * .05, .07, 8, 28); r.rotation.x = PI / 2; place(g, r, -4.05, 2.38 + i * .1, 3.15); }
-  const life = group(g, -6.6, 5.4, -2.6, PI / 2);
+  for (let i = 0; i < 4; i++) { const r = torus(mat('#a8905e', .95, 0), .42 - i * .05, .07, 8, 28); r.rotation.x = PI / 2; place(g, r, -3.82, 2.38 + i * .1, 2.92); }
+  const life = group(g, -6.32, 5.4, -2.6, PI / 2);
   life.add(torus(mat('#e9e2cc', .8, 0), .46, .14, 12, 32));
   for (let i = 0; i < 4; i++) { const a = i / 4 * PI * 2 + .4;
     const seg = torus(rust, .46, .145, 12, 8, .7);
@@ -572,7 +570,7 @@ export function buildLockAssemblies(scene, tex, refs, state) {
   const sou = cyl(coat, .30, .36, .12, mat('#c98f2e', .65, .05), 0, .28, 0, 18); sou.scale.z = .8;
   cyl(coat, .17, .19, .2, mat('#b57f24', .65, .05), 0, .4, 0, 16);
   refs.buoyChain = [];
-  for (let i = 0; i < 24; i++) { const l = torus(iron, .045, .016, 6, 12);
+  for (let i = 0; i < 24; i++) { const l = torus(iron, .036, .014, 6, 12);
     l.rotation.y = i % 2 ? 1.3 : 0; g.add(l); refs.buoyChain.push(l); }
   refs.hoverGlow = new THREE.Sprite(new THREE.SpriteMaterial({
     map: canvasTexture(160, 160, (c) => { pen(c, 'rgba(242,169,59,.95)', 7);
@@ -618,7 +616,7 @@ export function syncSceneWithPuzzleState(refs, state, shown, t, doorK = 0, tumbl
     b.position.set(1.52 + cos(a) * r, sin(a) * r, .14); });
   (refs.buoyChain || []).forEach((l, i) => { // catenary chain, buoy to west rail
     const k = i / 23, a = refs.buoy.position;
-    l.position.set(a.x - .3 + (-2.15 - a.x + .3) * k, a.y + .10 + (shown + .35 - a.y - .10) * k - sin(k * PI) * .28, .75 - k * 1.55); });
+    l.position.set(a.x - .3 + (-2.15 - a.x + .3) * k, a.y + .10 + (shown + .55 - a.y - .10) * k - sin(k * PI) * .34, .75 - k * 1.55); });
   refs.flywheel.rotation.x = t * (shown > .1 ? .7 : .12);
   const cyc = t % 7.5;
   const flash = [0, 1.5, 3.0].some(s => cyc > s && cyc < s + 1.05) ? 1 : 0;

@@ -25,8 +25,8 @@ export function createTidalWaterMaterial(foamTex) {
         return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }
       void main(){
         vec3 deep = vec3(0.035,0.255,0.285);
-        vec3 body = vec3(0.075,0.465,0.465);
-        vec3 shal = vec3(0.190,0.670,0.610);
+        vec3 body = vec3(0.045,0.40,0.42);
+        vec3 shal = vec3(0.12,0.56,0.52);
         vec3 foam = vec3(0.898,0.969,0.949);
         vec2 p = vW.xz;
         float n = noise(p*1.6 + uTime*0.22) * 0.6 + noise(p*5.0 - uTime*0.45) * 0.4;
@@ -36,16 +36,16 @@ export function createTidalWaterMaterial(foamTex) {
         float wave2 = sin((p.y+p.x*0.35)*8.5 + noise(p*2.6)*6.0 - uTime*2.6);
         float brk = smoothstep(0.26,0.68,noise(p*1.1+3.0));
         col += vec3(0.35,0.55,0.52) * (smoothstep(0.72,0.998,wave)*0.24 + smoothstep(0.80,0.998,wave2)*0.16) * brk;
-        col = mix(col, foam, smoothstep(0.80,1.06,wave + n*0.16) * brk * 0.48);
-        col = mix(col, deep, smoothstep(0.45,1.0,-wave) * 0.42); // trough shade: volume, not a flat pool
+        col = mix(col, foam, smoothstep(0.86,1.10,wave + n*0.16) * brk * 0.34);
+        col = mix(col, deep, smoothstep(0.35,1.0,-wave) * 0.55); // trough shade: volume, not a flat pool
         col = mix(col, foam, smoothstep(0.92,1.04,wave2 + n*0.08) * brk * 0.30);
         float lane = exp(-pow(abs(p.x + 1.1 + (p.y+1.0)*0.18),2.0)*0.55);
         float broken = smoothstep(0.35,0.9,noise(vec2(p.x*6.0,p.y*2.0+uTime*0.8)));
-        col += vec3(0.62,0.72,0.70) * lane * broken * 0.78;
+        col += vec3(0.50,0.62,0.60) * lane * broken * 0.62;
         float lamp = exp(-pow(abs(p.x - 0.35),2.0)*2.6) + exp(-pow(abs(p.x - 2.4),2.0)*2.6);
         col += vec3(0.95,0.60,0.18) * lamp * smoothstep(0.74,0.97,noise(vec2(p.x*10.0,p.y*3.0-uTime*1.6))) * 0.48;
         col += vec3(0.72,0.90,0.88) * smoothstep(0.92,1.0,noise(p*24.0 + uTime*1.5)) * 0.26;
-        float bd = length((p - vec2(-0.55,0.75)) * vec2(1.0,1.35)); // rings off the gauge buoy
+        float bd = length((p - vec2(-0.30,0.75)) * vec2(1.0,1.35)); // rings off the gauge buoy
         col = mix(col, foam, smoothstep(0.05,0.0,abs(fract(bd*2.4 - uTime*0.4)-0.5)/2.4) * exp(-bd*1.6) * 0.6);
         vec2 e = min(vUv, 1.0 - vUv);
         float edge = min(e.x * 6.4, e.y * 4.8);
@@ -53,9 +53,9 @@ export function createTidalWaterMaterial(foamTex) {
         float men = smoothstep(0.20, 0.03, edge + (n-0.5)*0.12);
         float rafts = texture2D(uFoam, p*0.42 + vec2(uTime*0.006, -uTime*0.004)).r;
         float rafts2 = texture2D(uFoam, p*0.13 - vec2(uTime*0.003, uTime*0.002)).r;
-        col = mix(col, foam, smoothstep(0.38, 0.92, rafts) * brk * 0.38); // foam riding the swell
+        col = mix(col, foam, smoothstep(0.48, 0.98, rafts) * brk * 0.26); // foam riding the swell
         float lace = smoothstep(0.55, 0.06, edge) * smoothstep(0.06, 0.66, rafts*0.75 + rafts2*0.45);
-        col = mix(col, foam, clamp(men*0.75 + lace*0.35, 0.0, 1.0));
+        col = mix(col, foam, clamp(men*0.55 + lace*0.28, 0.0, 1.0));
         gl_FragColor = vec4(col, 0.94);
       }`,
   });

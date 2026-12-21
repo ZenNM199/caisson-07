@@ -6,7 +6,7 @@ import { createTideController, commandSluiceNotch, stepWaterLevel } from './tide
 import { createSluiceDial, createTelegraphKeypad, createBulkheadTumbler,
   stepDetentAnimations, stepBulkheadDoor, turnDial, turnRing,
   pressTelegraphKey, stepKeypadKey } from './lockMechanisms.js';
-import { createStallHintDirector, requestTieredHint, hintStatus } from './hintDirector.js';
+import { createStallHintDirector, requestTieredHint, hintStatus, recordLockMistake } from './hintDirector.js';
 import { createInventoryStore, collectRoomItem, selectInventorySlot,
   inspectAndDisassembleItem } from './inventorySystem.js';
 import { STATIONS } from './roomLayout.js';
@@ -173,7 +173,7 @@ export function dispatchRoomAction(G, act, arg) {
       playLever(A); G.leverT0 = performance.now();
       const before = s.water;
       const refusal = commandSluiceNotch(G.tide, s.dialNotch);
-      if (refusal) { s.failures += 1; playLockVerdict(A, false); return done(refusal, 4600); }
+      if (refusal) { recordLockMistake(s); playLockVerdict(A, false); return done(refusal, 4600); }
       playTideSurge(A); progress(s, 'tide:' + s.water);
       // high tide first: dry straight to notch 9 is 3.0M, never a half-flood
       if (s.water >= 3) { note(s, 'Well high tide: 3.0M'); return done('3.0M HIGH TIDE. The bulkhead seal is alive with pressure.', 5200); }
