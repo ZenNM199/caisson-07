@@ -2,14 +2,12 @@
 import { createTideController, commandSluiceNotch } from './tideSimulation.js';
 // The room is one machine. Every code is assembled from two places in it,
 // the well can always be drained again, and no tool is ever consumed away.
-
 export const CANONICAL_STEPS = [
   'read floor plate', 'take crank pin', 'sluice notch 5', 'take float tube',
   'unscrew float tube', 'read manometer 47', 'punch card isolates 29',
   'keypad 4729', '200g on balance', 'barograph drift 7',
   'bypass notch 9', 'bulkhead 4-7-3-W',
 ];
-
 export function createPuzzleState(now = performance.now()) {
   return {
     startedAt: now, escapedAt: 0, water: 0, notch: 0, dialNotch: 0,
@@ -25,7 +23,6 @@ export function createPuzzleState(now = performance.now()) {
     station: 0, milestones: [],
   };
 }
-
 export function note(state, text) {
   if (!state.notes.includes(text) && state.notes.length < 8) state.notes.push(text);
 }
@@ -39,12 +36,10 @@ export function give(state, id) { if (!has(state, id)) state.items.push(id); }
 export function markUsed(state, id) {
   if (!state.usedItems.includes(id)) state.usedItems.push(id);
 }
-
 const SOCKETS = {
   'crank-pin': 'sluice', 'float-tube': 'hands', 'punch-card': 'tide-matrix',
   'weight-200': 'balance', 'cabinet-key': 'barograph', 'bypass-key': 'sluice-bypass',
 };
-
 export function applyItemToTarget(state, item, target) {
   if (SOCKETS[item] !== target) return { ok: false, why: 'That tool has no socket here.' };
   if (item === 'crank-pin') { state.pinInstalled = true; markUsed(state, item); progress(state, 'pin'); return { ok: true, why: 'The crank pin seats with a heavy brass clunk.' }; }
@@ -64,7 +59,6 @@ export function applyItemToTarget(state, item, target) {
   }
   return { ok: false, why: 'Inspect it in your hands.' };
 }
-
 export function submitKeypadCode(state) {
   if (state.lock2) return { ok: true, why: 'The relay box is already open.' };
   if (state.keypad === '4729') {
@@ -75,7 +69,6 @@ export function submitKeypadCode(state) {
   state.failures += 1; state.wrongTotal += 1; // caller clears after the 400 ms buzz
   return { ok: false, why: 'Solenoid buzz. The line resets — nothing locks for good.' };
 }
-
 export function submitBulkheadCombination(state) {
   if (state.water < 3.0) {
     state.failures += 1; state.wrongTotal += 1;
@@ -90,7 +83,6 @@ export function submitBulkheadCombination(state) {
   state.failures += 1; state.wrongTotal += 1;
   return { ok: false, why: 'Tumblers grind and refuse. Read the room again.' };
 }
-
 export function phaseOf(state) {
   if (state.escaped) return 5;
   if (state.lock2 && state.barographOpen) return 4;
@@ -99,7 +91,6 @@ export function phaseOf(state) {
   if (state.lock1) return 1;
   return 0;
 }
-
 export function gradeOf(state) {
   const secs = ((state.escapedAt || performance.now()) - state.startedAt) / 1000;
   if (state.hintsUsed === 0 && secs <= 600 && state.wrongTotal <= 3) return 'S';
@@ -107,7 +98,6 @@ export function gradeOf(state) {
   if (state.hintsUsed <= 3) return 'B';
   return 'C';
 }
-
 // Canonical graph + every named dead end, on a scratch state.
 export function verifySolvabilityGraph() {
   const s = createPuzzleState(0), tide = createTideController(s), checks = [];

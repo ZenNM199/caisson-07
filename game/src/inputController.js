@@ -1,8 +1,7 @@
 // Mouse and keyboard, both complete: click the machines or drive the whole
 // room from the keys, drag dials, right-click home.
 import * as THREE from '../vendor/three.module.min.js';
-import { INTERACTIVE_HOTSPOTS } from './roomLayout.js';
-
+import { INTERACTIVE_HOTSPOTS, STATION_CAMERAS } from './roomLayout.js';
 export function makeHotspots(scene) {
   const meshes = [];
   for (const h of INTERACTIVE_HOTSPOTS) {
@@ -13,9 +12,21 @@ export function makeHotspots(scene) {
   }
   return meshes;
 }
+let aim = null;
 export function raycastInteractiveMesh(camera, meshes, nx, ny) {
+  // Aim from the settled overview pose with this pointer's parallax applied
+  // now, never from a frame still in transit: a click during the 320 ms
+  // return, or before a slow frame renders the parallax, must land on the
+  // machine the player is pointing at, the same one every time.
+  aim = aim || camera.clone();
+  const c = STATION_CAMERAS[0];
+  aim.position.set(c.pos[0] + nx * .35, c.pos[1] - ny * .16, c.pos[2]);
+  aim.fov = c.fov; aim.aspect = camera.aspect; aim.updateProjectionMatrix();
+  aim.lookAt(...c.look);
+  aim.rotateY(-nx * 6 * Math.PI / 180); aim.rotateX(ny * 3 * Math.PI / 180);
+  aim.updateMatrixWorld();
   const ray = new THREE.Raycaster();
-  ray.setFromCamera(new THREE.Vector2(nx, ny), camera);
+  ray.setFromCamera(new THREE.Vector2(nx, ny), aim);
   const hit = ray.intersectObjects(meshes, false)[0];
   return hit ? hit.object.userData.station : 0;
 }
@@ -29,7 +40,6 @@ export function handleDialDrag(el, onStep) {
   });
   addEventListener('pointerup', () => { down = null; });
 }
-
 export function handleKeyboardShortcuts(e, state, dispatch) {
   const k = e.key;
   if (k === 'Escape') return dispatch('escape-key');
@@ -50,7 +60,6 @@ export function handleKeyboardShortcuts(e, state, dispatch) {
   if (low === 'h') return dispatch('hint');
   if (low === 'm') return dispatch('mute');
 }
-
 export function attachRoomInput(stage, camera, meshes, state, dispatch, director, onHover) {
   const toNdc = e => {
     const r = stage.getBoundingClientRect();

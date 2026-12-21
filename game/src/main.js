@@ -21,38 +21,33 @@ import { createProceduralAudio, playBrassDetent, playKeypadTone, playTideSurge,
   playLockVerdict, playPickup, playLever, playInterkomBell, playBulkhead } from './audioSynth.js';
 import { renderTopStatusPanels, renderInventoryTray, renderStationPanel,
   openInspectModal, openFieldNotebook, renderEscapeDebrief, fmtTime } from './hudInterface.js';
-
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const SHOT = params.get('shot') || '';
-
 export function bootCaissonGame() {
   const stage = $('stage');
   const fit = () => { const s = Math.min(innerWidth / 1280, innerHeight / 800);
     stage.style.transform = `translate(-50%,-50%) scale(${s})`; };
   addEventListener('resize', fit); fit();
-
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   renderer.setSize(1280, 800); renderer.setPixelRatio(Math.min(1.5, devicePixelRatio || 1));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.38;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   $('caisson-canvas').append(renderer.domElement);
-
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#263B3E');
   scene.fog = new THREE.Fog('#33504f', 16, 34);
   const camera = new THREE.PerspectiveCamera(48, 1280 / 800, .1, 80);
-  scene.add(new THREE.HemisphereLight('#DCE7E1', '#3A5556', 2.1));
-  const stormLight = new THREE.DirectionalLight('#cfe4da', 2.6);
+  scene.add(new THREE.HemisphereLight('#DCE7E1', '#3A5556', 1.85));
+  const stormLight = new THREE.DirectionalLight('#cfe4da', 3.2);
   stormLight.position.set(-6, 9, -9); stormLight.castShadow = true;
   stormLight.shadow.mapSize.set(1024, 1024);
   Object.assign(stormLight.shadow.camera, { left: -10, right: 10, top: 10, bottom: -6, far: 30 });
   scene.add(stormLight);
-  const fill = new THREE.DirectionalLight('#ffe0b0', 1.4); fill.position.set(5, 7, 9); scene.add(fill);
-  const seaBounce = new THREE.PointLight('#47C4B4', 10, 12, 1.8);
+  const fill = new THREE.DirectionalLight('#ffe0b0', 1.15); fill.position.set(5, 7, 9); scene.add(fill);
+  const seaBounce = new THREE.PointLight('#47C4B4', 14, 12, 1.8);
   seaBounce.position.set(0, 2.6, 1.4); scene.add(seaBounce);
-
   const G = {};
   G.state = createPuzzleState();
   G.tide = createTideController(G.state);
@@ -72,7 +67,6 @@ export function bootCaissonGame() {
   const hotspots = makeHotspots(scene);
   G.state.modal = null; G.msgTimer = 0; G.bellRung = false;
   console.info('CAISSON 07 solvability', verifySolvabilityGraph().pass);
-
   G.render = () => {
     const hud = $('hud-layer');
     G.msgEl = renderTopStatusPanels(hud, G.state, SHOT === 'escape' || G.state.escaped && !G.state.freeInspect ? 'escape' : '');
@@ -100,12 +94,16 @@ export function bootCaissonGame() {
     }
     if (n === 5) { /* eyes first, button records it */ }
   };
-
   G.dispatch = (act, arg) => dispatchRoomAction(G, act, arg);
-  let hoverEl = null;
+  let hoverEl = null, hoverSt = 0;
+  const setEmissive = (st, v) => (G.refs.hoverSets?.[st] || []).forEach(grp => grp.traverse(o => {
+    if (!o.material?.isMeshStandardMaterial) return;
+    if (!o.userData.ownMat) { o.material = o.material.clone(); o.userData.ownMat = 1; }
+    o.material.emissive.set('#F2A93B'); o.material.emissiveIntensity = v; }));
   attachRoomInput(stage, camera, hotspots, G.state, G.dispatch, G.director, (st, px, py) => {
     if (hoverEl) { hoverEl.remove(); hoverEl = null; }
     stage.style.cursor = st ? 'pointer' : '';
+    if (st !== hoverSt) { setEmissive(hoverSt, 0); setEmissive(st, .18); hoverSt = st; } // design hover
     if (G.refs.hoverGlow) { G.refs.hoverGlow.visible = !!st;
       if (st) G.refs.hoverGlow.position.set(...STATIONS[st].pos); }
     if (st) {
@@ -115,18 +113,15 @@ export function bootCaissonGame() {
       $('hud-layer').append(hoverEl);
     }
   });
-
   if (SHOT) applyInspectionPreset(G, SHOT);
   G.render();
   if (!SHOT) G.say('Storm lock engaged. One room, three locks — and the sea is a tool.', 5200), G.render();
-
   const clock = new THREE.Clock();
   G.runFrameLoop = () => runFrameLoop(G, renderer, scene, camera, clock, seaBounce);
   G.runFrameLoop();
   window.CAISSON = G;
   return G;
 }
-
 export function dispatchRoomAction(G, act, arg) {
   const s = G.state, A = G.audio;
   const done = (msg) => { if (msg) G.say(msg); G.render(); };
@@ -246,7 +241,6 @@ export function dispatchRoomAction(G, act, arg) {
     case 'replay': location.search = ''; return;
   }
 }
-
 // Screenshot states: the player's own dispatch actions, in order.
 export function applyInspectionPreset(G, shot) {
   const d = (a, b) => dispatchRoomAction(G, a, b);
@@ -280,7 +274,6 @@ export function applyInspectionPreset(G, shot) {
     s.message = '';
   }
 }
-
 export function runFrameLoop(G, renderer, scene, camera, clock, seaBounce) {
   const tick = () => {
     requestAnimationFrame(tick);
@@ -307,5 +300,4 @@ export function runFrameLoop(G, renderer, scene, camera, clock, seaBounce) {
   };
   tick();
 }
-
 document.fonts.ready.then(() => bootCaissonGame());

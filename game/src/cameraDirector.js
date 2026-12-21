@@ -2,7 +2,6 @@
 // a breath of mouse parallax, and the shudder of moving sea.
 import * as THREE from '../vendor/three.module.min.js';
 import { STATION_CAMERAS } from './roomLayout.js';
-
 export function createCameraDirector(camera) {
   const c = STATION_CAMERAS[0];
   return { camera, station: 0,
@@ -27,7 +26,6 @@ export function returnToRoomOverview(d, instant = false) {
   if (instant) { d.pos.copy(d.toPos); d.look.copy(d.toLook); }
 }
 export function applyMicroImpulse(d, degrees = .35) { d.impulse = degrees; }
-
 export function stepCamera(d, now, t) {
   const k = Math.min(1, (now - d.t0) / d.dur);
   const e = 1 - Math.pow(1 - k, 3);

@@ -1,7 +1,6 @@
 // Tidal water: teal body, shallow reflections, a white meniscus where the
 // sea meets iron, and rain running down the storm glass.
 import * as THREE from '../vendor/three.module.min.js';
-
 export function createTidalWaterMaterial() {
   return new THREE.ShaderMaterial({
     transparent: true,
@@ -38,14 +37,17 @@ export function createTidalWaterMaterial() {
         float wave2 = sin((p.y+p.x*0.35)*13.0 + noise(p*2.6)*6.0 - uTime*2.6);
         float brk = smoothstep(0.30,0.72,noise(p*1.1+3.0));
         col += vec3(0.35,0.55,0.52) * (smoothstep(0.88,0.995,wave)*0.30 + smoothstep(0.92,0.995,wave2)*0.20) * brk;
-        col = mix(col, foam, smoothstep(0.955,1.0,wave + n*0.10) * brk * 0.9);
+        col = mix(col, foam, smoothstep(0.97,1.0,wave + n*0.10) * brk * 0.6);
         // storm-window reflection: one pale broken lane off the glass
         float lane = exp(-pow(abs(p.x + 1.1 + (p.y+1.0)*0.18),2.0)*0.55);
         float broken = smoothstep(0.35,0.9,noise(vec2(p.x*6.0,p.y*2.0+uTime*0.8)));
-        col += vec3(0.62,0.72,0.70) * lane * broken * 0.72;
+        col += vec3(0.62,0.72,0.70) * lane * broken * 0.62;
         // sodium lamps: small amber facets in two columns
-        float lamp = exp(-pow(abs(p.x + 0.2),2.0)*2.2) + exp(-pow(abs(p.x - 2.4),2.0)*2.6);
+        float lamp = exp(-pow(abs(p.x - 0.35),2.0)*2.6) + exp(-pow(abs(p.x - 2.4),2.0)*2.6);
         col += vec3(0.95,0.60,0.18) * lamp * smoothstep(0.74,0.97,noise(vec2(p.x*10.0,p.y*3.0-uTime*1.6))) * 0.7;
+        col += vec3(0.72,0.90,0.88) * smoothstep(0.92,1.0,noise(p*24.0 + uTime*1.5)) * 0.38;
+        float bd = length((p - vec2(-0.55,0.75)) * vec2(1.0,1.35)); // rings off the gauge buoy
+        col = mix(col, foam, smoothstep(0.05,0.0,abs(fract(bd*2.4 - uTime*0.4)-0.5)/2.4) * exp(-bd*1.6) * 0.6);
         // meniscus foam collar at the iron
         vec2 e = min(vUv, 1.0 - vUv);
         float edge = min(e.x * 6.4, e.y * 4.8);
@@ -59,7 +61,6 @@ export function createTidalWaterMaterial() {
 export function updateWaterUniforms(mat, t, surge, level) {
   mat.uniforms.uTime.value = t; mat.uniforms.uSurge.value = surge; mat.uniforms.uLevel.value = level;
 }
-
 export function createRainGlassMaterial() {
   return new THREE.ShaderMaterial({
     transparent: true, depthWrite: false,
@@ -81,7 +82,7 @@ export function createRainGlassMaterial() {
           drops += smoothstep(0.012, 0.002, d);
         }
         float mist = smoothstep(0.0,0.35,uv.y)*0.10 + smoothstep(1.0,0.7,uv.y)*0.06;
-        gl_FragColor = vec4(vec3(0.92,0.98,0.97), clamp(drops*0.32 + mist*0.6, 0.0, 0.5));
+        gl_FragColor = vec4(vec3(0.92,0.98,0.97), clamp(drops*0.45 + mist*0.6, 0.0, 0.5));
       }`,
   });
 }

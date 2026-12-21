@@ -1,7 +1,6 @@
 // Six tools, all used, none thrown away. The float tube is the one item
 // you open in your hands; the rest each have exactly one socket in the room.
 import { give, has, progress } from './puzzleGraph.js';
-
 export const ITEMS = [
   { id: 'crank-pin', name: 'CRANK PIN', iconKey: 'pin', canUnscrew: false,
     inspectDesc: 'A squared brass pin, polished bright where hands have turned it for thirty years. It fits a sluice hub.' },
@@ -17,7 +16,6 @@ export const ITEMS = [
     inspectDesc: 'Heavy relay-box key, still warm. Teeth cut for a safety stop that guards high water.' },
 ];
 export const itemById = id => ITEMS.find(i => i.id === id);
-
 export function createInventoryStore(state) { return { state, capTurns: 0 }; }
 export function collectRoomItem(state, id) {
   if (has(state, id)) return false;
@@ -27,7 +25,6 @@ export function selectInventorySlot(state, id) {
   state.selectedItem = state.selectedItem === id ? null : id;
   return state.selectedItem;
 }
-
 // Two turns of the cap. Returns what fell out, or how far the thread got.
 export function inspectAndDisassembleItem(store, id) {
   const s = store.state;

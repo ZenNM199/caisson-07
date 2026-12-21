@@ -1,12 +1,10 @@
 // The weight of iron: 30-degree detents with overshoot, keypad keys that
 // travel, a lever that takes effort, six bolts that leave one by one.
-
 export const FEEL = {
   pickupMs: 220, detentMs: 180, overshootDeg: 3.5, snapMs: 45,
   keyDownMs: 65, keyUpMs: 95, leverMs: 340, valveDelayMs: 140,
   floodMs: 1800, boltMs: 130, wheelMs: 1400, doorMs: 1600,
 };
-
 export function createSluiceDial(state) {
   return { state, shown: state.dialNotch, from: state.dialNotch, to: state.dialNotch, t0: 0 };
 }
