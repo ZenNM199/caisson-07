@@ -28,7 +28,7 @@ export function bootCaissonGame() {
   const stage = $('stage');
   const fit = () => { const s = Math.min(innerWidth / 1280, innerHeight / 800);
     stage.style.transform = `translate(-50%,-50%) scale(${s})`; };
-  addEventListener('resize', fit); fit();
+  addEventListener('resize', fit); fit(); setInterval(fit, 500); // a missed resize must never strand the room off-screen
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   renderer.setSize(1280, 800); renderer.setPixelRatio(Math.min(1.5, devicePixelRatio || 1));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -124,7 +124,7 @@ export function bootCaissonGame() {
 }
 export function dispatchRoomAction(G, act, arg) {
   const s = G.state, A = G.audio;
-  const done = (msg) => { if (msg) G.say(msg); G.render(); };
+  const done = (msg, hold) => { if (msg) G.say(msg, hold); G.render(); }; // hold matters: a 9 s hint read in 3.4 s is no hint
   switch (act) {
     case 'unlock-audio': A.unlock(); return;
     case 'mute': return done(A.toggleMute() ? 'Sound off. The sea keeps its own counsel.' : 'Sound on.');
@@ -173,10 +173,11 @@ export function dispatchRoomAction(G, act, arg) {
       const refusal = commandSluiceNotch(G.tide, s.dialNotch);
       if (refusal) { s.failures += 1; playLockVerdict(A, false); return done(refusal, 4600); }
       playTideSurge(A); progress(s, 'tide:' + s.water);
+      // high tide first: dry straight to notch 9 is 3.0M, never a half-flood
+      if (s.water >= 3) { note(s, 'Well high tide: 3.0M'); return done('3.0M HIGH TIDE. The bulkhead seal is alive with pressure.', 5200); }
       if (s.water >= 1.8 && before < 1.8) {
         return done('Sea through the sluice — 1.8M. The float rises, and pipes push the specimen glass open.', 5600);
       }
-      if (s.water >= 3) { note(s, 'Well high tide: 3.0M'); return done('3.0M HIGH TIDE. The bulkhead seal is alive with pressure.', 5200); }
       if (s.water === 0) return done('Drained dry. The floor plate can be read again.');
       return done(`Tide settling at ${s.water.toFixed(1)}M.`);
     }
@@ -222,6 +223,7 @@ export function dispatchRoomAction(G, act, arg) {
       return;
     }
     case 'wheel': {
+      if (s.escaped) return done('The bulkhead already stands open. Storm light, no more iron.', 4200);
       const r = submitBulkheadCombination(s);
       if (r.ok) {
         playBulkhead(A); s.station = 0; G.tumbler.doorT0 = performance.now();

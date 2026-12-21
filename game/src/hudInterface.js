@@ -162,16 +162,22 @@ export function renderStationPanel(root, state, dispatch, store) {
       r.append(btn('TAKE BYPASS KEY', 'take-bypass', undefined, 'teal')); mid.append(r);
     }
     const right = div('panel machine'); right.style.padding = '10px';
+    const haveCard = state.items.includes('punch-card'); // no card in hand, no card on screen
     right.append(state.cardApplied
       ? face(640, 560, (g, w, h) => drawTideChartMatrix(g, w, h, true), 368, 322)
       : face(640, 560, (g, w, h) => { plate(g, 4, 4, w - 8, h - 8, '#24383c');
-          caption(g, 'PUNCH CARD', w/2, 70, 46, P.amber, 5);
-          g.save(); g.translate(150, 150); g.scale(2.1, 2.1); paintItemIcon(g, 'punch-card'); g.restore();
-          mono(g, 'TWO WINDOWS · NO NUMBERS YET', w/2, h-70, 28, P.chalk); }, 368, 322));
+          if (haveCard) { caption(g, 'PUNCH CARD', w/2, 70, 46, P.amber, 5);
+            g.save(); g.translate(150, 150); g.scale(2.1, 2.1); paintItemIcon(g, 'punch-card'); g.restore();
+            mono(g, 'TWO WINDOWS · NO NUMBERS YET', w/2, h-70, 28, P.chalk); }
+          else { caption(g, 'RELAY BOX', w/2, 70, 46, P.amber, 5);
+            g.strokeStyle = '#C99944'; g.lineWidth = 6; g.strokeRect(w*.22, h*.26, w*.56, h*.42);
+            caption(g, 'SEALED', w/2, h*.47, 58, P.chalk, 4);
+            mono(g, 'FOUR DIGITS · TWO SOURCES', w/2, h-70, 28, P.chalk); } }, 368, 322));
     right.insertAdjacentHTML('beforeend',
       `<div class="sub" style="padding:4px 6px;font-size:15px">${state.cardApplied
         ? 'CARD OVER MATRIX · TWO WINDOWS ONLY'
-        : 'The matrix it masks hangs by the storm window [5].'}</div>`);
+        : haveCard ? 'The matrix it masks hangs by the storm window [5].'
+        : 'Chalk says a card. The room has not given you one yet.'}</div>`);
     const rb = div('row');
     rb.append(btn('◀ WHOLE ROOM [ESC]', 'overview'));
     right.append(rb);
@@ -186,8 +192,11 @@ export function renderStationPanel(root, state, dispatch, store) {
     hf.classList.add('hatch-face'); left.append(hf);
     const ctl = el('div'); ctl.style.width = '292px';
     ctl.innerHTML = `<h2 style="font-size:22px;letter-spacing:2px;color:#F2A93B">FOUR TUMBLERS</h2>
-      <div class="sub">4,000 combinations. The room knows.<br>W/S ring · A/D turn</div>`;
-    const names = [['A', 'SEA−WELL'], ['B', 'BARO DRIFT'], ['C', 'BEACON'], ['D', 'VANE']];
+      <div class="sub">${state.plateSeen ? '4,000 combinations. The room knows.'
+        : 'Unlabelled iron. The keeper engraved the names somewhere dry.'}<br>W/S ring · A/D turn</div>`;
+    // the floor plate names the rings; until it is read they stay anonymous
+    const names = [['A', 'SEA−WELL'], ['B', 'BARO DRIFT'], ['C', 'BEACON'], ['D', 'VANE']]
+      .map(([k, n]) => [k, state.plateSeen ? n : '· · ·']);
     const rings = div('ring-ctl');
     names.forEach(([k, n], i) => {
       const r = div('ring-row' + (state.activeRing === i ? ' act' : ''));
@@ -320,7 +329,7 @@ export function openInspectModal(root, state, id, dispatch, store) {
   const c = document.createElement('canvas'); c.width = 520; c.height = 300;
   c.style.cssText = 'width:520px;height:300px;margin:6px auto;display:block;background:radial-gradient(ellipse at 50% 65%,#3A5556,#101B1E 75%);border:1.5px solid #C99944';
   const g = c.getContext('2d');
-  if (id === 'punch-card') drawTideChartMatrix(g, 520, 300, state.cardApplied);
+  if (id === 'punch-card' && state.cardApplied) drawTideChartMatrix(g, 520, 300, true); // in hand it is a mask, not the matrix
   else { g.save(); g.translate(76, -11); g.scale(2.3, 2.3); paintItemIcon(g, id, 160, 140); g.restore(); }
   m.append(c);
   m.insertAdjacentHTML('beforeend', `<p>${item.inspectDesc}</p>`);
