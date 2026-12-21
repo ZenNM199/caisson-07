@@ -269,7 +269,7 @@ export function applyInspectionPreset(G, shot) {
   if (shot === 'escape') {
     d('wheel');
     G.tumbler.doorT0 = performance.now() - 7000; // door travel finished
-    G.director.pos.set(2.9, 5.1, 3.4); G.director.look.set(1.15, 4.15, -5.3);
+    G.director.pos.set(3.15, 5.0, 3.2); G.director.look.set(1.3, 4.05, -5.3);
     G.director.fromPos.copy(G.director.pos); G.director.fromLook.copy(G.director.look);
     G.director.toPos.copy(G.director.pos); G.director.toLook.copy(G.director.look);
     s.message = '';
