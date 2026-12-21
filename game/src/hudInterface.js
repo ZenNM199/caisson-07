@@ -271,7 +271,7 @@ export function renderStationPanel(root, state, dispatch, store) {
     p.append(r2);
   } else if (st === 2) {
     p.innerHTML = `<h2>SURVEYOR DESK</h2>
-      <div class="sub">Keeper Voss left mid-sentence. Log, balance, rolled charts — and a squared brass pin worn bright.</div>`;
+      <div class="sub">Keeper Voss left mid-sentence. Log, balance, rolled charts${state.items.includes('crank-pin') ? ' — the pin is yours now.' : ' — and a squared brass pin worn bright.'}</div>`;
     p.append(face(760, 520, paintLogbook, 394, 270));
     const r = div('row'); r.style.marginTop = '12px';
     if (!state.items.includes('crank-pin')) r.append(btn('TAKE CRANK PIN', 'take-pin', undefined, 'amber'));
@@ -286,7 +286,7 @@ export function renderStationPanel(root, state, dispatch, store) {
     p.innerHTML = `<h2>CISTERN WELL · ${state.water.toFixed(1)}M</h2>
       <div class="sub">${state.water < .1
         ? 'Dry iron, salt lines, and a plate engraved where only a patient keeper reads it.'
-        : state.water < 2.9 ? 'Half-flood. The gauge buoy rides the swell; something copper turns slowly by the rail.'
+        : state.water < 2.9 ? state.items.includes('float-tube') ? 'Half-flood. The gauge buoy rides the swell alone.' : 'Half-flood. The gauge buoy rides the swell; something copper turns slowly by the rail.'
         : 'High tide indoors. The catwalks are shoreline now.'}</div>`;
     if (state.water < .1) p.append(face(1024, 470, paintFloorPlate, 394, 181));
     const r = div('row'); r.style.marginTop = '12px';

@@ -63,7 +63,7 @@ export function buildCaissonArchitecture(scene, tex, refs) {
   const steel = mat('#39565a', .62, .45, tex.steel);
   const darkSteel = mat('#263B3E', .6, .5);
   const iron = mat('#1d3236', .55, .55);
-  const brass = mat('#C99944', .34, .85);
+  const brass = mat('#f4cd8a', .36, .72, tex.brass); // brushed patina, kept saturated under the sodium lamps
   const copper = mat('#a96a3f', .38, .85);
   const verd = mat('#4C9A86', .5, .4);
   const rust = mat('#C94B34', .7, .25);
@@ -99,11 +99,11 @@ export function buildCaissonArchitecture(scene, tex, refs) {
     wear(c, w, h, 900);
   });
   plane(g, 14, 8.8, basic(backTex), 0, 4.4, -5.5);
-  const sideTex = tex.steel;
-  const sideM = mat('#97ada6', .7, .3, sideTex);
+  tex.concrete.repeat.set(2, 1); // wet formwork bays, tide-stained at the foot
+  const sideM = mat('#c9d8d0', .88, .04, tex.concrete);
   plane(g, 11, 8.8, sideM, -7, 4.4, 0, PI / 2);
   plane(g, 11, 8.8, sideM, 7, 4.4, 0, -PI / 2);
-  const ceil = plane(g, 14, 11, mat('#2c4447', .8, .3, tex.steel), 0, 8.8, 0);
+  const ceil = plane(g, 14, 11, mat('#66766f', .9, .04, tex.concrete), 0, 8.8, 0); // ribbed concrete dome
   ceil.rotation.x = PI / 2;
   for (const z of [-5.2, -2.6, 0, 2.6, 5.0]) {
     const rib = torus(iron, 7.6, .13, 10, 42, PI);
@@ -229,7 +229,7 @@ export function buildExteriorStormSea(scene, tex, refs) {
     for (let i = 0; i < uv.count; i++) uv.setXY(i, (pos.getX(i) + 2.1) / 4.2, (pos.getY(i) + 2.7) / 5.4); }
   const sea = new Mesh(geo, basic(refs.seaTex.t));
   place(g, sea, -3.5, 5.1, -5.44);
-  refs.rainMat = createRainGlassMaterial();
+  refs.rainMat = createRainGlassMaterial(tex.storm);
   const rain = new Mesh(geo.clone(), refs.rainMat);
   place(g, rain, -3.5, 5.1, -5.36);
   const arch = torus(iron, 2.16, .11, 10, 36, PI);
@@ -243,15 +243,7 @@ export function buildExteriorStormSea(scene, tex, refs) {
   for (const [x, y, r] of [[5.95, 6.7, .58], [-6.45, 7.6, .45]]) {
     const ring = torus(brass, r, .09, 10, 30);
     place(g, ring, x, y, -5.34);
-    const glass = new Mesh(new CircleGeometry(r, 30),
-      painted(256, 256, (c, w, h) => {
-        const gr = radial(c, 90, 70, 10, 128, 128, 150, [[0, '#b9e2d4'], [.5, '#2c7a72'], [1, '#10333a']]);
-        rect(c, gr, 0, 0, w, h);
-        pen(c, 'rgba(229,247,242,.8)', 4);
-        for (let i = 0; i < 9; i++) { c.beginPath();
-          for (let s = 0; s <= 16; s++) { const px = s * 16, py = 60 + i * 22 + sin(s + i) * 7;
-            s ? c.lineTo(px, py) : c.moveTo(px, py); } c.stroke(); }
-      }));
+    const glass = new Mesh(new CircleGeometry(r, 30), basic(tex.storm)); // squall and sea in the porthole
     place(g, glass, x, y, -5.4);
   }
   refs.beacon = glowSprite([[0, 'rgba(255,235,180,1)'], [.35, 'rgba(242,169,59,.55)'], [1, 'rgba(242,169,59,0)']]);
@@ -297,7 +289,7 @@ export function buildLockAssemblies(scene, tex, refs, state) {
   body.rotation.x = -.06;
   cyl(sluice, .30, .36, .5, copper, 0, .35, -.35);
   refs.dialTex = dynTexture(512, 512);
-  paintSluiceDial(refs.dialTex.g, 512, 512, state.dialNotch); refs.dialTex.t.needsUpdate = true;
+  // first paint comes from redrawDynamicFaces before the first frame
   const dial = round(basic(refs.dialTex.t, true), .52, 36);
   place(sluice, dial, -.08, 1.55, .24);
   refs.valveWheel = group(sluice, -.08, 1.55, .42);
@@ -503,7 +495,7 @@ export function buildLockAssemblies(scene, tex, refs, state) {
   plane(ik, .56, .88, basic(refs.interkomTex.t), 0, 0, .12);
   const horn = cyl(ik, .05, .19, .26, brass, 0, .66, .08, 20); horn.rotation.x = .7;
   // ---- cistern: water, gauge buoy on a chain, float tube, ladder
-  refs.waterMat = createTidalWaterMaterial();
+  refs.waterMat = createTidalWaterMaterial(tex.foam);
   refs.water = new Mesh(new THREE.PlaneGeometry(6.38, 4.78, 72, 54), refs.waterMat);
   refs.water.rotation.x = -PI / 2; place(g, refs.water, 0, 0, 1.2);
   refs.buoy = group(g, -0.55, .3, .75, 0, 1.30);

@@ -1,10 +1,10 @@
 // Tidal water: teal body, shallow reflections, a white meniscus where the
 // sea meets iron, and rain running down the storm glass.
 import * as THREE from '../vendor/three.module.min.js';
-export function createTidalWaterMaterial() {
+export function createTidalWaterMaterial(foamTex) {
   return new THREE.ShaderMaterial({
     transparent: true,
-    uniforms: { uTime: { value: 0 }, uSurge: { value: 0 }, uLevel: { value: 0 } },
+    uniforms: { uTime: { value: 0 }, uSurge: { value: 0 }, uLevel: { value: 0 }, uFoam: { value: foamTex } },
     vertexShader: `
       uniform float uTime; uniform float uSurge;
       varying vec2 vUv; varying float vCrest; varying vec3 vW;
@@ -18,7 +18,7 @@ export function createTidalWaterMaterial() {
         gl_Position = projectionMatrix * viewMatrix * wp;
       }`,
     fragmentShader: `
-      uniform float uTime; uniform float uSurge; uniform float uLevel;
+      uniform float uTime; uniform float uSurge; uniform float uLevel; uniform sampler2D uFoam;
       varying vec2 vUv; varying float vCrest; varying vec3 vW;
       float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
       float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
@@ -53,7 +53,11 @@ export function createTidalWaterMaterial() {
         float edge = min(e.x * 6.4, e.y * 4.8);
         col = mix(col, deep * 1.2, smoothstep(0.12, 1.5, edge) * 0.30); // depth away from iron
         float men = smoothstep(0.19, 0.02, edge + (n-0.5)*0.10);
-        float lace = smoothstep(0.52, 0.05, edge) * smoothstep(0.42, 0.82, noise(p*13.0 - uTime*0.7));
+        // painted bubble rafts drifting two ways, not noise confetti
+        float rafts = texture2D(uFoam, p*0.42 + vec2(uTime*0.006, -uTime*0.004)).r;
+        float rafts2 = texture2D(uFoam, p*0.13 - vec2(uTime*0.003, uTime*0.002)).r;
+        col = mix(col, foam, smoothstep(0.45, 0.95, rafts) * brk * 0.38); // foam riding the swell
+        float lace = smoothstep(0.52, 0.05, edge) * smoothstep(0.10, 0.72, rafts*0.75 + rafts2*0.45);
         col = mix(col, foam, clamp(men*0.92 + lace*0.52, 0.0, 1.0));
         gl_FragColor = vec4(col, 0.94);
       }`,
@@ -62,14 +66,14 @@ export function createTidalWaterMaterial() {
 export function updateWaterUniforms(mat, t, surge, level) {
   mat.uniforms.uTime.value = t; mat.uniforms.uSurge.value = surge; mat.uniforms.uLevel.value = level;
 }
-export function createRainGlassMaterial() {
+export function createRainGlassMaterial(stormTex) {
   return new THREE.ShaderMaterial({
     transparent: true, depthWrite: false,
-    uniforms: { uTime: { value: 0 } },
+    uniforms: { uTime: { value: 0 }, uStorm: { value: stormTex } },
     vertexShader: `varying vec2 vUv; void main(){ vUv=uv;
       gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
     fragmentShader: `
-      uniform float uTime; varying vec2 vUv;
+      uniform float uTime; uniform sampler2D uStorm; varying vec2 vUv;
       float hash(float n){ return fract(sin(n)*43758.5453); }
       void main(){
         vec2 uv = vUv; float drops = 0.0;
@@ -82,7 +86,9 @@ export function createRainGlassMaterial() {
           float d = length((uv - c) * vec2(1.0, 0.42));
           drops += smoothstep(0.012, 0.002, d);
         }
-        float mist = smoothstep(0.0,0.35,uv.y)*0.10 + smoothstep(1.0,0.7,uv.y)*0.06;
+        // condensation follows the squall sheet behind the glass
+        float cloud = texture2D(uStorm, vec2(uv.x*0.8 + uTime*0.0016, uv.y)).g;
+        float mist = (smoothstep(0.0,0.35,uv.y)*0.10 + smoothstep(1.0,0.7,uv.y)*0.06) * (0.45 + cloud);
         gl_FragColor = vec4(vec3(0.92,0.98,0.97), clamp(drops*0.45 + mist*0.6, 0.0, 0.5));
       }`,
   });

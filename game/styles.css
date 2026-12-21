@@ -27,7 +27,7 @@ html,body{background:#0b1518;height:100%;overflow:hidden;font-family:Oswald,sans
 .tide-line .val{font-family:var(--m);font-size:26px;color:#47C4B4;text-shadow:0 0 14px rgba(71,196,180,.6)}
 .tide-bar{flex:1;height:13px;background:#101B1E;border:1px solid #C99944;position:relative}
 .tide-bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#1E7E7A,#47C4B4,#E5F7F2);transition:width .3s}
-#message{position:absolute;left:50%;transform:translateX(-50%);bottom:122px;max-width:860px;padding:9px 26px;
+#message{position:absolute;left:50%;transform:translateX(-50%);bottom:158px;max-width:860px;padding:9px 26px;
  font-size:20px;letter-spacing:1.2px;color:#F0E7CE;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30}
 #message.show{opacity:1}
 .hotlabel{position:absolute;transform:translate(-50%,-130%);padding:3px 12px;font-family:var(--m);
@@ -49,6 +49,7 @@ html,body{background:#0b1518;height:100%;overflow:hidden;font-family:Oswald,sans
 .slot.pop{animation:pop .22s cubic-bezier(.22,1,.36,1)}
 @keyframes pop{0%{transform:translateY(14px) scale(.9);filter:brightness(2.2)}100%{transform:none}}
 .side-btns{display:flex;flex-direction:column;gap:6px;margin-left:auto}
+.side-btns:has(>button:nth-child(3)){gap:4px}.side-btns:has(>button:nth-child(3)) button{padding:2px 10px;font-size:12.5px}
 button{font-family:Oswald,sans-serif;font-weight:700;cursor:pointer;color:#F0E7CE;letter-spacing:1.6px;
  background:linear-gradient(180deg,#3A5556,#1d3236);border:1.5px solid #C99944;padding:8px 16px;font-size:16px;
  box-shadow:0 4px 0 #5d471c,0 8px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(220,231,225,.35);transition:transform .095s,box-shadow .095s,filter .12s}

@@ -29,7 +29,7 @@ export function bootCaissonGame() {
   const fit = () => { const s = Math.min(innerWidth / 1280, innerHeight / 800);
     stage.style.transform = `translate(-50%,-50%) scale(${s})`; };
   addEventListener('resize', fit); fit(); setInterval(fit, 500); // a missed resize must never strand the room off-screen
-  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  const renderer = new THREE.WebGLRenderer({ antialias: true }); // no preserved buffer: the room redraws every frame anyway
   renderer.setSize(1280, 800); renderer.setPixelRatio(Math.min(1.5, devicePixelRatio || 1));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.38;
