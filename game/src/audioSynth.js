@@ -12,11 +12,12 @@ export function createProceduralAudio() {
     if (A.master) A.master.gain.value = A.muted ? 0 : .8; return A.muted; };
   return A;
 }
-function noiseBuffer(ctx, secs = 2) {
+function noiseBuffer(ctx, secs = 2, bright = false) {
   const b = ctx.createBuffer(1, ctx.sampleRate * secs, ctx.sampleRate);
   const d = b.getChannelData(0); let last = 0;
   for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1;
-    last = (last + .02 * w) / 1.02; d[i] = last * 3.2; }
+    last = (last + .02 * w) / 1.02;
+    d[i] = bright ? w * .7 : last * 3.2; } // sea is pink; rain and brass need the top end
   return b;
 }
 function ambience(A) {
@@ -28,7 +29,7 @@ function ambience(A) {
   const hum = ctx.createOscillator(); hum.frequency.value = 52;
   const hg = ctx.createGain(); hg.gain.value = .035;
   hum.connect(hg).connect(A.master); hum.start();
-  const rain = ctx.createBufferSource(); rain.buffer = noiseBuffer(ctx, 3); rain.loop = true;
+  const rain = ctx.createBufferSource(); rain.buffer = noiseBuffer(ctx, 3, true); rain.loop = true;
   const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3200;
   const rg = ctx.createGain(); rg.gain.value = .05;
   rain.connect(hp).connect(rg).connect(A.master); rain.start();
@@ -43,12 +44,14 @@ function tone(A, freq, dur, type = 'sine', vol = .2, when = 0, slide = 0) {
   o.type = type; o.frequency.setValueAtTime(freq, t);
   if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-  o.connect(g).connect(A.master); o.start(t); o.stop(t + dur + .05);
+  if (type === 'sawtooth') { const f = A.ctx.createBiquadFilter(); // filtered solenoid, not a buzz saw
+    f.type = 'lowpass'; f.frequency.value = 620; o.connect(f).connect(g); } else o.connect(g);
+  g.connect(A.master); o.start(t); o.stop(t + dur + .05);
 }
 function burst(A, freq, dur, vol = .25, type = 'bandpass', when = 0) {
   if (!A.ctx || A.muted) return;
   const t = A.ctx.currentTime + when, s = A.ctx.createBufferSource();
-  s.buffer = noiseBuffer(A.ctx, .5);
+  s.buffer = noiseBuffer(A.ctx, .5, true);
   const f = A.ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = 2.2;
   const g = A.ctx.createGain(); g.gain.setValueAtTime(vol, t);
   g.gain.exponentialRampToValueAtTime(.0001, t + dur);

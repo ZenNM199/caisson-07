@@ -5,7 +5,7 @@ import { hintStatus } from './hintDirector.js';
 import { gradeOf } from './puzzleGraph.js';
 import { tideName } from './tideSimulation.js';
 import { P, paintSluiceDial, paintManometer, drawTideChartMatrix, drawBarographPaper,
-  paintHatchFace, paintFloorPlate, paintLogbook, text, caption, mono, disc, stops, plate } from './textureAtlas.js';
+  paintHatchFace, paintFloorPlate, paintLogbook, text, caption, mono, disc, rect, pen, linear, plate } from './textureAtlas.js';
 const el = (tag, cls, html = '') => { const e = document.createElement(tag);
   if (cls) e.className = cls; e.innerHTML = html; return e; };
 export function fmtTime(ms) {
@@ -24,50 +24,47 @@ function btn(label, act, arg, cls = '') {
 }
 export function paintItemIcon(g, id, w = 160, h = 140) {
   g.clearRect(0, 0, w, h); g.save(); g.translate(w / 2, h / 2);
-  const brass = g.createLinearGradient(-40, -50, 40, 50);
-  stops(brass, [[0, '#f4d488'], [.55, '#C99944'], [1, '#7D5D27']]);
+  const brass = linear(g, -40, -50, 40, 50, [[0, '#f4d488'], [.55, '#C99944'], [1, '#7D5D27']]);
   g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 8; g.shadowOffsetY = 5;
   if (id === 'crank-pin') {
-    g.rotate(-.6); g.fillStyle = brass; g.fillRect(-58, -9, 92, 18);
-    g.fillRect(30, -24, 34, 48); g.fillStyle = '#5d471c'; g.fillRect(40, -13, 14, 26);
-    g.fillStyle = brass; disc(g, -62, 0, 17);
-    g.fillStyle = '#263B3E'; disc(g, -62, 0, 8);
+    g.rotate(-.6); rect(g, brass, -58, -9, 92, 18);
+    g.fillRect(30, -24, 34, 48); rect(g, '#5d471c', 40, -13, 14, 26);
+    disc(g, -62, 0, 17, brass);
+    disc(g, -62, 0, 8, '#263B3E');
   } else if (id === 'float-tube') {
     g.rotate(-.35);
-    const cu = g.createLinearGradient(0, -26, 0, 26);
-    stops(cu, [[0, '#e8a878'], [.5, '#a96a3f'], [1, '#6a3d22']]);
+    const cu = linear(g, 0, -26, 0, 26, [[0, '#e8a878'], [.5, '#a96a3f'], [1, '#6a3d22']]);
     g.fillStyle = cu; g.beginPath(); g.roundRect(-64, -25, 112, 50, 24); g.fill();
-    g.fillStyle = brass; g.fillRect(42, -29, 24, 58);
-    g.strokeStyle = '#5d471c'; g.lineWidth = 3;
+    rect(g, brass, 42, -29, 24, 58);
+    pen(g, '#5d471c', 3);
     for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(46 + i * 5, -29); g.lineTo(46 + i * 5, 29); g.stroke(); }
-    g.fillStyle = '#4C9A86'; g.fillRect(-64, -25, 16, 50);
-    g.fillStyle = 'rgba(255,230,190,.75)'; g.fillRect(-58, -18, 96, 8);
+    rect(g, '#4C9A86', -64, -25, 16, 50);
+    rect(g, 'rgba(255,230,190,.75)', -58, -18, 96, 8);
   } else if (id === 'punch-card') {
-    g.rotate(-.08); g.fillStyle = '#2c3e3a'; g.fillRect(-66, -44, 132, 88);
-    g.strokeStyle = '#C99944'; g.lineWidth = 4; g.strokeRect(-66, -44, 132, 88);
+    g.rotate(-.08); rect(g, '#2c3e3a', -66, -44, 132, 88);
+    pen(g, '#C99944', 4); g.strokeRect(-66, -44, 132, 88);
     g.fillStyle = 'rgba(200,194,176,.65)';
     for (let r = 0; r < 5; r++) for (let c = 0; c < 9; c++) {
       if ((r * 7 + c * 3) % 4 === 0) continue;
       disc(g, -52 + c * 13, -30 + r * 15, 3.2); }
-    g.fillStyle = '#101B1E'; g.fillRect(-26, -14, 24, 30); g.fillRect(4, -14, 24, 30); // empty holes
-    g.strokeStyle = '#F2A93B'; g.lineWidth = 4; g.strokeRect(-26, -14, 24, 30); g.strokeRect(4, -14, 24, 30);
+    rect(g, '#101B1E', -26, -14, 24, 30); g.fillRect(4, -14, 24, 30); // empty holes
+    pen(g, '#F2A93B', 4); g.strokeRect(-26, -14, 24, 30); g.strokeRect(4, -14, 24, 30);
   } else if (id === 'weight-200') {
-    const st = g.createLinearGradient(-40, 0, 40, 0);
-    stops(st, [[0, '#5a7370'], [.45, '#c8d8ce'], [1, '#263B3E']]);
+    const st = linear(g, -40, 0, 40, 0, [[0, '#5a7370'], [.45, '#c8d8ce'], [1, '#263B3E']]);
     g.fillStyle = st; g.beginPath();
     g.moveTo(-42, 52); g.lineTo(-30, -6); g.lineTo(30, -6); g.lineTo(42, 52); g.fill();
     g.fillRect(-12, -22, 24, 18);
-    g.strokeStyle = brass; g.lineWidth = 9; g.beginPath(); g.arc(0, -38, 17, 0, 7); g.stroke();
-    g.fillStyle = '#101B1E'; g.fillRect(-34, 12, 68, 32);
+    pen(g, brass, 9); g.beginPath(); g.arc(0, -38, 17, 0, 7); g.stroke();
+    rect(g, '#101B1E', -34, 12, 68, 32);
     mono(g, '200g', 0, 29, 28, '#9fd3c2');
   } else if (id === 'cabinet-key' || id === 'bypass-key') {
-    g.rotate(-.5); g.strokeStyle = brass; g.lineWidth = id === 'bypass-key' ? 13 : 10;
+    g.rotate(-.5); pen(g, brass, id === 'bypass-key' ? 13 : 10);
     g.beginPath(); g.arc(-40, 0, 26, 0, 7); g.stroke();
-    g.fillStyle = brass; g.fillRect(-16, -6, 82, 12);
+    rect(g, brass, -16, -6, 82, 12);
     g.fillRect(38, 4, 12, 24); g.fillRect(58, 4, 12, id === 'bypass-key' ? 32 : 18);
-    if (id === 'bypass-key') { g.fillStyle = '#C94B34'; disc(g, -40, 0, 13);
+    if (id === 'bypass-key') { disc(g, -40, 0, 13, '#C94B34');
       mono(g, '9', -40, 1, 24, '#fff0e8'); }
-    else { g.strokeStyle = '#263B3E'; g.lineWidth = 4; g.beginPath();
+    else { pen(g, '#263B3E', 4); g.beginPath();
       g.moveTo(-40, 8); g.lineTo(-28, -12); g.stroke(); }
   }
   g.restore();
@@ -131,9 +128,6 @@ function wire(root, dispatch) {
   root.querySelectorAll('button[data-act]').forEach(b =>
     b.onclick = (e) => { e.stopPropagation(); dispatch(b.dataset.act, b.dataset.arg); });
 }
-function backRow(extra = '') {
-  return `<div class="row" style="margin-top:12px"><button data-act="overview">◀ WHOLE ROOM [ESC]</button>${extra}</div>`;
-}
 export function renderStationPanel(root, state, dispatch, store) {
   const st = state.station; if (!st) return;
   const hs = hintStatus(state);
@@ -170,7 +164,7 @@ export function renderStationPanel(root, state, dispatch, store) {
             g.save(); g.translate(150, 150); g.scale(2.1, 2.1); paintItemIcon(g, 'punch-card'); g.restore();
             mono(g, 'TWO WINDOWS · NO NUMBERS YET', w/2, h-70, 28, P.chalk); }
           else { caption(g, 'RELAY BOX', w/2, 70, 46, P.amber, 5);
-            g.strokeStyle = '#C99944'; g.lineWidth = 6; g.strokeRect(w*.22, h*.26, w*.56, h*.42);
+            pen(g, '#C99944', 6); g.strokeRect(w*.22, h*.26, w*.56, h*.42);
             caption(g, 'SEALED', w/2, h*.47, 58, P.chalk, 4);
             mono(g, 'FOUR DIGITS · TWO SOURCES', w/2, h-70, 28, P.chalk); } }, 368, 322));
     right.insertAdjacentHTML('beforeend',
@@ -219,14 +213,13 @@ export function renderStationPanel(root, state, dispatch, store) {
       const x = 70, y0 = 80, y1 = 330;
       g.fillStyle = '#101B1E'; g.beginPath(); g.roundRect(x, y0, 62, y1 - y0, 30); g.fill();
       const fh = (y1 - y0 - 12) * state.water / 3;
-      const gr = g.createLinearGradient(x, 0, x + 62, 0);
-      stops(gr, [[0, '#0e3a44'], [.42, '#1E7E7A'], [.58, '#47C4B4'], [1, '#0c323c']]);
+      const gr = linear(g, x, 0, x + 62, 0, [[0, '#0e3a44'], [.42, '#1E7E7A'], [.58, '#47C4B4'], [1, '#0c323c']]);
       g.fillStyle = gr; g.beginPath(); g.roundRect(x + 6, y1 - 6 - fh, 50, fh, 22); g.fill();
       g.fillStyle = '#E5F7F2'; g.beginPath(); g.ellipse(x + 31, y1 - 6 - fh, 25, 7, 0, 0, 7); g.fill();
-      g.strokeStyle = '#C99944'; g.lineWidth = 5; g.beginPath(); g.roundRect(x, y0, 62, y1 - y0, 30); g.stroke();
+      pen(g, '#C99944', 5); g.beginPath(); g.roundRect(x, y0, 62, y1 - y0, 30); g.stroke();
       [[3, '3.0M'], [1.8, '1.8M'], [0, '0.0M']].forEach(([v, l]) => {
         const y = y1 - 6 - (y1 - y0 - 12) * v / 3;
-        g.fillStyle = v === 3 ? '#C94B34' : '#88ABA5'; g.fillRect(x + 68, y - 3, 26, 6);
+        rect(g, v === 3 ? '#C94B34' : '#88ABA5', x + 68, y - 3, 26, 6);
         text(g, l, x + 104, y, 25, v === 3 ? '#ff8a70' : P.chalk, 'left');
       });
       caption(g, state.water.toFixed(1) + 'M', 300, 140, 76, '#47C4B4', 1);
@@ -237,10 +230,10 @@ export function renderStationPanel(root, state, dispatch, store) {
         g.fillStyle = o ? '#4C9A86' : '#C94B34';
         g.shadowColor = g.fillStyle; g.shadowBlur = 20;
         disc(g, 258 + i * 56, 322, 18); g.shadowBlur = 0;
-        g.strokeStyle = '#C99944'; g.lineWidth = 4; g.stroke();
+        pen(g, '#C99944', 4); g.stroke();
       });
       ['1','2','SEAL'].forEach((l,i)=>mono(g,l,258+i*56,368,19,P.horizon));
-      g.fillStyle='rgba(255,255,255,.35)'; g.fillRect(x+12,y0+14,7,y1-y0-28); g.fillStyle=P.brass; g.fillRect(x-6,y0-10,74,14); g.fillRect(x-6,y1-2,74,14);
+      rect(g, 'rgba(255,255,255,.35)', x+12,y0+14,7,y1-y0-28); rect(g, P.brass, x-6,y0-10,74,14); g.fillRect(x-6,y1-2,74,14);
     }, 318, 303));
     right.insertAdjacentHTML('beforeend',
       `<div style="border:2px solid #C99944;background:#101B1E;padding:10px 14px;margin-top:12px">

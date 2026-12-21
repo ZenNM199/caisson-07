@@ -51,9 +51,10 @@ export function createTidalWaterMaterial() {
         // meniscus foam collar at the iron
         vec2 e = min(vUv, 1.0 - vUv);
         float edge = min(e.x * 6.4, e.y * 4.8);
-        float men = smoothstep(0.34, 0.02, edge + (n-0.5)*0.16);
-        float lace = smoothstep(0.75, 0.05, edge) * smoothstep(0.42, 0.82, noise(p*13.0 - uTime*0.7));
-        col = mix(col, foam, clamp(men*0.95 + lace*0.75, 0.0, 1.0));
+        col = mix(col, deep * 1.2, smoothstep(0.12, 1.5, edge) * 0.30); // depth away from iron
+        float men = smoothstep(0.19, 0.02, edge + (n-0.5)*0.10);
+        float lace = smoothstep(0.52, 0.05, edge) * smoothstep(0.42, 0.82, noise(p*13.0 - uTime*0.7));
+        col = mix(col, foam, clamp(men*0.92 + lace*0.52, 0.0, 1.0));
         gl_FragColor = vec4(col, 0.94);
       }`,
   });

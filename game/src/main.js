@@ -125,15 +125,18 @@ export function bootCaissonGame() {
 export function dispatchRoomAction(G, act, arg) {
   const s = G.state, A = G.audio;
   const done = (msg, hold) => { if (msg) G.say(msg, hold); G.render(); }; // hold matters: a 9 s hint read in 3.4 s is no hint
+  const take = (id, msg, hold) => { collectRoomItem(s, id); s._pop = id; playPickup(A); return done(msg, hold); };
+  const fit = (id, target) => { const r = applyItemToTarget(s, id, target); playLockVerdict(A, r.ok); return done(r.why); };
+  const closeModals = () => { s.modal = null; $('inspect-modal').innerHTML = ''; $('notebook-modal').innerHTML = ''; };
   switch (act) {
     case 'unlock-audio': A.unlock(); return;
     case 'mute': return done(A.toggleMute() ? 'Sound off. The sea keeps its own counsel.' : 'Sound on.');
     case 'station': G.goStation(Number(arg)); playBrassDetent(A); return G.render();
     case 'overview': G.goStation(0); return G.render();
     case 'escape-key':
-      if (s.modal) { s.modal = null; $('inspect-modal').innerHTML = ''; $('notebook-modal').innerHTML = ''; return; }
+      if (s.modal) { closeModals(); return; }
       G.goStation(0); return G.render();
-    case 'close-modal': s.modal = null; $('inspect-modal').innerHTML = ''; $('notebook-modal').innerHTML = ''; return G.render();
+    case 'close-modal': closeModals(); return G.render();
     case 'select-item': selectInventorySlot(s, arg); playBrassDetent(A); return G.render();
     case 'inspect': s.modal = arg; return openInspectModal($('inspect-modal'), s, arg, G.dispatch, G.store);
     case 'inspect-selected':
@@ -151,12 +154,11 @@ export function dispatchRoomAction(G, act, arg) {
       const h = requestTieredHint(s); playInterkomBell(A);
       return done(`HINT ${h.tier}/3 — ${h.text}`, 9000);
     }
-    case 'take-pin': collectRoomItem(s, 'crank-pin'); s._pop = 'crank-pin'; playPickup(A);
-      return done('CRANK PIN taken. Somewhere west, an empty hub is waiting.');
+    case 'take-pin': return take('crank-pin', 'CRANK PIN taken. Somewhere west, an empty hub is waiting.');
     case 'read-log': s.logSeen = true; // log stays on the desk; notebook seats are for observed clues
       return done('“0 = DRY · 5 = 1.8M · 9 = 3.0M — never open the seal dry.” — E. Voss', 5200);
-    case 'fit-pin': { const r = applyItemToTarget(s, 'crank-pin', 'sluice'); playLockVerdict(A, r.ok); return done(r.why); }
-    case 'fit-bypass': { const r = applyItemToTarget(s, 'bypass-key', 'sluice-bypass'); playLockVerdict(A, r.ok); return done(r.why); }
+    case 'fit-pin': return fit('crank-pin', 'sluice');
+    case 'fit-bypass': return fit('bypass-key', 'sluice-bypass');
     case 'dial': {
       const n = (s.dialNotch + Number(arg) + 12) % 12;
       turnDial(G.dial, n); playBrassDetent(A); applyMicroImpulse(G.director); return G.render();
@@ -184,8 +186,7 @@ export function dispatchRoomAction(G, act, arg) {
     case 'read-plate': s.plateSeen = true;
       note(s, 'Floor plate: SEAL = [A] SEA−WELL | [B] BARO DRIFT | [C] BEACON | [D] VANE');
       return done('SEAL = [A] SEA−WELL | [B] BARO DRIFT | [C] BEACON | [D] VANE', 6000);
-    case 'take-float': collectRoomItem(s, 'float-tube'); s._pop = 'float-tube'; playPickup(A);
-      return done('FLOAT TUBE, dripping. Something shifts inside — inspect it [I].', 4800);
+    case 'take-float': return take('float-tube', 'FLOAT TUBE, dripping. Something shifts inside — inspect it [I].', 4800);
     case 'unscrew': {
       const r = inspectAndDisassembleItem(G.store, 'float-tube'); playBrassDetent(A);
       if (r.opened) { s._pop = 'punch-card'; playPickup(A); G.say('Cap off: PUNCH CARD and a 200g WEIGHT, dry as Sunday.', 5200); }
@@ -193,9 +194,8 @@ export function dispatchRoomAction(G, act, arg) {
     }
     case 'apply-card': { const r = applyItemToTarget(s, 'punch-card', 'tide-matrix'); playPickup(A); return done(r.why + ' The matrix had it all along.'); }
     case 'place-weight': { const r = applyItemToTarget(s, 'weight-200', 'balance'); playLockVerdict(A, true); return done(r.why); }
-    case 'take-cabinet': collectRoomItem(s, 'cabinet-key'); s._pop = 'cabinet-key'; playPickup(A);
-      return done('CABINET KEY. Glass by the storm window, most likely.');
-    case 'open-baro': { const r = applyItemToTarget(s, 'cabinet-key', 'barograph'); playLockVerdict(A, r.ok); return done(r.why); }
+    case 'take-cabinet': return take('cabinet-key', 'CABINET KEY. Glass by the storm window, most likely.');
+    case 'open-baro': return fit('cabinet-key', 'barograph');
     case 'observe-sea':
       s.seaSeen = s.beaconSeen = true;
       note(s, 'Exterior sea pole: 7.0M'); note(s, 'Lighthouse: 3 flashes a cycle');
@@ -213,8 +213,7 @@ export function dispatchRoomAction(G, act, arg) {
       if (!s.lock2 && s.keypad.length < 4) s.keypad += arg;
       playKeypadTone(A); return G.render();
     }
-    case 'take-bypass': collectRoomItem(s, 'bypass-key'); s._pop = 'bypass-key'; playPickup(A);
-      return done('BYPASS KEY, still warm from the relays. Notches 6–11 await.');
+    case 'take-bypass': return take('bypass-key', 'BYPASS KEY, still warm from the relays. Notches 6–11 await.');
     case 'ring': {
       const [i, d] = arg.split(',').map(Number);
       s.activeRing = i; turnRing(s, i, d); playBrassDetent(A); applyMicroImpulse(G.director);
