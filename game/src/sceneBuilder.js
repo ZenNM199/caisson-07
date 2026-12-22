@@ -451,8 +451,8 @@ export function buildLockAssemblies(sc,tex,R,st){
   const keys=['1','2','3','4','5','6','7','8','9','CLR','0','SEND'];
   keys.map((k,i)=>{
     const col=i%3,row=floor(i/3)
-    const key=addCylinder(tel,.12,.135,.07,k=='SEND'?standardMaterial('#1f7a5e',.35,.5):br,-.30+col*.30,1.80-row*.25,
-    .22,20);setRotation(key,PI/2);const cap=mesh(new Circle(.11,20),paint(256,256,(c)=>{
+    const key=addCylinder(tel,.132,.145,.07,k=='SEND'?standardMaterial('#1f7a5e',.35,.5):br,-.30+col*.30,1.80-row*.25,
+    .22,20);setRotation(key,PI/2);const cap=mesh(new Circle(.128,20),paint(256,256,(c)=>{
       disc(c,128,128,124,k=='SEND'?'#14503e' :k=='CLR'?'#a83a28' :'#efe4c8')
       pen(c,P.sd,10);strokePath(c);text(c,k,128,128,k.length>3?104:k.length>1?120:160,k=='SEND'?'#eafff6' :k=='CLR'?'#fff0e8' :P.sl,'center','Oswald',700,k.length>1?4:0)
     }));put(tel,cap,-.30+col*.30,1.80-row*.25,.265);R.keys3d[k]=key

@@ -366,7 +366,7 @@ button.small {
   line-height:1.9; list-style:none; border-bottom:1px solid #263b3e4c;
 }
 .debrief-card {
-  right:12px; top:24px; width:400px; padding:10px 12px; z-index:25;
+  right:12px; top:24px; width:378px; padding:10px 12px; z-index:25;
   pointer-events:auto;
   background:repeating-linear-gradient(93deg,#dce7e109 0 2px,transparent 2px 7px),radial-gradient(ellipse at 25% 0,#f2a93b2e,transparent 55%),linear-gradient(165deg,#18282cf7,#0e181bf5);
   border:3px solid #C99944;
