@@ -31,7 +31,7 @@ export function recordProgressMilestone(state, now = performance.now()) {
 export function recordLockMistake(state) { state.failures += 1; }
 export function requestTieredHint(state, now = performance.now()) {
   const st = hintStatus(state, now);
-  if (!st.unlocked || state.hintTier >= 3) return null; // three tiers, never a fourth charge
+  if (!st.unlocked || state.hintTier >= 3) return null;
   const tier = Math.min(2, state.hintTier);
   state.hintTier += 1; state.hintsUsed += 1; state.lastHintAt = now;
   return { tier: tier + 1, text: TIERS[phaseOf(state)][tier] };

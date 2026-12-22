@@ -43,7 +43,7 @@ export function handleDialDrag(el, onStep) {
 export function handleKeyboardShortcuts(e, state, dispatch) {
   const k = e.key;
   if (k === 'Escape') return dispatch('escape-key');
-  if (state.modal) { if (k.toLowerCase() === 'j' && state.modal === 'notes') dispatch('notebook'); return; } // modal holds the room
+  if (state.modal) { if (k.toLowerCase() === 'j' && state.modal === 'notes') dispatch('notebook'); return; }
   if (k >= '1' && k <= '6' && state.station !== 3) return dispatch('station', k);
   if (k === '0' && state.station !== 3) return dispatch('overview');
   if (state.station === 3 && /^[0-9]$/.test(k)) return dispatch('key', k);

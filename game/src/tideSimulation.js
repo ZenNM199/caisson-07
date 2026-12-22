@@ -15,7 +15,7 @@ export function commandSluiceNotch(tide, notch, now = performance.now()) {
   if (!s.pinInstalled) return 'The hub is empty. The dial needs its crank pin.';
   if (notch > 5 && !s.bypassInstalled) return 'A safety stop blocks notches 6–11. It wants a bypass key.';
   if (!(notch in NOTCH_LEVELS)) return `Notch ${notch} has no detent. The gate shudders, settles, and the sea stays at ${s.water.toFixed(1)}M.`;
-  tide.from = tide.shown; tide.to = NOTCH_LEVELS[notch]; tide.t0 = now + 340 + 140; // lever travel, then valve delay
+  tide.from = tide.shown; tide.to = NOTCH_LEVELS[notch]; tide.t0 = now + 340 + 140;
   s.notch = notch; s.water = tide.to;
   if (s.water >= 1.8) { s.lock1 = true; s.specimenOpen = true; }
   if (s.water < 0.05 && notch === 0) s.lock1 = s.lock1; // a solved lock stays solved

@@ -24,7 +24,7 @@ export function selectInventorySlot(state, id) {
   state.selectedItem = state.selectedItem === id ? null : id;
   return state.selectedItem;
 }
-// Two turns of the cap. Returns what fell out, or how far the thread got.
+// Two cap turns.
 export function inspectAndDisassembleItem(store, id) {
   const s = store.state;
   if (id !== 'float-tube' || s.floatOpened) return { opened: s.floatOpened, turns: store.capTurns };

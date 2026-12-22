@@ -205,8 +205,8 @@ export function drawTidePilasterTexture(g, w, h) {
   for (let i = 0; i <= 36; i++) { const y = Y(i / 10);
     g.fillStyle = i % 6 ? 'rgba(38,59,62,.7)' : P.steel;
     g.fillRect(w * .07, y - 2, i % 6 ? w * .15 : w * .26, i % 6 ? 4 : 7); }
-  for (const [L, label, col, cy, fs] of [[3.0, '3.0M', P.rust, Y(3.0) - h * .045, w * .38],
-      [1.8, '1.8M · V-5', P.rust, Y(2.42), w * .172], [0, '0.0M · DRY', P.steel, Y(2.08), w * .172]]) {
+  for (const [L, label, col, cy, fs] of [[3.0, '3.0M', P.rust, Y(3.0) - h * .045, w * .30],
+      [1.8, '1.8M · V-5', P.rust, Y(2.42), w * .19], [0, '0.0M · DRY', P.steel, Y(2.08), w * .19]]) {
     rect(g, col, 0, Y(L) - 7, w, 14);
     g.fillStyle = 'rgba(238,231,208,.97)';
     g.fillRect(w * .03, cy - h * .046, w * .94, h * .092);
@@ -286,7 +286,7 @@ export function drawTideChartMatrix(g, w, h, card = false) {
     g.fillRect(x, y, cw - 2, ch - 2);
     pen(g, 'rgba(38,59,62,.55)', 1.5); g.strokeRect(x, y, cw - 2, ch - 2);
     const v = isHot ? (c === 2 ? '2' : '9') : rnd() < .45 ? String(1 + Math.floor(rnd() * 9)) : String(10 + Math.floor(rnd() * 89));
-    mono(g, v, x + cw / 2, y + ch / 2, isHot && card ? ch * .98 : ch * .86,
+    mono(g, v, x + cw / 2, y + ch / 2, isHot && card ? ch * .98 : ch * .96,
       isHot && card ? '#ff7a5c' : '#eef6ee');
   }
   if (card) {
@@ -436,23 +436,23 @@ export function paintHatchFace(g, w, h, rings = [0, 0, 0, 'N'], open = false) {
   }
   pen(g, 'rgba(242,169,59,.95)', 13); g.beginPath(); g.arc(cx, cy, R * .985, 0, 7); g.stroke();
   g.fillStyle = 'rgba(13,22,25,.94)';
-  g.beginPath(); g.roundRect(cx - R * .41, cy - R * .97, R * .82, R * .90, 16); g.fill();
+  g.beginPath(); g.roundRect(cx - R * .47, cy - R * .99, R * .94, R * .98, 16); g.fill();
   pen(g, P.amber, 7);
-  g.beginPath(); g.roundRect(cx - R * .41, cy - R * .97, R * .82, R * .90, 16); g.stroke();
+  g.beginPath(); g.roundRect(cx - R * .47, cy - R * .99, R * .94, R * .98, 16); g.stroke();
   g.shadowColor = 'rgba(242,169,59,.85)'; g.shadowBlur = 8;
-  rings.forEach((v, k) => { const y = cy - R * (.86 - k * .205);
-    rect(g, 'rgba(242,169,59,.22)', cx - R * .33, y - R * .092, R * .66, R * .184);
-    text(g, 'ABCD'[k], cx - R * .25, y, R * .115, '#88ABA5');
-    text(g, String(v), cx + R * .07, y, R * .25, '#ffd98a'); });
+  rings.forEach((v, k) => { const y = cy - R * (.88 - k * .215);
+    rect(g, 'rgba(242,169,59,.24)', cx - R * .39, y - R * .098, R * .78, R * .196);
+    text(g, 'ABCD'[k], cx - R * .30, y, R * .145, '#a8c8c0');
+    text(g, String(v), cx + R * .10, y, R * .30, '#ffd98a'); });
   g.shadowBlur = 0;
   g.fillStyle = P.rust; g.beginPath(); g.moveTo(cx - R * .055, cy - R * .995);
   g.lineTo(cx + R * .055, cy - R * .995); g.lineTo(cx, cy - R * .925); g.fill();
   brassDisc(g, cx, cy, R * .17, '#2e4a4c');
   text(g, '07', cx, cy, R * .13, P.amber);
-  g.fillStyle='rgba(13,22,25,.96)'; g.beginPath(); g.roundRect(cx-R*.52,cy+R*.46,R*1.04,R*.30,12); g.fill();
-  pen(g, P.brass, 5); g.beginPath(); g.roundRect(cx-R*.52,cy+R*.46,R*1.04,R*.30,12); g.stroke();
-  caption(g, 'BULKHEAD 07', cx, cy + R * .565, R * .118, 'rgba(240,234,214,.98)', 3);
-  caption(g, 'NO DRY OPENING', cx, cy + R * .695, R * .115, '#ff8a70', 3);
+  g.fillStyle='rgba(13,22,25,.96)'; g.beginPath(); g.roundRect(cx-R*.58,cy+R*.44,R*1.16,R*.34,12); g.fill();
+  pen(g, P.brass, 5); g.beginPath(); g.roundRect(cx-R*.58,cy+R*.44,R*1.16,R*.34,12); g.stroke();
+  caption(g, 'BULKHEAD 07', cx, cy + R * .555, R * .13, 'rgba(240,234,214,.98)', 3);
+  caption(g, 'NO DRY OPENING', cx, cy + R * .705, R * .14, '#ff8a70', 3);
   wear(g, w, h, 240);
 }
 export function paintSign(g, w, h, lines, accent = P.amber) {

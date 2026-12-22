@@ -43,7 +43,7 @@ function tone(A, freq, dur, type = 'sine', vol = .2, when = 0, slide = 0) {
   o.type = type; o.frequency.setValueAtTime(freq, t);
   if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-  if (type === 'sawtooth') { const f = A.ctx.createBiquadFilter(); // filtered solenoid, not a buzz saw
+  if (type === 'sawtooth') { const f = A.ctx.createBiquadFilter();
     f.type = 'lowpass'; f.frequency.value = 620; o.connect(f).connect(g); } else o.connect(g);
   g.connect(A.master); o.start(t); o.stop(t + dur + .05);
 }
