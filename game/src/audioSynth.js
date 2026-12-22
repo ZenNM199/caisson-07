@@ -72,13 +72,13 @@ function burst(A,freq,dur,vol=.25,type='bandpass',when=0){
   s.start(t)
   s.stop(t+dur+.05)
 }
-export function playBrassDetent(A){burst(A,1800,.022,.5);
-  tone(A,640,.055,'triangle',.14)}
-export function playKeypadTone(A){tone(A,520,.048,'sine',.16);
-  tone(A,780,.048,'sine',.11);
-  burst(A,2400,.03,.2)}
-export function playPickup(A){tone(A,660,.14,'triangle',.14);
-  tone(A,990,.2,'sine',.1,.05)}
+export function playBrassDetent(A){burst(A,1800,.022,.75);
+  tone(A,640,.055,'triangle',.22)}
+export function playKeypadTone(A){tone(A,520,.048,'sine',.24);
+  tone(A,780,.048,'sine',.17);
+  burst(A,2400,.03,.3)}
+export function playPickup(A){tone(A,660,.14,'triangle',.2);
+  tone(A,990,.2,'sine',.15,.05)}
 export function playLever(A){burst(A,300,.3,.5,'lowpass');
   tone(A,98,.35,'triangle',.2,.02,73)}
 export function playTideSurge(A){
@@ -96,12 +96,12 @@ export function playTideSurge(A){
 }
 export function playLockVerdict(A,ok){
   if(ok){
-    [330,495,660].forEach((f,i)=>tone(A,f,.5,'triangle',.16,i*.09));
-    burst(A,1500,.12,.3,'bandpass',.02)}
-  else tone(A,140,.4,'sawtooth',.08,0,95)
+    [330,495,660].forEach((f,i)=>tone(A,f,.5,'triangle',.2,i*.09));
+    burst(A,1500,.12,.4,'bandpass',.02)}
+  else tone(A,140,.4,'sawtooth',.12,0,95)
 }
-export function playInterkomBell(A){tone(A,1120,.42,'sine',.14);
-  tone(A,1120,.42,'sine',.12,.28)}
+export function playInterkomBell(A){tone(A,1120,.42,'sine',.2);
+  tone(A,1120,.42,'sine',.17,.28)}
 export function playBulkhead(A){for(let i=0;i<6;i++){burst(A,220,.25,.6,'lowpass',i*.13);
     tone(A,82,.3,'triangle',.2,i*.13)}
   burst(A,500,1.6,.35,'lowpass',.8);

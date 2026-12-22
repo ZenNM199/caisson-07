@@ -56,7 +56,6 @@ export function bootCaissonGame(){
     stage.style.transform=`translate(-50%,-50%) scale(${s})`}
   addEventListener('resize',fit);
   fit();
-  setInterval(fit,500);
   const rend=new WebGLRenderer({antialias:true});
   rend.setSize(1280,800)
   rend.setPixelRatio(min(1.5,devicePixelRatio||1));
@@ -405,9 +404,16 @@ export function applyInspectionPreset(G,shot){const d=(a,b)=>dispatchRoomAction(
 }
 export function runFrameLoop(G,rend,sc,cam,clock,seaBounce){
   const R=G.refs,S=G.st,D=G.director,T=G.tide;
+  let emaMs=16,lastMs=0,frames=0,degraded=0;
   const tick=()=>{
     requestAnimationFrame(tick)
     const nw=now(),t=clock.getElapsedTime();
+    if(lastMs){const dt=min(100,nw-lastMs);emaMs=emaMs*.95+dt*.05;frames++;
+      if(!SHOT&&frames>240&&emaMs>40&&degraded<2){degraded++;
+        if(rend.getPixelRatio()>1) rend.setPixelRatio(1);
+        else{rend.shadowMap.enabled=false;
+          sc.traverse(o=>{if(o.material) o.material.needsUpdate=true})}}}
+    lastMs=nw;
     const shw=stepWaterLevel(T,nw);
     D.shake=T.surge;
     stepCamera(D,nw,t);
