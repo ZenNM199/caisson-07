@@ -35,12 +35,12 @@ export function createTidalWaterMaterial(foamTex) {
         float wave2 = sin((p.y+p.x*0.35)*8.5 + noise(p*2.6)*6.0 - uTime*2.6);
         float brk = smoothstep(0.26,0.68,noise(p*1.1+3.0));
         col += vec3(0.35,0.55,0.52) * (smoothstep(0.72,0.998,wave)*0.24 + smoothstep(0.80,0.998,wave2)*0.16) * brk;
-        col = mix(col, foam, smoothstep(0.86,1.10,wave + n*0.16) * brk * 0.34);
+        col = mix(col, foam, smoothstep(0.86,1.10,wave + n*0.16) * brk * 0.20);
         col = mix(col, deep, smoothstep(0.30,1.0,-wave) * 0.72);
-        col = mix(col, foam, smoothstep(0.92,1.04,wave2 + n*0.08) * brk * 0.30);
+        col = mix(col, foam, smoothstep(0.92,1.04,wave2 + n*0.08) * brk * 0.17);
         float lane = exp(-pow(abs(p.x + 1.1 + (p.y+1.0)*0.18),2.0)*0.55);
         float broken = smoothstep(0.35,0.9,noise(vec2(p.x*6.0,p.y*2.0+uTime*0.8)));
-        col += vec3(0.50,0.62,0.60) * lane * broken * 0.62;
+        col += vec3(0.50,0.62,0.60) * lane * broken * 0.44;
         float lamp = exp(-pow(abs(p.x - 0.35),2.0)*2.6) + exp(-pow(abs(p.x - 2.4),2.0)*2.6);
         col += vec3(0.95,0.60,0.18) * lamp * smoothstep(0.74,0.97,noise(vec2(p.x*10.0,p.y*3.0-uTime*1.6))) * 0.48;
         col += vec3(0.72,0.90,0.88) * smoothstep(0.92,1.0,noise(p*24.0 + uTime*1.5)) * 0.26;
@@ -53,7 +53,7 @@ export function createTidalWaterMaterial(foamTex) {
         float men = smoothstep(0.34, 0.02, edge + (n-0.5)*0.34);
         float rafts = texture2D(uFoam, p*0.42 + vec2(uTime*0.006, -uTime*0.004)).r;
         float rafts2 = texture2D(uFoam, p*0.13 - vec2(uTime*0.003, uTime*0.002)).r;
-        col = mix(col, foam, smoothstep(0.48, 0.98, rafts) * brk * 0.26);
+        col = mix(col, foam, smoothstep(0.48, 0.98, rafts) * brk * 0.15);
         float lace = smoothstep(0.55, 0.06, edge) * smoothstep(0.06, 0.66, rafts*0.75 + rafts2*0.45);
         col = mix(col, foam, clamp(men*0.55 + lace*0.28, 0.0, 1.0));
         gl_FragColor = vec4(col, 0.94);

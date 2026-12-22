@@ -19,10 +19,10 @@ export const STATION_CAMERAS = {
   0: { pos: [0, 5.35, 9.6], look: [0, 3.05, -2.8], fov: 50 },
   1: { pos: [-3.4, 3.7, 2.6], look: [-5.6, 3.2, -0.4], fov: 46 },
   2: { pos: [3.0, 3.6, 3.4], look: [5.3, 2.8, 0.8], fov: 46 },
-  3: { pos: [-.6, 5.0, 5.6], look: [2.6, 3.2, -3.0], fov: 50 }, // room + water stay alive round the close-ups
+  3: { pos: [-.6, 5.4, 5.8], look: [2.4, 2.9, -3.0], fov: 50 },
   4: { pos: [0, 5.4, 5.2], look: [0, 0.6, 0.4], fov: 50 },
   5: { pos: [0.4, 4.8, 0.6], look: [-3.5, 4.5, -5.4], fov: 48 },
-  6: { pos: [0, 5.6, 4.6], look: [0, 3.6, -5.0], fov: 50 }, // flooded floor visible under the bulkhead
+  6: { pos: [0, 6.0, 4.8], look: [0, 3.3, -5.0], fov: 50 },
 };
 export const INTERACTIVE_HOTSPOTS = [
   ...Object.entries(STATIONS).map(([n, s]) => ({

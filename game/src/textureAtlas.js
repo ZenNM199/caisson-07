@@ -206,12 +206,12 @@ export function drawTidePilasterTexture(g, w, h) {
     g.fillStyle = i % 6 ? 'rgba(38,59,62,.7)' : P.steel;
     g.fillRect(w * .07, y - 2, i % 6 ? w * .15 : w * .26, i % 6 ? 4 : 7); }
   for (const [L, label, col, cy, fs] of [[3.0, '3.0M', P.rust, Y(3.0) - h * .045, w * .38],
-      [1.8, '1.8M · V-5', P.rust, Y(2.42), w * .20], [0, '0.0M · DRY', P.steel, Y(2.08), w * .21]]) {
+      [1.8, '1.8M · V-5', P.rust, Y(2.42), w * .155], [0, '0.0M · DRY', P.steel, Y(2.08), w * .155]]) {
     rect(g, col, 0, Y(L) - 7, w, 14);
     g.fillStyle = 'rgba(238,231,208,.97)';
-    g.fillRect(w * .05, cy - h * .046, w * .90, h * .092);
-    pen(g, col, 7); g.strokeRect(w * .05, cy - h * .046, w * .90, h * .092);
-    text(g, label, w * .46, cy, fs, col);
+    g.fillRect(w * .03, cy - h * .046, w * .94, h * .092);
+    pen(g, col, 7); g.strokeRect(w * .03, cy - h * .046, w * .94, h * .092);
+    text(g, label, w * .50, cy, fs, col);
   }
 }
 export function paintSluiceDial(g, w, h, notch = 5) {
@@ -286,7 +286,7 @@ export function drawTideChartMatrix(g, w, h, card = false) {
     g.fillRect(x, y, cw - 2, ch - 2);
     pen(g, 'rgba(38,59,62,.55)', 1.5); g.strokeRect(x, y, cw - 2, ch - 2);
     const v = isHot ? (c === 2 ? '2' : '9') : rnd() < .45 ? String(1 + Math.floor(rnd() * 9)) : String(10 + Math.floor(rnd() * 89));
-    mono(g, v, x + cw / 2, y + ch / 2, isHot && card ? ch * .98 : ch * .54,
+    mono(g, v, x + cw / 2, y + ch / 2, isHot && card ? ch * .98 : ch * .62,
       isHot && card ? '#ff7a5c' : 'rgba(220,231,225,.88)');
   }
   if (card) {
@@ -302,8 +302,8 @@ export function drawTideChartMatrix(g, w, h, card = false) {
     caption(g, 'PUNCH CARD', w / 2, h * .195, w * .072, '#7e2b1d', 5);
     mono(g,'CAISSON 07 · TIDE MASK · E. VOSS',w/2,h*.638,19,'#7D5D27');
     pen(g, 'rgba(126,43,29,.55)', 2); g.strokeRect(w*.22,h*.235,w*.56,h*.375);
-    for(let r2=0;r2<5;r2++)for(let c2=0;c2<16;c2++){ if(r2===2&&c2>4&&c2<12) continue;
-      disc(g, w*.23+c2*w*.034,h*(.27+r2*.075),5.4, 'rgba(16,27,30,.95)'); }
+    for(let r2=0;r2<5;r2++)for(let c2=0;c2<16;c2++){ if(r2>=1&&r2<=3&&c2>3&&c2<13) continue;
+      disc(g, w*.23+c2*w*.034,h*(.27+r2*.075),3.6, 'rgba(16,27,30,.55)'); }
     rect(g, P.ink, w * .14, h * .775, w * .72, h * .20);
     pen(g, P.amber, 6); g.strokeRect(w * .14, h * .775, w * .72, h * .20);
     mono(g, '29', w / 2, h * .88, h * .21, '#ffb45e');
@@ -373,7 +373,7 @@ export function paintKeypadFace(g, w, h, entry = '', open = false, vane = false)
 export function paintHatchFace(g, w, h, rings = [0, 0, 0, 'N'], open = false) {
   resetSeed(103); g.clearRect(0, 0, w, h);
   const cx = w / 2, cy = h / 2, R = Math.min(w, h) * .49;
-  const gr = radial(g, cx - R * .3, cy - R * .35, R * .1, cx, cy, R, [[0, '#648682'], [.55, '#38585a'], [.88, '#213a3e'], [1, '#122226']]);
+  const gr = radial(g, cx - R * .3, cy - R * .35, R * .1, cx, cy, R, [[0, '#7d9c94'], [.55, '#466a68'], [.88, '#27444a'], [1, '#162a2e']]);
   disc(g, cx, cy, R, gr);
   g.strokeStyle = 'rgba(16,27,30,.8)';
   for (const f of [.97, .86, .70]) { g.lineWidth = f > .9 ? 10 : 5;
@@ -434,14 +434,15 @@ export function paintHatchFace(g, w, h, rings = [0, 0, 0, 'N'], open = false) {
     }
     
   }
+  pen(g, 'rgba(242,169,59,.85)', 9); g.beginPath(); g.arc(cx, cy, R * .985, 0, 7); g.stroke();
   g.fillStyle = 'rgba(13,22,25,.94)';
-  g.beginPath(); g.roundRect(cx - R * .23, cy - R * .95, R * .46, R * .82, 16); g.fill();
+  g.beginPath(); g.roundRect(cx - R * .29, cy - R * .95, R * .58, R * .82, 16); g.fill();
   pen(g, P.amber, 7);
-  g.beginPath(); g.roundRect(cx - R * .23, cy - R * .95, R * .46, R * .82, 16); g.stroke();
+  g.beginPath(); g.roundRect(cx - R * .29, cy - R * .95, R * .58, R * .82, 16); g.stroke();
   g.shadowColor = 'rgba(242,169,59,.85)'; g.shadowBlur = 8;
   rings.forEach((v, k) => { const y = cy - R * (.84 - k * .19);
-    rect(g, 'rgba(242,169,59,.16)', cx - R * .17, y - R * .085, R * .34, R * .17);
-    text(g, String(v), cx, y, R * .20, '#ffd98a'); });
+    rect(g, 'rgba(242,169,59,.16)', cx - R * .22, y - R * .085, R * .44, R * .17);
+    text(g, String(v), cx, y, R * .24, '#ffd98a'); });
   g.shadowBlur = 0;
   g.fillStyle = P.rust; g.beginPath(); g.moveTo(cx - R * .055, cy - R * .995);
   g.lineTo(cx + R * .055, cy - R * .995); g.lineTo(cx, cy - R * .925); g.fill();
@@ -484,7 +485,7 @@ export function paintWallChart(g, w, h) {
   resetSeed(127);
   rect(g, '#66573c', 0, 0, w, h);
   pen(g, '#7D5D27', 12); g.strokeRect(8, 8, w - 16, h - 16);
-  caption(g, 'NORTH SEA · CAISSON 07', w / 2, h * .07, w * .060, '#e9e2cc', 2);
+  caption(g, 'NORTH SEA · CAISSON 07', w * .60, h * .07, w * .068, '#e9e2cc', 2);
   rect(g, 'rgba(34,70,72,.96)', w * .05, h * .13, w * .9, h * .52);
   g.fillStyle = '#63522f'; g.beginPath(); g.moveTo(w * .05, h * .13);
   for (let i = 0; i <= 20; i++) g.lineTo(w * .05 + w * .9 * i / 20, h * .13 + h * .16 + sin(i * 1.7) * h * .07 + rnd() * 14);
@@ -512,7 +513,7 @@ export function paintWallChart(g, w, h) {
   for (let i = 0; i <= 100; i++) { const t = i / 100;
     const y = h * .82 - sin(t * PI * 4 - .6) * h * .085;
     i ? g.lineTo(w * .05 + w * .9 * t, y) : g.moveTo(w * .05, y); } g.stroke();
-  rect(g, 'rgba(16,27,30,.88)', w * .05, h * .695, w * .34, h * .085);
-  caption(g, 'SPRING TIDE', w * .22, h * .738, w * .062, '#ffb45e', 2);
+  rect(g, 'rgba(16,27,30,.92)', w * .32, h * .685, w * .46, h * .105);
+  caption(g, 'SPRING TIDE', w * .55, h * .738, w * .082, '#ffb45e', 2);
   wear(g, w, h, 140);
 }
