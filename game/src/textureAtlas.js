@@ -1,5 +1,4 @@
-// Painted faces of the room: storm glass, stencils, dials, charts and brass
-// plates, drawn at high resolution so a 768px frame still reads like print.
+// Painted faces: storm glass, stencils, dials, charts, brass plates.
 import * as THREE from '../vendor/three.module.min.js';
 export const P = { storm:'#B9CFC9', horizon:'#88ABA5', fog:'#DCE7E1', steel:'#263B3E',
   wet:'#3A5556', chalk:'#C8C2B0', water:'#1E7E7A', shallow:'#47C4B4', foam:'#E5F7F2',
@@ -131,7 +130,7 @@ export function paintStormSea(g, w, h, beam = 1, clues = true) {
   { const sh = linear(g, lx - tw/2, 0, lx + tw/2, 0, [[0,'rgba(16,27,30,.42)'], [.38,'rgba(255,240,200,.14)'], [1,'rgba(16,27,30,.48)']]);
     rect(g, sh, lx - tw/2, ty - th, tw, th);
     g.fillStyle = P.ink; for (let i=0;i<3;i++) g.fillRect(lx-7, ty-th*(.78-i*.26), 14, 24); }
-  if (beam > 0) { // amber flash sweeping the fog
+  if (beam > 0) {
     const bg = linear(g, lx, 0, lx - w * .72, 0, [[0, `rgba(255,205,110,${.98 * beam})`], [1, 'rgba(255,205,110,0)']]);
     g.fillStyle = bg; g.beginPath(); g.moveTo(lx, ty - th - h * .04);
     g.lineTo(lx - w * .74, ty - th - h * .17); g.lineTo(lx - w * .74, ty - th + h * .075); g.fill();
@@ -142,7 +141,7 @@ export function paintStormSea(g, w, h, beam = 1, clues = true) {
   rect(g, sea, 0, h * .57, w, h * .43);
   const mist = linear(g, 0, h * .48, 0, h * .66, [[0, 'rgba(220,231,225,0)'], [.55, 'rgba(220,231,225,.18)'], [1, 'rgba(220,231,225,0)']]);
   rect(g, mist, 0, h * .48, w, h * .18);
-  for (let row = 0; row < 15; row++) { // swell bodies under the crests, growing to camera
+  for (let row = 0; row < 15; row++) {
     const y = h * .58 + Math.pow(row / 15, 1.6) * h * .40, t = 3 + row * 3.4;
     for (let i = 0; i < 7; i++) { const x = rnd() * w, len = w * (.10 + rnd() * .16 + row * .012);
       g.fillStyle = `rgba(8,34,42,${.22 + rnd() * .2})`;
@@ -172,7 +171,7 @@ export function paintStormSea(g, w, h, beam = 1, clues = true) {
     for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(240,250,246,${.5 + rnd() * .5})`;
       disc(g, x + (rnd() - .5) * s * 2.4, y + s * .1 + rnd() * s * .3, 1 + rnd() * 4); }
   }
-  if (!clues) return; // beyond the bulkhead: open sea, no repeated clue board
+  if (!clues) return;
   const px = w * .33, pw = w * .065, top = h * .22, bot = h * .99;
   rect(g, 'rgba(16,27,30,.4)', px - pw / 2 + 12, top, pw, bot - top);
   for (let i = 0; i < 8; i++) { const y = top + (bot - top) * i / 8;
@@ -200,19 +199,19 @@ export function drawTidePilasterTexture(g, w, h) {
   rect(g, gr, 0, 0, w, h);
   rect(g, '#263B3E', 0, 0, 26, h); g.fillRect(w - 26, 0, 26, h);
   for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(30,80,80,${.10 + rnd() * .2})`;
-    g.fillRect(rnd() * w, h * .45 + rnd() * h * .5, 3 + rnd() * 9, 60 + rnd() * 240); } // algae weep
+    g.fillRect(rnd() * w, h * .45 + rnd() * h * .5, 3 + rnd() * 9, 60 + rnd() * 240); }
   wear(g, w, h, 200);
   const Y = L => (3.55 - L) / 3.65 * h;
   for (let i = 0; i <= 36; i++) { const y = Y(i / 10);
     g.fillStyle = i % 6 ? 'rgba(38,59,62,.7)' : P.steel;
     g.fillRect(w * .07, y - 2, i % 6 ? w * .15 : w * .26, i % 6 ? 4 : 7); }
-  for (const [L, label, col, cy, fs] of [[3.0, '3.0M', P.rust, Y(3.0) - h * .045, w * .36],
-      [1.8, '1.8M · V-5', P.rust, Y(2.42), w * .175], [0, '0.0M · DRY', P.steel, Y(1.90), w * .185]]) {
+  for (const [L, label, col, cy, fs] of [[3.0, '3.0M', P.rust, Y(3.0) - h * .045, w * .38],
+      [1.8, '1.8M · V-5', P.rust, Y(2.42), w * .20], [0, '0.0M · DRY', P.steel, Y(2.08), w * .21]]) {
     rect(g, col, 0, Y(L) - 7, w, 14);
     g.fillStyle = 'rgba(238,231,208,.97)';
-    g.fillRect(w * .12, cy - h * .042, w * .80, h * .084);
-    pen(g, col, 7); g.strokeRect(w * .12, cy - h * .042, w * .80, h * .084);
-    text(g, label, w * .52, cy, fs, col);
+    g.fillRect(w * .05, cy - h * .046, w * .90, h * .092);
+    pen(g, col, 7); g.strokeRect(w * .05, cy - h * .046, w * .90, h * .092);
+    text(g, label, w * .46, cy, fs, col);
   }
 }
 export function paintSluiceDial(g, w, h, notch = 5) {
@@ -229,7 +228,7 @@ export function paintSluiceDial(g, w, h, notch = 5) {
   caption(g, 'SLUICE', cx, cy - r * .24, r * .13, P.shade, 3);
   text(g, 'NORTH SEA · 1928', cx, cy + r * .30, r * .085, P.steel);
   const a = -PI / 2 + notch * PI / 6;
-  g.save(); g.translate(cx, cy); g.rotate(a + PI / 2); // needle drawn up, notch 0 at top
+  g.save(); g.translate(cx, cy); g.rotate(a + PI / 2);
   g.fillStyle = P.rust; g.beginPath(); g.moveTo(-r * .05, r * .1); g.lineTo(0, -r * .78);
   g.lineTo(r * .05, r * .1); g.fill(); g.restore();
   const gr = radial(g, cx - 8, cy - 10, 4, cx, cy, r * .17, [[0, '#f4d488'], [1, P.shade]]);
@@ -266,7 +265,7 @@ export function paintManometer(g, w, h, open = true) {
     rect(g, pg, cx-15,cy+r*.92,30,h*.13); rect(g, P.brass, cx-34,cy+r*.92,68,16); g.fillRect(cx-34,h*.845,68,14);
     g.fillStyle='rgba(255,255,255,.20)'; g.beginPath(); g.ellipse(cx-r*.38,cy-r*.42,r*.34,r*.13,-.7,0,7); g.fill(); }
   g.save(); g.translate(w / 2, h * .895); g.rotate(-.01);
-  mono(g, 'KEYPAD = MANO + CARD', 0, 0, w * .082, 'rgba(240,244,232,.95)');
+  mono(g, 'KEYPAD = MANO + CARD', 0, 0, w * .066, 'rgba(240,244,232,.95)');
   g.restore();
   wear(g, w, h, 120);
 }
@@ -274,7 +273,7 @@ export function drawTideChartMatrix(g, w, h, card = false) {
   resetSeed(67);
   rect(g, '#a8946c', 0, 0, w, h);
   pen(g, '#7D5D27', 10); g.strokeRect(6, 6, w - 12, h - 12);
-  caption(g, 'TIDE MATRIX · OCT 1928', w / 2, h * .06, w * .068, '#263B3E', 2);
+  caption(g, 'TIDE MATRIX · OCT 1928', w / 2, h * .06, w * .078, '#1d3236', 2);
   pen(g, 'rgba(38,59,62,.5)', 2);
   for (let i = 0; i < 7; i++) { g.beginPath();
     for (let x = 0; x <= w; x += 14) { const y = h * .94 - i * 9 + sin(x / 60 + i) * 7;
@@ -283,12 +282,12 @@ export function drawTideChartMatrix(g, w, h, card = false) {
   const hot = new Set(['2,2', '3,2']);
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
     const x = x0 + c * cw, y = y0 + r * ch, isHot = hot.has(c + ',' + r);
-    g.fillStyle = (r + c) % 2 ? 'rgba(20,52,54,.75)' : 'rgba(104,90,58,.92)';
+    g.fillStyle = (r + c) % 2 ? 'rgba(22,48,50,.96)' : 'rgba(38,62,60,.96)';
     g.fillRect(x, y, cw - 2, ch - 2);
     pen(g, 'rgba(38,59,62,.55)', 1.5); g.strokeRect(x, y, cw - 2, ch - 2);
     const v = isHot ? (c === 2 ? '2' : '9') : rnd() < .45 ? String(1 + Math.floor(rnd() * 9)) : String(10 + Math.floor(rnd() * 89));
-    mono(g, v, x + cw / 2, y + ch / 2, isHot && card ? ch * .78 : ch * .44,
-      isHot && card ? P.rust : '#1d3236');
+    mono(g, v, x + cw / 2, y + ch / 2, isHot && card ? ch * .98 : ch * .54,
+      isHot && card ? '#ff7a5c' : 'rgba(220,231,225,.88)');
   }
   if (card) {
     g.save();
@@ -299,7 +298,7 @@ export function drawTideChartMatrix(g, w, h, card = false) {
     g.restore();
     pen(g, '#7D5D27', 5); g.strokeRect(w * .20, h * .15, w * .60, h * .52);
     for (const c of [2, 3]) { const x = x0 + c * cw, y = y0 + 2 * ch;
-      pen(g, P.amber, 7); g.strokeRect(x + 3, y + 3, cw - 8, ch - 8); }
+      pen(g, P.amber, 11); g.strokeRect(x + 3, y + 3, cw - 8, ch - 8); }
     caption(g, 'PUNCH CARD', w / 2, h * .195, w * .072, '#7e2b1d', 5);
     mono(g,'CAISSON 07 · TIDE MASK · E. VOSS',w/2,h*.638,19,'#7D5D27');
     pen(g, 'rgba(126,43,29,.55)', 2); g.strokeRect(w*.22,h*.235,w*.56,h*.375);
@@ -374,7 +373,7 @@ export function paintKeypadFace(g, w, h, entry = '', open = false, vane = false)
 export function paintHatchFace(g, w, h, rings = [0, 0, 0, 'N'], open = false) {
   resetSeed(103); g.clearRect(0, 0, w, h);
   const cx = w / 2, cy = h / 2, R = Math.min(w, h) * .49;
-  const gr = radial(g, cx - R * .3, cy - R * .35, R * .1, cx, cy, R, [[0, '#4d6d6c'], [.55, '#2e4a4c'], [.88, '#1d3236'], [1, '#122226']]);
+  const gr = radial(g, cx - R * .3, cy - R * .35, R * .1, cx, cy, R, [[0, '#648682'], [.55, '#38585a'], [.88, '#213a3e'], [1, '#122226']]);
   disc(g, cx, cy, R, gr);
   g.strokeStyle = 'rgba(16,27,30,.8)';
   for (const f of [.97, .86, .70]) { g.lineWidth = f > .9 ? 10 : 5;
@@ -399,7 +398,7 @@ export function paintHatchFace(g, w, h, rings = [0, 0, 0, 'N'], open = false) {
     const rOut = R * (.66 - k * .115), rIn = rOut - R * .098;
     const rg = radial(g, cx - rOut * .3, cy - rOut * .3, rIn * .4, cx, cy, rOut, k % 2 ? [[0, '#e3bc6c'], [.6, '#b98a3c'], [1, '#6d501f']] : [[0, '#f4d488'], [.6, P.brass], [1, P.shade]]);
     g.fillStyle = rg; g.beginPath(); g.arc(cx, cy, rOut, 0, 7); g.arc(cx, cy, rIn, 0, 7, true); g.fill();
-    if (g.createConicGradient) { // light walking round turned metal
+    if (g.createConicGradient) {
       const cg = g.createConicGradient(-.7 + k * .35, cx, cy);
       stops(cg, [[0, 'rgba(255,242,205,.40)'], [.16, 'rgba(76,58,23,.42)'],
         [.38, 'rgba(255,240,200,.08)'], [.56, 'rgba(38,28,10,.50)'],
@@ -407,14 +406,14 @@ export function paintHatchFace(g, w, h, rings = [0, 0, 0, 'N'], open = false) {
       g.fillStyle = cg; g.beginPath();
       g.arc(cx, cy, rOut, 0, 7); g.arc(cx, cy, rIn, 0, 7, true); g.fill();
     }
-    for (const f of [.22, .5, .78]) { // lathe grooves
+    for (const f of [.22, .5, .78]) {
       pen(g, f === .5 ? 'rgba(76,58,23,.35)' : 'rgba(255,240,200,.28)', 2);
       g.beginPath(); g.arc(cx, cy, rIn + (rOut - rIn) * f, 0, 7); g.stroke(); }
-    pen(g, 'rgba(56,42,16,.65)', 3); // knurled grip on the rim you turn
+    pen(g, 'rgba(56,42,16,.65)', 3);
     for (let i = 0; i < 72; i++) { const a = i / 72 * PI * 2;
       g.beginPath(); g.moveTo(cx + cos(a) * (rOut - R * .016), cy + sin(a) * (rOut - R * .016));
       g.lineTo(cx + cos(a) * rOut, cy + sin(a) * rOut); g.stroke(); }
-    pen(g, 'rgba(0,0,0,.5)', 7); // ring casts on the one below
+    pen(g, 'rgba(0,0,0,.5)', 7);
     g.beginPath(); g.arc(cx, cy + 5, rOut, .3, 2.8); g.stroke();
     pen(g, 'rgba(255,240,200,.75)', 3);
     g.beginPath(); g.arc(cx, cy, rOut - 2, 3.6, 5.6); g.stroke();
@@ -426,7 +425,7 @@ export function paintHatchFace(g, w, h, rings = [0, 0, 0, 'N'], open = false) {
       const a = -PI / 2 + (i - cur) / alpha.length * PI * 2;
       const rr = (rOut + rIn) / 2;
       g.save(); g.translate(cx + cos(a) * rr, cy + sin(a) * rr); g.rotate(a + PI / 2);
-      mono(g, alpha[i], 0, 0, R * .10, i === cur ? '#101B1E' : 'rgba(30,22,8,.92)');
+      text(g, alpha[i], 0, 0, R * .12, i === cur ? '#101B1E' : 'rgba(30,22,8,.80)');
       g.restore();
       pen(g, 'rgba(76,58,23,.7)', 2);
       const ta = a + PI / alpha.length;
@@ -435,21 +434,23 @@ export function paintHatchFace(g, w, h, rings = [0, 0, 0, 'N'], open = false) {
     }
     
   }
-  g.fillStyle = 'rgba(16,27,30,.92)';
-  g.beginPath(); g.roundRect(cx - R * .19, cy - R * .93, R * .38, R * .78, 16); g.fill();
-  pen(g, P.amber, 6);
-  g.beginPath(); g.roundRect(cx - R * .19, cy - R * .93, R * .38, R * .78, 16); g.stroke();
-  rings.forEach((v, k) => { const y = cy - R * (.83 - k * .185);
-    rect(g, 'rgba(242,169,59,.16)', cx - R * .145, y - R * .082, R * .29, R * .164);
-    mono(g, String(v), cx, y, R * .155, '#ffd98a'); });
+  g.fillStyle = 'rgba(13,22,25,.94)';
+  g.beginPath(); g.roundRect(cx - R * .23, cy - R * .95, R * .46, R * .82, 16); g.fill();
+  pen(g, P.amber, 7);
+  g.beginPath(); g.roundRect(cx - R * .23, cy - R * .95, R * .46, R * .82, 16); g.stroke();
+  g.shadowColor = 'rgba(242,169,59,.85)'; g.shadowBlur = 8;
+  rings.forEach((v, k) => { const y = cy - R * (.84 - k * .19);
+    rect(g, 'rgba(242,169,59,.16)', cx - R * .17, y - R * .085, R * .34, R * .17);
+    text(g, String(v), cx, y, R * .20, '#ffd98a'); });
+  g.shadowBlur = 0;
   g.fillStyle = P.rust; g.beginPath(); g.moveTo(cx - R * .055, cy - R * .995);
   g.lineTo(cx + R * .055, cy - R * .995); g.lineTo(cx, cy - R * .925); g.fill();
   brassDisc(g, cx, cy, R * .17, '#2e4a4c');
   text(g, '07', cx, cy, R * .13, P.amber);
-  g.fillStyle='rgba(13,22,25,.95)'; g.beginPath(); g.roundRect(cx-R*.40,cy+R*.50,R*.80,R*.21,12); g.fill();
-  pen(g, P.brass, 5); g.beginPath(); g.roundRect(cx-R*.40,cy+R*.50,R*.80,R*.21,12); g.stroke();
-  caption(g, 'BULKHEAD 07', cx, cy + R * .575, R * .105, 'rgba(240,234,214,.98)', 3);
-  caption(g, 'NO DRY OPENING', cx, cy + R * .667, R * .062, '#ff8a70', 3);
+  g.fillStyle='rgba(13,22,25,.96)'; g.beginPath(); g.roundRect(cx-R*.42,cy+R*.48,R*.84,R*.26,12); g.fill();
+  pen(g, P.brass, 5); g.beginPath(); g.roundRect(cx-R*.42,cy+R*.48,R*.84,R*.26,12); g.stroke();
+  caption(g, 'BULKHEAD 07', cx, cy + R * .565, R * .118, 'rgba(240,234,214,.98)', 3);
+  caption(g, 'NO DRY OPENING', cx, cy + R * .678, R * .082, '#ffa08a', 3);
   wear(g, w, h, 240);
 }
 export function paintSign(g, w, h, lines, accent = P.amber) {
@@ -483,14 +484,14 @@ export function paintWallChart(g, w, h) {
   resetSeed(127);
   rect(g, '#66573c', 0, 0, w, h);
   pen(g, '#7D5D27', 12); g.strokeRect(8, 8, w - 16, h - 16);
-  caption(g, 'NORTH SEA · CAISSON 07', w / 2, h * .07, w * .052, P.steel, 2);
+  caption(g, 'NORTH SEA · CAISSON 07', w / 2, h * .07, w * .060, '#e9e2cc', 2);
   rect(g, 'rgba(34,70,72,.96)', w * .05, h * .13, w * .9, h * .52);
   g.fillStyle = '#63522f'; g.beginPath(); g.moveTo(w * .05, h * .13);
   for (let i = 0; i <= 20; i++) g.lineTo(w * .05 + w * .9 * i / 20, h * .13 + h * .16 + sin(i * 1.7) * h * .07 + rnd() * 14);
   g.lineTo(w * .95, h * .13); g.fill();
   pen(g, P.steel, 3); g.stroke();
-  for (let i = 0; i < 90; i++) mono(g, String(3 + Math.floor(rnd() * 40)),
-    w * .08 + rnd() * w * .84, h * .36 + rnd() * h * .26, w * .032, 'rgba(220,231,225,.85)');
+  for (let i = 0; i < 22; i++) mono(g, String(3 + Math.floor(rnd() * 40)),
+    w * .08 + rnd() * w * .84, h * .36 + rnd() * h * .26, w * .030, 'rgba(160,200,192,.42)');
   for (let k = 0; k < 4; k++) { pen(g, `rgba(30,90,100,${.7 - k * .12})`, 2.5); g.beginPath();
     for (let x = 0; x <= 40; x++) { const px = w * .05 + w * .9 * x / 40;
       const py = h * (.40 + k * .06) + sin(x / 4 + k) * h * .035;
@@ -511,6 +512,7 @@ export function paintWallChart(g, w, h) {
   for (let i = 0; i <= 100; i++) { const t = i / 100;
     const y = h * .82 - sin(t * PI * 4 - .6) * h * .085;
     i ? g.lineTo(w * .05 + w * .9 * t, y) : g.moveTo(w * .05, y); } g.stroke();
-  caption(g, 'SPRING TIDE', w * .17, h * .735, w * .044, '#ffb45e', 2);
+  rect(g, 'rgba(16,27,30,.88)', w * .05, h * .695, w * .34, h * .085);
+  caption(g, 'SPRING TIDE', w * .22, h * .738, w * .062, '#ffb45e', 2);
   wear(g, w, h, 140);
 }

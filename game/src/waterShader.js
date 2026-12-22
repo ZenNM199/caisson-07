@@ -1,5 +1,4 @@
-// Tidal water: teal body, shallow reflections, a white meniscus where the
-// sea meets iron, and rain running down the storm glass.
+// Tidal water + rain on storm glass.
 import * as THREE from '../vendor/three.module.min.js';
 export function createTidalWaterMaterial(foamTex) {
   return new THREE.ShaderMaterial({
@@ -10,7 +9,7 @@ export function createTidalWaterMaterial(foamTex) {
       varying vec2 vUv; varying float vCrest; varying vec3 vW;
       void main(){
         vUv = uv; vec3 p = position;
-        float a = 0.042 * (1.0 + uSurge * 2.0); // surge triples the sea
+        float a = 0.068 * (1.0 + uSurge * 2.0);
         float w = sin(p.x*2.6 + uTime*2.1) + sin(p.y*3.7 - uTime*1.6)*0.7
                 + sin((p.x+p.y)*5.3 + uTime*3.2)*0.38 + sin(p.x*11.0 - uTime*4.0)*0.16;
         p.z += w * a; vCrest = w;
@@ -37,7 +36,7 @@ export function createTidalWaterMaterial(foamTex) {
         float brk = smoothstep(0.26,0.68,noise(p*1.1+3.0));
         col += vec3(0.35,0.55,0.52) * (smoothstep(0.72,0.998,wave)*0.24 + smoothstep(0.80,0.998,wave2)*0.16) * brk;
         col = mix(col, foam, smoothstep(0.86,1.10,wave + n*0.16) * brk * 0.34);
-        col = mix(col, deep, smoothstep(0.35,1.0,-wave) * 0.55); // trough shade: volume, not a flat pool
+        col = mix(col, deep, smoothstep(0.30,1.0,-wave) * 0.72);
         col = mix(col, foam, smoothstep(0.92,1.04,wave2 + n*0.08) * brk * 0.30);
         float lane = exp(-pow(abs(p.x + 1.1 + (p.y+1.0)*0.18),2.0)*0.55);
         float broken = smoothstep(0.35,0.9,noise(vec2(p.x*6.0,p.y*2.0+uTime*0.8)));
@@ -45,15 +44,16 @@ export function createTidalWaterMaterial(foamTex) {
         float lamp = exp(-pow(abs(p.x - 0.35),2.0)*2.6) + exp(-pow(abs(p.x - 2.4),2.0)*2.6);
         col += vec3(0.95,0.60,0.18) * lamp * smoothstep(0.74,0.97,noise(vec2(p.x*10.0,p.y*3.0-uTime*1.6))) * 0.48;
         col += vec3(0.72,0.90,0.88) * smoothstep(0.92,1.0,noise(p*24.0 + uTime*1.5)) * 0.26;
-        float bd = length((p - vec2(-0.30,0.75)) * vec2(1.0,1.35)); // rings off the gauge buoy
+        float bd = length((p - vec2(-0.30,0.75)) * vec2(1.0,1.35));
         col = mix(col, foam, smoothstep(0.05,0.0,abs(fract(bd*2.4 - uTime*0.4)-0.5)/2.4) * exp(-bd*1.6) * 0.6);
         vec2 e = min(vUv, 1.0 - vUv);
         float edge = min(e.x * 6.4, e.y * 4.8);
-        col = mix(col, deep * 1.2, smoothstep(0.12, 1.5, edge) * 0.30); // depth away from iron
-        float men = smoothstep(0.20, 0.03, edge + (n-0.5)*0.12);
+        col = mix(col, deep * 1.15, smoothstep(0.10, 1.6, edge) * 0.38);
+        col = mix(col, deep, smoothstep(0.55,0.0,edge) * smoothstep(0.55,0.0,min(e.x*6.4,e.y*4.8)+abs(e.x-e.y)) * 0.35);
+        float men = smoothstep(0.34, 0.02, edge + (n-0.5)*0.34);
         float rafts = texture2D(uFoam, p*0.42 + vec2(uTime*0.006, -uTime*0.004)).r;
         float rafts2 = texture2D(uFoam, p*0.13 - vec2(uTime*0.003, uTime*0.002)).r;
-        col = mix(col, foam, smoothstep(0.48, 0.98, rafts) * brk * 0.26); // foam riding the swell
+        col = mix(col, foam, smoothstep(0.48, 0.98, rafts) * brk * 0.26);
         float lace = smoothstep(0.55, 0.06, edge) * smoothstep(0.06, 0.66, rafts*0.75 + rafts2*0.45);
         col = mix(col, foam, clamp(men*0.55 + lace*0.28, 0.0, 1.0));
         gl_FragColor = vec4(col, 0.94);

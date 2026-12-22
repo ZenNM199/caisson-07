@@ -1,5 +1,4 @@
-// Brass-and-chalk interface, laid out to the pixel: title plate, three lock
-// lamps, tide gauge, six-slot tray, station faces, notebook and debrief.
+// Brass-and-chalk interface: title, lock lamps, tray, stations, debrief.
 import { ITEMS, itemById } from './inventorySystem.js';
 import { hintStatus } from './hintDirector.js';
 import { gradeOf } from './puzzleGraph.js';
@@ -47,7 +46,7 @@ export function paintItemIcon(g, id, w = 160, h = 140) {
     for (let r = 0; r < 5; r++) for (let c = 0; c < 9; c++) {
       if ((r * 7 + c * 3) % 4 === 0) continue;
       disc(g, -52 + c * 13, -30 + r * 15, 3.2); }
-    rect(g, '#101B1E', -26, -14, 24, 30); g.fillRect(4, -14, 24, 30); // empty holes
+    rect(g, '#101B1E', -26, -14, 24, 30); g.fillRect(4, -14, 24, 30);
     pen(g, '#F2A93B', 4); g.strokeRect(-26, -14, 24, 30); g.strokeRect(4, -14, 24, 30);
   } else if (id === 'weight-200') {
     const st = linear(g, -40, 0, 40, 0, [[0, '#5a7370'], [.45, '#c8d8ce'], [1, '#263B3E']]);
@@ -88,7 +87,7 @@ export function renderTopStatusPanels(root, state, shot) {
        <span class="tide-bar"><i style="width:${state.water / 3 * 100}%"></i></span>
        </div>
        <div style="font-family:'IBM Plex Mono';font-size:12.5px;color:#88ABA5;margin-top:3px">${tideName(state.water)} · RANGE 0.0–3.0M · STORM RISING</div>`;
-  if (state.station || shot === 'escape') s.style.display = 'none'; // station faces never bury the strip
+  if (state.station || shot === 'escape') s.style.display = 'none';
   root.append(s);
   if (!state.station && shot !== 'escape') {
     root.append(div('panel controls-hint',
@@ -105,7 +104,7 @@ export function renderInventoryTray(root, state, dispatch) {
     const slot = div('slot' + (have ? '' : ' empty') + (state.selectedItem === item.id ? ' sel' : '') + (state._pop === item.id ? ' pop' : ''));
     slot.innerHTML = `<span class="num">0${i + 1}</span>`
       + (state.usedItems.includes(item.id) ? '<span class="used">FITTED</span>' : '')
-      + `<span class="nm">${have ? item.name : '· · ·'}</span>`;
+      + `<span class="nm">${have ? item.name : '—'}</span>`;
     if (have) {
       const c = document.createElement('canvas'); c.width = 160; c.height = 140;
       paintItemIcon(c.getContext('2d'), item.id); slot.append(c);
@@ -134,10 +133,10 @@ export function renderStationPanel(root, state, dispatch, store) {
   if (st === 3) {
     root.append(div('panel banner', state.manometerSeen && state.cardApplied
       ? 'LOCK 2 · CLUE CHAIN: <b>MANO 47</b> + <b>CARD 29</b>' : 'LOCK 2 · TELEGRAPH KEYPAD'));
-    const p = div('station-panel'); p.style.cssText = 'left:92px;top:80px;width:1096px;padding:0;display:flex;gap:18px;align-items:flex-start';
+    const p = div('station-panel'); p.style.cssText = 'left:130px;top:84px;width:1020px;padding:0;display:flex;gap:14px;align-items:flex-start';
     const left = div('panel machine'); left.style.padding = '10px';
-    left.append(face(560, 760, (g, w, h) => paintManometer(g, w, h, state.specimenOpen), 318, 431));
-    const mid = div('panel machine'); mid.style.cssText = 'padding:10px 16px;width:344px';
+    left.append(face(560, 760, (g, w, h) => paintManometer(g, w, h, state.specimenOpen), 292, 396));
+    const mid = div('panel machine'); mid.style.cssText = 'padding:10px 14px;width:322px';
     mid.innerHTML = `<h2 style="font-size:24px;letter-spacing:2.5px;color:#F2A93B;text-align:center">TELEGRAPH KEYPAD</h2>
       <div style="background:#0a1214;border:3px solid #C99944;margin:10px 4px 14px;padding:4px 0 8px;text-align:center;
        font-family:'IBM Plex Mono';font-size:68px;letter-spacing:14px;color:${state.lock2 ? '#9fd3c2' : '#ffb45e'};
@@ -156,9 +155,9 @@ export function renderStationPanel(root, state, dispatch, store) {
       r.append(btn('TAKE BYPASS KEY', 'take-bypass', undefined, 'teal')); mid.append(r);
     }
     const right = div('panel machine'); right.style.padding = '10px';
-    const haveCard = state.items.includes('punch-card'); // no card in hand, no card on screen
+    const haveCard = state.items.includes('punch-card');
     right.append(state.cardApplied
-      ? face(640, 560, (g, w, h) => drawTideChartMatrix(g, w, h, true), 318, 278)
+      ? face(640, 560, (g, w, h) => drawTideChartMatrix(g, w, h, true), 292, 255)
       : face(640, 560, (g, w, h) => { plate(g, 4, 4, w - 8, h - 8, '#24383c');
           if (haveCard) { caption(g, 'PUNCH CARD', w/2, 70, 46, P.amber, 5);
             g.save(); g.translate(150, 150); g.scale(2.1, 2.1); paintItemIcon(g, 'punch-card'); g.restore();
@@ -166,7 +165,7 @@ export function renderStationPanel(root, state, dispatch, store) {
           else { caption(g, 'RELAY BOX', w/2, 70, 46, P.amber, 5);
             pen(g, '#C99944', 6); g.strokeRect(w*.22, h*.26, w*.56, h*.42);
             caption(g, 'SEALED', w/2, h*.47, 58, P.chalk, 4);
-            mono(g, 'FOUR DIGITS · TWO SOURCES', w/2, h-70, 28, P.chalk); } }, 318, 278));
+            mono(g, 'FOUR DIGITS · TWO SOURCES', w/2, h-70, 28, P.chalk); } }, 292, 255));
     right.insertAdjacentHTML('beforeend',
       `<div class="sub" style="padding:4px 6px;font-size:15px">${state.cardApplied
         ? 'CARD OVER MATRIX · TWO WINDOWS ONLY'
@@ -180,11 +179,11 @@ export function renderStationPanel(root, state, dispatch, store) {
   if (st === 6) {
     root.append(div('panel banner',
       `LOCK 3 · BULKHEAD &nbsp;<span class="g">${state.water >= 3 ? '3.0M SEAL READY' : 'SEAL DRY'}</span>`));
-    const p = div('station-panel'); p.style.cssText = 'left:92px;top:78px;width:1096px;padding:0;display:flex;gap:18px;align-items:flex-start';
+    const p = div('station-panel'); p.style.cssText = 'left:130px;top:82px;width:1020px;padding:0;display:flex;gap:14px;align-items:flex-start';
     const left = div('panel machine'); left.style.cssText = 'padding:8px;display:flex;gap:14px';
-    const hf = face(760, 760, (g, w, h) => paintHatchFace(g, w, h, state.rings, state.escaped), 420, 420);
+    const hf = face(760, 760, (g, w, h) => paintHatchFace(g, w, h, state.rings, state.escaped), 384, 384);
     hf.classList.add('hatch-face'); left.append(hf);
-    const ctl = el('div'); ctl.style.width = '280px';
+    const ctl = el('div'); ctl.style.width = '266px';
     ctl.innerHTML = `<h2 style="font-size:24px;letter-spacing:2px;color:#F2A93B">FOUR TUMBLERS</h2>
       <div class="sub">${state.plateSeen ? '4,000 combinations. The room knows.'
         : 'Unlabelled iron. The keeper engraved the names somewhere dry.'}<br>W/S ring · A/D turn</div>`;
@@ -205,7 +204,7 @@ export function renderStationPanel(root, state, dispatch, store) {
     wheel.style.cssText = 'font-size:19px;padding:11px 18px;width:100%';
     wr.append(wheel); ctl.append(wr);
     left.append(ctl);
-    const right = div('panel machine'); right.style.cssText = 'padding:10px 14px;width:306px';
+    const right = div('panel machine'); right.style.cssText = 'padding:10px 12px;width:288px';
     right.append(face(420, 400, (g, w, h) => {
       plate(g, 4, 4, w - 8, h - 8, '#1d3236');
       caption(g, 'SEAL PRESSURE', w / 2, 40, 36, P.amber, 3);
@@ -233,13 +232,13 @@ export function renderStationPanel(root, state, dispatch, store) {
       });
       ['1','2','SEAL'].forEach((l,i)=>mono(g,l,258+i*56,368,19,P.horizon));
       rect(g, 'rgba(255,255,255,.35)', x+12,y0+14,7,y1-y0-28); rect(g, P.brass, x-6,y0-10,74,14); g.fillRect(x-6,y1-2,74,14);
-    }, 278, 265));
+    }, 260, 248));
     right.insertAdjacentHTML('beforeend',
-      `<div style="border:2px solid #C99944;background:#101B1E;padding:10px 14px;margin-top:12px">
-        <div style="font-size:22px;letter-spacing:2px;color:#F2A93B"><span class="hint-lamp ${hs.unlocked ? 'on' : ''}"></span> STALL MONITOR</div>
-        <div style="color:#DCE7E1;line-height:1.3;margin-top:3px;white-space:nowrap">
-        <span style="font-size:22px">HINTS UNLOCK ONLY AFTER</span><br>
-        <span style="font-size:27px"><b style="color:#F2A93B">90s STALL</b> OR <b style="color:#F2A93B">5 WRONG</b></span></div>
+      `<div style="border:2px solid #C99944;background:#101B1E;padding:9px 12px;margin-top:10px">
+        <div style="font-size:21px;letter-spacing:1.5px;color:#F2A93B;white-space:nowrap"><span class="hint-lamp ${hs.unlocked ? 'on' : ''}"></span> STALL MONITOR</div>
+        <div style="color:#DCE7E1;line-height:1.32;margin-top:3px;white-space:nowrap">
+        <span style="font-size:19.5px;letter-spacing:.5px">HINTS UNLOCK ONLY AFTER</span><br>
+        <span style="font-size:24px;letter-spacing:.5px"><b style="color:#F2A93B">90s STALL</b> OR <b style="color:#F2A93B">5 WRONG</b></span></div>
         <div style="font-family:'IBM Plex Mono';font-size:14px;color:#88ABA5;margin-top:3px">${hs.unlocked ? 'HINT READY [H]' : 'INTERKOM DARK WHILE YOU MOVE'}</div></div>`);
     const rb = div('row'); rb.style.marginTop = '12px';
     rb.append(btn('◀ WHOLE ROOM [ESC]', 'overview')); right.append(rb);
@@ -321,7 +320,7 @@ export function openInspectModal(root, state, id, dispatch, store) {
   const c = document.createElement('canvas'); c.width = 520; c.height = 300;
   c.style.cssText = 'width:520px;height:300px;margin:6px auto;display:block;background:radial-gradient(ellipse at 50% 65%,#3A5556,#101B1E 75%);border:1.5px solid #C99944';
   const g = c.getContext('2d');
-  if (id === 'punch-card' && state.cardApplied) drawTideChartMatrix(g, 520, 300, true); // in hand it is a mask, not the matrix
+  if (id === 'punch-card' && state.cardApplied) drawTideChartMatrix(g, 520, 300, true);
   else { g.save(); g.translate(76, -11); g.scale(2.3, 2.3); paintItemIcon(g, id, 160, 140); g.restore(); }
   m.append(c);
   m.insertAdjacentHTML('beforeend', `<p>${item.inspectDesc}</p>`);

@@ -6,7 +6,7 @@ import { createTideController, commandSluiceNotch, stepWaterLevel } from './tide
 import { createSluiceDial, createTelegraphKeypad, createBulkheadTumbler,
   stepDetentAnimations, stepBulkheadDoor, turnDial, turnRing,
   pressTelegraphKey, stepKeypadKey } from './lockMechanisms.js';
-import { createStallHintDirector, requestTieredHint, hintStatus, recordLockMistake } from './hintDirector.js';
+import { createStallHintDirector, requestTieredHint, hintStatus, recordLockMistake, recordProgressMilestone } from './hintDirector.js';
 import { createInventoryStore, collectRoomItem, selectInventorySlot,
   inspectAndDisassembleItem } from './inventorySystem.js';
 import { STATIONS } from './roomLayout.js';
@@ -125,7 +125,7 @@ export function bootCaissonGame() {
 export function dispatchRoomAction(G, act, arg) {
   const s = G.state, A = G.audio;
   const done = (msg, hold) => { if (msg) G.say(msg, hold); G.render(); }; // hold matters: a 9 s hint read in 3.4 s is no hint
-  const take = (id, msg, hold) => { collectRoomItem(s, id); s._pop = id; playPickup(A); return done(msg, hold); };
+  const take = (id, msg, hold) => { collectRoomItem(s, id); recordProgressMilestone(s); s._pop = id; playPickup(A); return done(msg, hold); };
   const fit = (id, target) => { const r = applyItemToTarget(s, id, target); playLockVerdict(A, r.ok); return done(r.why); };
   const closeModals = () => { s.modal = null; $('inspect-modal').innerHTML = ''; $('notebook-modal').innerHTML = ''; };
   switch (act) {
