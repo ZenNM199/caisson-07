@@ -1,4 +1,4 @@
-// The chamber: split-level caisson, three locks, storm sea beyond glass.
+// Split-level caisson, three locks, storm sea.
 import * as THREE from '../vendor/three.module.min.js';
 import { P, canvasTexture, paintStormSea, drawTidePilasterTexture, paintSluiceDial,
   paintManometer, drawTideChartMatrix, drawBarographPaper, paintFloorPlate,
@@ -113,7 +113,7 @@ export function buildCaissonArchitecture(scene, tex, refs) {
   for (const x of [-6.8, -3.4, 3.4, 6.8]) pipe(g, [x, 8.55, -5.4], [x, 8.55, 5.2], .07, copper);
   const floorTex = tex.floorplate;
   floorTex.repeat.set(1.05, 1.05);
-  const floorM = mat('#2c3d3a', .58, .3, floorTex);
+  const floorM = mat('#22332f', .62, .3, floorTex);
   const base = plane(g, 14, 11, mat('#33504f', .8, .2, tex.tile), 0, 0, 0); base.rotation.x = -PI / 2;
   const wellFloor = plane(g, 6.4, 4.8, floorM, 0, .02, 1.2); wellFloor.rotation.x = -PI / 2;
   refs.floorPlate = plane(g, 3.4, 1.55, painted(1024, 470, paintFloorPlate), 0, .06, 1.15);
@@ -137,8 +137,8 @@ export function buildCaissonArchitecture(scene, tex, refs) {
   for (const [w, d, x, z] of [[6.9, .42, 0, -1.32], [6.9, .42, 0, 3.72], [.42, 5.5, -3.32, 1.2], [.42, 5.5, 3.32, 1.2]])
     box(g, w, .12, d, brass, x, 2.26, z);
   for (const [x, z] of [[-3.05, -1.05], [3.05, -1.05], [-3.05, 3.45], [3.05, 3.45]]) {
-    box(g, 1.55, .38, .44, darkSteel, x, 2.16, z, x * z > 0 ? .78 : -.78);
-    box(g, 1.55, .10, .48, brass, x, 2.38, z, x * z > 0 ? .78 : -.78); }
+    box(g, 2.10, .42, .62, darkSteel, x, 2.14, z, x * z > 0 ? .78 : -.78);
+    box(g, 2.10, .10, .66, brass, x, 2.38, z, x * z > 0 ? .78 : -.78); }
   box(g, 3.7, .18, 8.6, floorM, -5.15, 2.2, .4);
   box(g, 3.7, .18, 8.6, floorM, 5.15, 2.2, .4);
   box(g, 7.0, .18, 2.2, floorM, 0, 2.2, 4.7);
@@ -283,7 +283,7 @@ function gaugeCluster(g, refs, x, y, z, ry) {
 export function buildLockAssemblies(scene, tex, refs, state) {
   const g = new Group(); scene.add(g);
   const { iron, brass, copper, verd, rust, darkSteel } = refs.mats;
-  const woodM = mat('#2e2415', .88, .05, tex.wood);
+  const woodM = mat('#241b10', .9, .05, tex.wood);
   const sluice = group(g, -5.35, 2.3, .55, .42);
   box(sluice, 1.25, .22, .95, iron, 0, .11, 0);
   const body = box(sluice, 1.05, 1.5, .62, mat('#2e5a58', .5, .5, tex.steel), 0, .95, -.12);
@@ -322,7 +322,7 @@ export function buildLockAssemblies(scene, tex, refs, state) {
   refs.sightBuoy = ball(rust, .1, 14, 10);
   place(pil, refs.sightBuoy, .68, .1, .06);
   pipe(g, [-2.42, .25, -1.02], [-3.6, .25, -.6], .06, copper);
-  gaugeCluster(g, refs, -6.0, 4.62, -1.7, PI / 2.4);
+  gaugeCluster(g, refs, -5.85, 4.62, -1.7, PI / 2.4);
   const desk = group(g, 4.36, 2.3, 2.75, -.55);
   box(desk, 2.3, .12, 1.1, woodM, 0, .92, 0);
   box(desk, 2.15, .72, .95, mat('#4a5d57', .6, .3, tex.steel), 0, .48, -.04);
@@ -394,7 +394,7 @@ export function buildLockAssemblies(scene, tex, refs, state) {
   refs.manoTex = dynTexture(560, 760);
   plane(man, 1.14, 1.55, basic(refs.manoTex.t), 0, 0, .12);
   pipe(g, [6.0, 2.7, -3.6], [5.9, 2.55, -2.2], .08, copper);
-  gaugeCluster(g, refs, 5.9, 4.92, .2, -PI / 2.3);
+  gaugeCluster(g, refs, 5.75, 4.92, .2, -PI / 2.3);
   const chart = plane(g, 2.62, 1.82, painted(1024, 710, paintWallChart), 2.9, 6.34, -5.36);
   box(g, 2.76, 1.96, .08, mat('#4a3a22', .7, .1), 2.9, 6.34, -5.44);
   refs.matrixTex = dynTexture(640, 560);
@@ -430,12 +430,13 @@ export function buildLockAssemblies(scene, tex, refs, state) {
       c.fillRect(w * .565, h * .06, 38, h * .84); c.fillRect(w * .745, h * .06, 38, h * .84);
       c.fillStyle = '#101B1E';
       c.fillRect(w * .56, h * .06, 28, h * .84); c.fillRect(w * .74, h * .06, 28, h * .84);
-      pen(c, '#101B1E', 34); c.beginPath(); c.moveTo(w * .56, h * .94); c.lineTo(w * .77, h * .08); c.stroke();
-      pen(c, '#F2A93B', 10); c.beginPath(); c.moveTo(w * .54, h * .80); c.lineTo(w * .75, h * .02); c.stroke();
-      for (let i = 0; i < 8; i++) { c.fillStyle = '#5d471c';
-        c.fillRect(w * .56, h * (.12 + i * .10) + 8, w * .20, 20);
+      pen(c, '#101B1E', 46); c.beginPath(); c.moveTo(w * .56, h * .96); c.lineTo(w * .77, h * .06); c.stroke();
+      pen(c, '#101B1E', 30); c.beginPath(); c.moveTo(w * .76, h * .96); c.lineTo(w * .94, h * .06); c.stroke();
+      pen(c, '#F2A93B', 14); c.beginPath(); c.moveTo(w * .54, h * .82); c.lineTo(w * .75, h * .00); c.stroke();
+      for (let i = 0; i < 6; i++) { c.fillStyle = '#5d471c';
+        c.fillRect(w * .56, h * (.14 + i * .135) + 10, w * .20, 24);
         c.fillStyle = '#f0d488';
-        c.fillRect(w * .56, h * (.12 + i * .10), w * .20, 16); }
+        c.fillRect(w * .56, h * (.14 + i * .135), w * .20, 19); }
       for (let i = 0; i < 5; i++) { c.fillStyle = '#101B1E';
         c.fillRect(w * .73, h * (.16 + i * .17), w * .09, 8); }
     }));
@@ -447,13 +448,13 @@ export function buildLockAssemblies(scene, tex, refs, state) {
   const face = round(basic(refs.hatchTex.t, true), 1.52, 48);
   place(refs.hatchPivot, face, 1.52, 0, .095);
   const inner = new Mesh(new CircleGeometry(1.52, 48), painted(760,760,(c,w,h)=>{
-    disc(c, 380,380,378, radial(c,300,280,40,380,380,378,[[0,'#3a5556'],[.6,'#263B3E'],[1,'#101B1E']]));
+    disc(c, 380,380,378, radial(c,300,280,40,380,380,378,[[0,'#2c4445'],[.6,'#1d3236'],[1,'#0c171a']]));
     pen(c, '#C99944', 10);c.beginPath();c.arc(380,380,350,0,7);c.stroke();
     pen(c, 'rgba(16,27,30,.8)', 6);
     for(const r of [290,210,130]){c.beginPath();c.arc(380,380,r,0,7);c.stroke();}
     for(let i=0;i<12;i++){const a=i/12*PI*2;c.save();c.translate(380,380);c.rotate(a);
       rect(c, '#16262a', 120,-22,185,44);rect(c, '#C99944', 290,-22,18,44);c.restore();}
-    brassDisc(c,380,380,105,'#1d3236'); text(c,'07',380,380,72,'#F2A93B');
+    brassDisc(c,380,380,92,'#16262a'); text(c,'07',380,380,60,'#c98a2e');
     caption(c,'CAISSON 07 · 1928',380,665,40,'#e9e2cc', 4); wear(c,w,h,180);
   }, true));
   inner.position.set(1.52,0,-.095); inner.rotation.y=PI; refs.hatchPivot.add(inner);
@@ -501,17 +502,17 @@ export function buildLockAssemblies(scene, tex, refs, state) {
   refs.waterMat = createTidalWaterMaterial(tex.foam);
   refs.water = new Mesh(new THREE.PlaneGeometry(6.38, 4.78, 72, 54), refs.waterMat);
   refs.water.rotation.x = -PI / 2; place(g, refs.water, 0, 0, 1.2);
-  refs.buoy = group(g, -0.30, .3, .75, 0, 1.22);
-  const bb = cyl(refs.buoy, .50, .56, .26, mat('#5d2418', .62, .3), 0, -.02, 0, 24);
-  cyl(refs.buoy, .52, .52, .09, mat('#263B3E', .6, .2), 0, .06, 0, 24);
-  cyl(refs.buoy, .29, .33, .42, mat('#4a3520', .66, .55), 0, .30, 0, 24);
-  for (const y of [.14, .30, .44]) { const bd = torus(verd, .315, .026, 8, 26);
+  refs.buoy = group(g, -0.42, .3, .75, 0, 1.04);
+  const bb = cyl(refs.buoy, .42, .48, .18, mat('#4a2018', .7, .3), 0, -.04, 0, 24);
+  cyl(refs.buoy, .44, .44, .07, mat('#263B3E', .65, .2), 0, .04, 0, 24);
+  cyl(refs.buoy, .23, .34, .56, mat('#39534d', .72, .45), 0, .34, 0, 24);
+  for (const [y, r] of [[.16, .325], [.34, .295], [.52, .26]]) { const bd = torus(brass, r, .015, 8, 26);
     bd.rotation.x = PI / 2; bd.position.y = y; refs.buoy.add(bd); }
-  const dome = ball(mat('#54402a', .64, .55), .29, 22, 12); dome.scale.y = .32; dome.position.y = .46; refs.buoy.add(dome);
-  cyl(refs.buoy, .028, .028, .20, iron, 0, .62, 0);
+  const dome = ball(mat('#2e423e', .7, .45), .235, 22, 12); dome.scale.y = .24; dome.position.y = .60; refs.buoy.add(dome);
+  cyl(refs.buoy, .028, .028, .20, iron, 0, .72, 0);
   const blamp = ball(new MeshBasicMaterial({ color: '#F2A93B' }), .065, 16, 12);
-  blamp.position.y = .76; refs.buoy.add(blamp);
-  plane(refs.buoy, .80, .22, painted(420, 150, (c, w, h) =>
+  blamp.position.y = .86; refs.buoy.add(blamp);
+  plane(refs.buoy, .68, .20, painted(420, 150, (c, w, h) =>
     paintSign(c, w, h, [['TIDE GAUGE', 64, P.chalk]])), 0, .0, .56);
   refs.floatTube = new Group(); refs.floatTube.position.set(1.7, .3, .6);
   refs.floatTube.rotation.set(.2, .6, 1.25); g.add(refs.floatTube);
@@ -554,7 +555,7 @@ export function buildLockAssemblies(scene, tex, refs, state) {
     for (const y of [2.45, 2.8, 3.15]) { const r = torus(iron, .35, .025, 6, 26);
       r.rotation.x = PI / 2; place(g, r, x, y, z); }
   }
-  const shelf = group(g, 5.55, 3.4, .4, -PI / 2);
+  const shelf = group(g, 5.35, 3.4, .4, -PI / 2);
   for (let s = 0; s < 3; s++) {
     box(shelf, 1.9, .07, .42, woodM, 0, s * .78, 0);
     for (let i = 0; i < 6; i++) {
@@ -615,7 +616,7 @@ export function syncSceneWithPuzzleState(refs, state, shown, t, doorK = 0, tumbl
   refs.balanceBeam.rotation.z = state.weightPlaced ? -.16 : sin(t * .8) * .02;
   refs.relayDoor.rotation.x = state.lock2 ? -1.9 : 0;
   refs.relayDoor.position.y = state.lock2 ? .12 : .34;
-  refs.hatchPivot.rotation.y = -doorK * 3.02;
+  refs.hatchPivot.rotation.y = -doorK * 3.35;
   const kick = ringKick ? Math.max(0, 1 - (performance.now() - ringKick) / 225) : 0;
   refs.hatchWheel.rotation.z = -(tumbler.wheel || 0) * 5.2 + sin(kick * PI) * .12;
   (refs.bolts || []).forEach((b, i) => {

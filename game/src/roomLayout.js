@@ -1,4 +1,4 @@
-// One chamber: 14 x 11 x 8.8 m, three levels, storm sea beyond glass.
+// One chamber: 14 x 11 x 8.8 m.
 export const ROOM_DIMENSIONS = {
   width: 14.0, depth: 11.0, height: 8.8,
   well: { x: [-3.2, 3.2], z: [-1.2, 3.6], floorY: 0.0 },
@@ -15,7 +15,7 @@ export const STATIONS = {
   6: { name: 'LOCK 3 · BULKHEAD', pos: [0.0, 4.85, -5.2], size: [2.6, 2.8, 0.6] },
 };
 export const STATION_CAMERAS = {
-  0: { pos: [0, 5.5, 10.05], look: [0, 3.05, -2.8], fov: 50 },
+  0: { pos: [0, 5.65, 10.45], look: [0, 3.05, -2.8], fov: 51 },
   1: { pos: [-3.4, 3.7, 2.6], look: [-5.6, 3.2, -0.4], fov: 46 },
   2: { pos: [3.0, 3.6, 3.4], look: [5.3, 2.8, 0.8], fov: 46 },
   3: { pos: [-.6, 5.4, 5.8], look: [2.4, 2.9, -3.0], fov: 50 },

@@ -1,4 +1,4 @@
-// Painted faces: storm glass, stencils, dials, charts, brass plates.
+// Painted faces: glass, stencils, dials, charts.
 import * as THREE from '../vendor/three.module.min.js';
 export const P = { storm:'#B9CFC9', horizon:'#88ABA5', fog:'#DCE7E1', steel:'#263B3E',
   wet:'#3A5556', chalk:'#C8C2B0', water:'#1E7E7A', shallow:'#47C4B4', foam:'#E5F7F2',
@@ -286,7 +286,7 @@ export function drawTideChartMatrix(g, w, h, card = false) {
     g.fillRect(x, y, cw - 2, ch - 2);
     pen(g, 'rgba(38,59,62,.55)', 1.5); g.strokeRect(x, y, cw - 2, ch - 2);
     const v = isHot ? (c === 2 ? '2' : '9') : rnd() < .45 ? String(1 + Math.floor(rnd() * 9)) : String(10 + Math.floor(rnd() * 89));
-    mono(g, v, x + cw / 2, y + ch / 2, isHot && card ? ch * .98 : ch * .74,
+    mono(g, v, x + cw / 2, y + ch / 2, isHot && card ? ch * .98 : ch * .86,
       isHot && card ? '#ff7a5c' : '#eef6ee');
   }
   if (card) {
@@ -434,24 +434,25 @@ export function paintHatchFace(g, w, h, rings = [0, 0, 0, 'N'], open = false) {
     }
     
   }
-  pen(g, 'rgba(242,169,59,.85)', 9); g.beginPath(); g.arc(cx, cy, R * .985, 0, 7); g.stroke();
+  pen(g, 'rgba(242,169,59,.95)', 13); g.beginPath(); g.arc(cx, cy, R * .985, 0, 7); g.stroke();
   g.fillStyle = 'rgba(13,22,25,.94)';
-  g.beginPath(); g.roundRect(cx - R * .34, cy - R * .95, R * .68, R * .82, 16); g.fill();
+  g.beginPath(); g.roundRect(cx - R * .41, cy - R * .97, R * .82, R * .90, 16); g.fill();
   pen(g, P.amber, 7);
-  g.beginPath(); g.roundRect(cx - R * .34, cy - R * .95, R * .68, R * .82, 16); g.stroke();
+  g.beginPath(); g.roundRect(cx - R * .41, cy - R * .97, R * .82, R * .90, 16); g.stroke();
   g.shadowColor = 'rgba(242,169,59,.85)'; g.shadowBlur = 8;
-  rings.forEach((v, k) => { const y = cy - R * (.84 - k * .19);
-    rect(g, 'rgba(242,169,59,.20)', cx - R * .26, y - R * .088, R * .52, R * .176);
-    text(g, String(v), cx, y, R * .235, '#ffd98a'); });
+  rings.forEach((v, k) => { const y = cy - R * (.86 - k * .205);
+    rect(g, 'rgba(242,169,59,.22)', cx - R * .33, y - R * .092, R * .66, R * .184);
+    text(g, 'ABCD'[k], cx - R * .25, y, R * .115, '#88ABA5');
+    text(g, String(v), cx + R * .07, y, R * .25, '#ffd98a'); });
   g.shadowBlur = 0;
   g.fillStyle = P.rust; g.beginPath(); g.moveTo(cx - R * .055, cy - R * .995);
   g.lineTo(cx + R * .055, cy - R * .995); g.lineTo(cx, cy - R * .925); g.fill();
   brassDisc(g, cx, cy, R * .17, '#2e4a4c');
   text(g, '07', cx, cy, R * .13, P.amber);
-  g.fillStyle='rgba(13,22,25,.96)'; g.beginPath(); g.roundRect(cx-R*.46,cy+R*.48,R*.92,R*.26,12); g.fill();
-  pen(g, P.brass, 5); g.beginPath(); g.roundRect(cx-R*.46,cy+R*.48,R*.92,R*.26,12); g.stroke();
+  g.fillStyle='rgba(13,22,25,.96)'; g.beginPath(); g.roundRect(cx-R*.52,cy+R*.46,R*1.04,R*.30,12); g.fill();
+  pen(g, P.brass, 5); g.beginPath(); g.roundRect(cx-R*.52,cy+R*.46,R*1.04,R*.30,12); g.stroke();
   caption(g, 'BULKHEAD 07', cx, cy + R * .565, R * .118, 'rgba(240,234,214,.98)', 3);
-  caption(g, 'NO DRY OPENING', cx, cy + R * .678, R * .098, '#ff8a70', 3);
+  caption(g, 'NO DRY OPENING', cx, cy + R * .695, R * .115, '#ff8a70', 3);
   wear(g, w, h, 240);
 }
 export function paintSign(g, w, h, lines, accent = P.amber) {
