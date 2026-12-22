@@ -472,7 +472,7 @@ export function buildLockAssemblies(sc,tex,R,st){
   B(2.76,1.96,.08,woodD,2.55,6.22,-5.44);
   B(1.42,1.30,.1,woodD,3.01,4.52,-5.42);
   Pl(1.34,1.22,dynM(R,'matTex',640,560),3.01,4.52,-5.35)
-  const baro=addGroup(g,-5.88,4.02,-3.85,.62);
+  const baro=addGroup(g,-6.02,4.20,-3.85,.62);
   addBox(baro,1.05,.14,.6,wd,0,-.62,0);
   for(const dx of [-.45,.45]) addBox(baro,.09,1.15,.5,wd,dx,-1.2,0)
   addBox(baro,1.0,1.18,.42,standardMaterial('#4a3a22',.65,.15,tex.wood),0,0,-.06);
