@@ -1,4 +1,4 @@
-// Mouse and keyboard, both complete: click the machines or drive the whole
+// Mouse + keyboard, both complete: click machines or drive the whole
 // room from the keys, drag dials, right-click home.
 import * as THREE from '../vendor/three.module.min.js';
 import { INTERACTIVE_HOTSPOTS, STATION_CAMERAS } from './roomLayout.js';

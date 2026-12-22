@@ -1,5 +1,4 @@
-// One chamber, measured. 14 x 11 x 8.8 metres of riveted steel and chalk
-// plaster, three floor levels, and 420 metres of storm sea beyond the glass.
+// One chamber: 14 x 11 x 8.8 m, three levels, storm sea beyond glass.
 export const ROOM_DIMENSIONS = {
   width: 14.0, depth: 11.0, height: 8.8,
   well: { x: [-3.2, 3.2], z: [-1.2, 3.6], floorY: 0.0 },
@@ -16,7 +15,7 @@ export const STATIONS = {
   6: { name: 'LOCK 3 · BULKHEAD', pos: [0.0, 4.85, -5.2], size: [2.6, 2.8, 0.6] },
 };
 export const STATION_CAMERAS = {
-  0: { pos: [0, 5.35, 9.6], look: [0, 3.05, -2.8], fov: 50 },
+  0: { pos: [0, 5.5, 10.05], look: [0, 3.05, -2.8], fov: 50 },
   1: { pos: [-3.4, 3.7, 2.6], look: [-5.6, 3.2, -0.4], fov: 46 },
   2: { pos: [3.0, 3.6, 3.4], look: [5.3, 2.8, 0.8], fov: 46 },
   3: { pos: [-.6, 5.4, 5.8], look: [2.4, 2.9, -3.0], fov: 50 },
@@ -30,6 +29,7 @@ export const INTERACTIVE_HOTSPOTS = [
     box: [Math.max(1.4, s.size[0]), Math.max(1.6, s.size[1]), 1.2],
   })),
   { station: 3, pos: [4.72, 4.72, -5.0], box: [1.5, 2.0, 1.0] }, // manometer 47 itself
+  { station: 3, pos: [5.8, 3.6, -2.55], box: [2.3, 2.8, 1.2] }, // telegraph cabinet itself
   { station: 1, pos: [-2.52, 2.7, -0.92], box: [1.4, 3.6, 0.9] }, // tide staff in the well
   { station: 6, pos: [2.35, 4.6, -5.1], box: [.9, 1.3, .8] },    // stall interkom
   { station: 5, pos: [-6.0, 3.7, -3.8], box: [1.3, 1.6, 1.0] },  // barograph cabinet

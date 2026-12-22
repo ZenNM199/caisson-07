@@ -1,5 +1,4 @@
-// Stall-gated hints. The interkom stays dark while you are moving; it wakes
-// only after 90 seconds without progress or 5 wrong tries on a lock.
+// Stall-gated hints: dark while moving; wakes at 90s or 5 wrong.
 import { phaseOf } from './puzzleGraph.js';
 const TIERS = [
   ['The keeper left his work on the surveyor desk, east side.',

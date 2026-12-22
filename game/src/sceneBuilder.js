@@ -113,7 +113,7 @@ export function buildCaissonArchitecture(scene, tex, refs) {
   for (const x of [-6.8, -3.4, 3.4, 6.8]) pipe(g, [x, 8.55, -5.4], [x, 8.55, 5.2], .07, copper);
   const floorTex = tex.floorplate;
   floorTex.repeat.set(1.05, 1.05);
-  const floorM = mat('#3a4740', .55, .26, floorTex);
+  const floorM = mat('#2c3d3a', .58, .3, floorTex);
   const base = plane(g, 14, 11, mat('#33504f', .8, .2, tex.tile), 0, 0, 0); base.rotation.x = -PI / 2;
   const wellFloor = plane(g, 6.4, 4.8, floorM, 0, .02, 1.2); wellFloor.rotation.x = -PI / 2;
   refs.floorPlate = plane(g, 3.4, 1.55, painted(1024, 470, paintFloorPlate), 0, .06, 1.15);
@@ -137,8 +137,8 @@ export function buildCaissonArchitecture(scene, tex, refs) {
   for (const [w, d, x, z] of [[6.9, .42, 0, -1.32], [6.9, .42, 0, 3.72], [.42, 5.5, -3.32, 1.2], [.42, 5.5, 3.32, 1.2]])
     box(g, w, .12, d, brass, x, 2.26, z);
   for (const [x, z] of [[-3.05, -1.05], [3.05, -1.05], [-3.05, 3.45], [3.05, 3.45]]) {
-    box(g, 1.15, .30, .34, darkSteel, x, 2.18, z, x * z > 0 ? .78 : -.78);
-    box(g, 1.15, .08, .38, brass, x, 2.36, z, x * z > 0 ? .78 : -.78); }
+    box(g, 1.55, .38, .44, darkSteel, x, 2.16, z, x * z > 0 ? .78 : -.78);
+    box(g, 1.55, .10, .48, brass, x, 2.38, z, x * z > 0 ? .78 : -.78); }
   box(g, 3.7, .18, 8.6, floorM, -5.15, 2.2, .4);
   box(g, 3.7, .18, 8.6, floorM, 5.15, 2.2, .4);
   box(g, 7.0, .18, 2.2, floorM, 0, 2.2, 4.7);
@@ -164,8 +164,8 @@ export function buildCaissonArchitecture(scene, tex, refs) {
     for (let i = 0; i < 4; i++) cyl(g, .035, .035, .95, iron, sx * 2.82, 2.8 + i * .3, -1.4 - i * .55);
   }
   const rail = (a, b, h = .92) => {
-    pipe(g, [a[0], a[1] + h, a[2]], [b[0], b[1] + h, b[2]], .045, brass);
-    pipe(g, [a[0], a[1] + h * .55, a[2]], [b[0], b[1] + h * .55, b[2]], .028, iron);
+    pipe(g, [a[0], a[1] + h, a[2]], [b[0], b[1] + h, b[2]], .045, iron);
+    pipe(g, [a[0], a[1] + h * .55, a[2]], [b[0], b[1] + h * .55, b[2]], .028, brass);
     const n = Math.max(2, Math.round(Math.hypot(b[0] - a[0], b[2] - a[2]) / .8));
     for (let i = 0; i <= n; i++) cyl(g, .032, .032, h, iron,
       a[0] + (b[0] - a[0]) * i / n, a[1] + h / 2, a[2] + (b[2] - a[2]) * i / n);
@@ -191,7 +191,7 @@ export function buildCaissonArchitecture(scene, tex, refs) {
     cyl(g, .035, .035, .3, brass, x, 2.8, -5.08);
   }
   refs.lampGlows = [];
-  for (const [x, z] of [[-3.6, .6], [2.4, -3.8], [3.6, .6], [-5.4, -3.4], [5.4, -3.4]]) {
+  for (const [x, z] of [[-3.6, .6], [1.55, -3.8], [3.6, .6], [-5.4, -3.4], [5.4, -3.4]]) {
     cyl(g, .02, .02, 1.5, iron, x, 8.05, z);
     const shade = cyl(g, .09, .42, .34, mat('#1f4a4a', .4, .6), x, 7.2, z, 24);
     shade.material.side = THREE.DoubleSide;
@@ -283,7 +283,7 @@ function gaugeCluster(g, refs, x, y, z, ry) {
 export function buildLockAssemblies(scene, tex, refs, state) {
   const g = new Group(); scene.add(g);
   const { iron, brass, copper, verd, rust, darkSteel } = refs.mats;
-  const woodM = mat('#382b18', .85, .05, tex.wood);
+  const woodM = mat('#2e2415', .88, .05, tex.wood);
   const sluice = group(g, -5.35, 2.3, .55, .42);
   box(sluice, 1.25, .22, .95, iron, 0, .11, 0);
   const body = box(sluice, 1.05, 1.5, .62, mat('#2e5a58', .5, .5, tex.steel), 0, .95, -.12);
@@ -312,8 +312,8 @@ export function buildLockAssemblies(scene, tex, refs, state) {
   pipe(g, [-5.0, 2.4, .9], [-3.6, 1.2, 1.2], .10, copper);
   const pil = group(g, -2.40, 0, -0.92, .08);
   for (const dx of [-.47, .47]) cyl(pil, .045, .055, 3.8, iron, dx, 1.8, -.08);
-  box(pil, .9, 3.72, .09, darkSteel, 0, 1.725, -.05);
-  plane(pil, .84, 3.65, painted(420, 1680, drawTidePilasterTexture), 0, 1.725, .005);
+  box(pil, .98, 3.72, .09, darkSteel, 0, 1.725, -.05);
+  plane(pil, .92, 3.65, painted(420, 1680, drawTidePilasterTexture), 0, 1.725, .005);
   box(pil, 1.04, .11, .28, brass, 0, 3.62, 0);
   const tube = cyl(pil, .085, .085, 3.3, new THREE.MeshPhysicalMaterial({
     color: '#cfe8de', transparent: true, opacity: .30, roughness: .1, metalness: 0 }), .68, 1.65, .06, 18);
@@ -322,7 +322,7 @@ export function buildLockAssemblies(scene, tex, refs, state) {
   refs.sightBuoy = ball(rust, .1, 14, 10);
   place(pil, refs.sightBuoy, .68, .1, .06);
   pipe(g, [-2.42, .25, -1.02], [-3.6, .25, -.6], .06, copper);
-  gaugeCluster(g, refs, -6.15, 4.62, -1.7, PI / 2.4);
+  gaugeCluster(g, refs, -6.0, 4.62, -1.7, PI / 2.4);
   const desk = group(g, 4.36, 2.3, 2.75, -.55);
   box(desk, 2.3, .12, 1.1, woodM, 0, .92, 0);
   box(desk, 2.15, .72, .95, mat('#4a5d57', .6, .3, tex.steel), 0, .48, -.04);
@@ -394,7 +394,7 @@ export function buildLockAssemblies(scene, tex, refs, state) {
   refs.manoTex = dynTexture(560, 760);
   plane(man, 1.14, 1.55, basic(refs.manoTex.t), 0, 0, .12);
   pipe(g, [6.0, 2.7, -3.6], [5.9, 2.55, -2.2], .08, copper);
-  gaugeCluster(g, refs, 6.02, 4.92, .2, -PI / 2.3);
+  gaugeCluster(g, refs, 5.9, 4.92, .2, -PI / 2.3);
   const chart = plane(g, 2.62, 1.82, painted(1024, 710, paintWallChart), 2.9, 6.34, -5.36);
   box(g, 2.76, 1.96, .08, mat('#4a3a22', .7, .1), 2.9, 6.34, -5.44);
   refs.matrixTex = dynTexture(640, 560);
@@ -430,11 +430,12 @@ export function buildLockAssemblies(scene, tex, refs, state) {
       c.fillRect(w * .565, h * .06, 38, h * .84); c.fillRect(w * .745, h * .06, 38, h * .84);
       c.fillStyle = '#101B1E';
       c.fillRect(w * .56, h * .06, 28, h * .84); c.fillRect(w * .74, h * .06, 28, h * .84);
-      pen(c, '#101B1E', 20); c.beginPath(); c.moveTo(w * .56, h * .92); c.lineTo(w * .77, h * .10); c.stroke();
-      for (let i = 0; i < 12; i++) { c.fillStyle = '#7D5D27';
-        c.fillRect(w * .56, h * (.10 + i * .068) + 6, w * .20, 15);
-        c.fillStyle = '#e3bc6c';
-        c.fillRect(w * .56, h * (.10 + i * .068), w * .20, 11); }
+      pen(c, '#101B1E', 34); c.beginPath(); c.moveTo(w * .56, h * .94); c.lineTo(w * .77, h * .08); c.stroke();
+      pen(c, '#F2A93B', 10); c.beginPath(); c.moveTo(w * .54, h * .80); c.lineTo(w * .75, h * .02); c.stroke();
+      for (let i = 0; i < 8; i++) { c.fillStyle = '#5d471c';
+        c.fillRect(w * .56, h * (.12 + i * .10) + 8, w * .20, 20);
+        c.fillStyle = '#f0d488';
+        c.fillRect(w * .56, h * (.12 + i * .10), w * .20, 16); }
       for (let i = 0; i < 5; i++) { c.fillStyle = '#101B1E';
         c.fillRect(w * .73, h * (.16 + i * .17), w * .09, 8); }
     }));
@@ -446,13 +447,13 @@ export function buildLockAssemblies(scene, tex, refs, state) {
   const face = round(basic(refs.hatchTex.t, true), 1.52, 48);
   place(refs.hatchPivot, face, 1.52, 0, .095);
   const inner = new Mesh(new CircleGeometry(1.52, 48), painted(760,760,(c,w,h)=>{
-    disc(c, 380,380,378, radial(c,300,280,40,380,380,378,[[0,'#4d6d6c'],[.6,'#33504f'],[1,'#1d3236']]));
+    disc(c, 380,380,378, radial(c,300,280,40,380,380,378,[[0,'#3a5556'],[.6,'#263B3E'],[1,'#101B1E']]));
     pen(c, '#C99944', 10);c.beginPath();c.arc(380,380,350,0,7);c.stroke();
     pen(c, 'rgba(16,27,30,.8)', 6);
     for(const r of [290,210,130]){c.beginPath();c.arc(380,380,r,0,7);c.stroke();}
     for(let i=0;i<12;i++){const a=i/12*PI*2;c.save();c.translate(380,380);c.rotate(a);
       rect(c, '#16262a', 120,-22,185,44);rect(c, '#C99944', 290,-22,18,44);c.restore();}
-    brassDisc(c,380,380,105,'#263B3E'); text(c,'07',380,380,84,'#F2A93B');
+    brassDisc(c,380,380,105,'#1d3236'); text(c,'07',380,380,72,'#F2A93B');
     caption(c,'CAISSON 07 · 1928',380,665,40,'#e9e2cc', 4); wear(c,w,h,180);
   }, true));
   inner.position.set(1.52,0,-.095); inner.rotation.y=PI; refs.hatchPivot.add(inner);
@@ -501,12 +502,12 @@ export function buildLockAssemblies(scene, tex, refs, state) {
   refs.water = new Mesh(new THREE.PlaneGeometry(6.38, 4.78, 72, 54), refs.waterMat);
   refs.water.rotation.x = -PI / 2; place(g, refs.water, 0, 0, 1.2);
   refs.buoy = group(g, -0.30, .3, .75, 0, 1.22);
-  const bb = cyl(refs.buoy, .50, .56, .26, mat('#7e2b1d', .5, .3), 0, -.02, 0, 24);
+  const bb = cyl(refs.buoy, .50, .56, .26, mat('#5d2418', .62, .3), 0, -.02, 0, 24);
   cyl(refs.buoy, .52, .52, .09, mat('#263B3E', .6, .2), 0, .06, 0, 24);
-  cyl(refs.buoy, .29, .33, .36, mat('#6e452a', .52, .6), 0, .28, 0, 24);
-  for (const y of [.14, .30, .44]) { const bd = torus(brass, .315, .022, 8, 26);
+  cyl(refs.buoy, .29, .33, .42, mat('#4a3520', .66, .55), 0, .30, 0, 24);
+  for (const y of [.14, .30, .44]) { const bd = torus(verd, .315, .026, 8, 26);
     bd.rotation.x = PI / 2; bd.position.y = y; refs.buoy.add(bd); }
-  const dome = ball(mat('#7a4e2c', .5, .6), .29, 22, 12); dome.scale.y = .45; dome.position.y = .46; refs.buoy.add(dome);
+  const dome = ball(mat('#54402a', .64, .55), .29, 22, 12); dome.scale.y = .32; dome.position.y = .46; refs.buoy.add(dome);
   cyl(refs.buoy, .028, .028, .20, iron, 0, .62, 0);
   const blamp = ball(new MeshBasicMaterial({ color: '#F2A93B' }), .065, 16, 12);
   blamp.position.y = .76; refs.buoy.add(blamp);
@@ -553,7 +554,7 @@ export function buildLockAssemblies(scene, tex, refs, state) {
     for (const y of [2.45, 2.8, 3.15]) { const r = torus(iron, .35, .025, 6, 26);
       r.rotation.x = PI / 2; place(g, r, x, y, z); }
   }
-  const shelf = group(g, 5.70, 3.4, .4, -PI / 2);
+  const shelf = group(g, 5.55, 3.4, .4, -PI / 2);
   for (let s = 0; s < 3; s++) {
     box(shelf, 1.9, .07, .42, woodM, 0, s * .78, 0);
     for (let i = 0; i < 6; i++) {
@@ -577,7 +578,7 @@ export function buildLockAssemblies(scene, tex, refs, state) {
   const sou = cyl(coat, .30, .36, .12, mat('#c98f2e', .65, .05), 0, .28, 0, 18); sou.scale.z = .8;
   cyl(coat, .17, .19, .2, mat('#b57f24', .65, .05), 0, .4, 0, 16);
   refs.buoyChain = [];
-  for (let i = 0; i < 24; i++) { const l = torus(iron, .046, .020, 6, 12);
+  for (let i = 0; i < 28; i++) { const l = torus(iron, .058, .026, 6, 12);
     l.rotation.y = i % 2 ? 1.3 : 0; g.add(l); refs.buoyChain.push(l); }
   refs.hoverGlow = new THREE.Sprite(new THREE.SpriteMaterial({
     map: canvasTexture(160, 160, (c) => { pen(c, 'rgba(242,169,59,.95)', 7);
@@ -614,7 +615,7 @@ export function syncSceneWithPuzzleState(refs, state, shown, t, doorK = 0, tumbl
   refs.balanceBeam.rotation.z = state.weightPlaced ? -.16 : sin(t * .8) * .02;
   refs.relayDoor.rotation.x = state.lock2 ? -1.9 : 0;
   refs.relayDoor.position.y = state.lock2 ? .12 : .34;
-  refs.hatchPivot.rotation.y = -doorK * 2.62;
+  refs.hatchPivot.rotation.y = -doorK * 3.02;
   const kick = ringKick ? Math.max(0, 1 - (performance.now() - ringKick) / 225) : 0;
   refs.hatchWheel.rotation.z = -(tumbler.wheel || 0) * 5.2 + sin(kick * PI) * .12;
   (refs.bolts || []).forEach((b, i) => {
@@ -622,7 +623,7 @@ export function syncSceneWithPuzzleState(refs, state, shown, t, doorK = 0, tumbl
     const r = 1.28 - k * .34, a = b.userData.a;
     b.position.set(1.52 + cos(a) * r, sin(a) * r, .14); });
   (refs.buoyChain || []).forEach((l, i) => {
-    const k = i / 23, a = refs.buoy.position;
+    const k = i / 27, a = refs.buoy.position;
     l.position.set(a.x - .3 + (-1.92 - a.x + .3) * k, a.y + .10 + (shown * .5 + .2 - a.y - .10) * k - sin(k * PI) * .22, .75 - k * 1.55); });
   refs.flywheel.rotation.x = t * (shown > .1 ? .7 : .12);
   const cyc = t % 7.5;

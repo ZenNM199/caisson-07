@@ -1,5 +1,4 @@
-// The weight of iron: 30-degree detents with overshoot, keypad keys that
-// travel, a lever that takes effort, six bolts that leave one by one.
+// Weight of iron: detents, key travel, lever, six bolts.
 export const FEEL = {
   pickupMs: 220, detentMs: 180, overshootDeg: 3.5, snapMs: 45,
   keyDownMs: 65, keyUpMs: 95, leverMs: 340, valveDelayMs: 140,

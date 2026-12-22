@@ -1,7 +1,5 @@
-// Tide physics: one sluice dial, three honest levels, buoyancy and the
-// hydraulic signals that make distant parts of the room answer each other.
-// Only the three marked detents move the sea: 0 dry, 5 half-flood, 9 high
-// tide. Every other notch shudders and settles — V-5 must be read, not guessed.
+// Tide physics: one dial, three levels, buoyancy, distant answers.
+// Only detents 0/5/9 move the sea; V-5 must be read, not guessed.
 export const NOTCH_LEVELS = { 0: 0.0, 5: 1.8, 9: 3.0 };
 export function tideName(level) {
   if (level < 0.05) return 'DRY';

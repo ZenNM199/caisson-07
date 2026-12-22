@@ -97,7 +97,7 @@ export function renderTopStatusPanels(root, state, shot) {
   return m;
 }
 export function renderInventoryTray(root, state, dispatch) {
-  root.className = 'panel'; root.innerHTML = '';
+  root.className = 'panel' + (state.station ? ' compact' : ''); root.innerHTML = '';
   root.append(div('inv-title', `TOOLS<small>${state.items.length} / 6 FOUND</small>`));
   ITEMS.forEach((item, i) => {
     const have = state.items.includes(item.id);
@@ -134,12 +134,12 @@ export function renderStationPanel(root, state, dispatch, store) {
     root.append(div('panel banner', state.manometerSeen && state.cardApplied
       ? 'LOCK 2 · CLUE CHAIN: <b>MANO 47</b> + <b>CARD 29</b>' : 'LOCK 2 · TELEGRAPH KEYPAD'));
     root.append(div('station-dim'));
-    const p = div('station-panel'); p.style.cssText = 'left:184px;top:84px;width:912px;padding:0;display:flex;gap:14px;align-items:flex-start';
+    const p = div('station-panel'); p.style.cssText = 'left:221px;top:76px;width:838px;padding:0;display:flex;gap:14px;align-items:flex-start';
     const left = div('panel machine'); left.style.padding = '10px';
-    left.append(face(560, 760, (g, w, h) => paintManometer(g, w, h, state.specimenOpen), 272, 369));
-    const mid = div('panel machine'); mid.style.cssText = 'padding:10px 14px;width:300px';
+    left.append(face(560, 760, (g, w, h) => paintManometer(g, w, h, state.specimenOpen), 248, 337));
+    const mid = div('panel machine'); mid.style.cssText = 'padding:8px 12px;width:282px';
     mid.innerHTML = `<h2 style="font-size:24px;letter-spacing:2.5px;color:#F2A93B;text-align:center">TELEGRAPH KEYPAD</h2>
-      <div style="background:#0a1214;border:3px solid #C99944;margin:10px 4px 14px;padding:4px 0 8px;text-align:center;
+      <div style="background:#0a1214;border:3px solid #C99944;margin:6px 4px 10px;padding:2px 0 6px;text-align:center;
        font-family:'IBM Plex Mono';font-size:68px;letter-spacing:14px;color:${state.lock2 ? '#9fd3c2' : '#ffb45e'};
        text-shadow:0 0 26px rgba(242,169,59,.85)">${(state.keypad + '····').slice(0, 4)}</div>`;
     const grid = div('keypad-grid');
@@ -158,7 +158,7 @@ export function renderStationPanel(root, state, dispatch, store) {
     const right = div('panel machine'); right.style.padding = '10px';
     const haveCard = state.items.includes('punch-card');
     right.append(state.cardApplied
-      ? face(640, 560, (g, w, h) => drawTideChartMatrix(g, w, h, true), 272, 238)
+      ? face(640, 560, (g, w, h) => drawTideChartMatrix(g, w, h, true), 248, 217)
       : face(640, 560, (g, w, h) => { plate(g, 4, 4, w - 8, h - 8, '#24383c');
           if (haveCard) { caption(g, 'PUNCH CARD', w/2, 70, 46, P.amber, 5);
             g.save(); g.translate(150, 150); g.scale(2.1, 2.1); paintItemIcon(g, 'punch-card'); g.restore();
@@ -166,7 +166,7 @@ export function renderStationPanel(root, state, dispatch, store) {
           else { caption(g, 'RELAY BOX', w/2, 70, 46, P.amber, 5);
             pen(g, '#C99944', 6); g.strokeRect(w*.22, h*.26, w*.56, h*.42);
             caption(g, 'SEALED', w/2, h*.47, 58, P.chalk, 4);
-            mono(g, 'FOUR DIGITS · TWO SOURCES', w/2, h-70, 28, P.chalk); } }, 272, 238));
+            mono(g, 'FOUR DIGITS · TWO SOURCES', w/2, h-70, 28, P.chalk); } }, 248, 217));
     right.insertAdjacentHTML('beforeend',
       `<div class="sub" style="padding:4px 6px;font-size:15px">${state.cardApplied
         ? 'CARD OVER MATRIX · TWO WINDOWS ONLY'
@@ -181,11 +181,11 @@ export function renderStationPanel(root, state, dispatch, store) {
     root.append(div('panel banner',
       `LOCK 3 · BULKHEAD &nbsp;<span class="g">${state.water >= 3 ? '3.0M SEAL READY' : 'SEAL DRY'}</span>`));
     root.append(div('station-dim'));
-    const p = div('station-panel'); p.style.cssText = 'left:174px;top:82px;width:932px;padding:0;display:flex;gap:14px;align-items:flex-start';
+    const p = div('station-panel'); p.style.cssText = 'left:197px;top:74px;width:886px;padding:0;display:flex;gap:14px;align-items:flex-start';
     const left = div('panel machine'); left.style.cssText = 'padding:8px;display:flex;gap:14px';
-    const hf = face(760, 760, (g, w, h) => paintHatchFace(g, w, h, state.rings, state.escaped), 356, 356);
+    const hf = face(760, 760, (g, w, h) => paintHatchFace(g, w, h, state.rings, state.escaped), 322, 322);
     hf.classList.add('hatch-face'); left.append(hf);
-    const ctl = el('div'); ctl.style.width = '252px';
+    const ctl = el('div'); ctl.style.width = '240px';
     ctl.innerHTML = `<h2 style="font-size:24px;letter-spacing:2px;color:#F2A93B">FOUR TUMBLERS</h2>
       <div class="sub">${state.plateSeen ? '4,000 combinations. The room knows.'
         : 'Unlabelled iron. The keeper engraved the names somewhere dry.'}<br>W/S ring · A/D turn</div>`;
@@ -234,7 +234,7 @@ export function renderStationPanel(root, state, dispatch, store) {
       });
       ['1','2','SEAL'].forEach((l,i)=>mono(g,l,258+i*56,368,19,P.horizon));
       rect(g, 'rgba(255,255,255,.35)', x+12,y0+14,7,y1-y0-28); rect(g, P.brass, x-6,y0-10,74,14); g.fillRect(x-6,y1-2,74,14);
-    }, 248, 236));
+    }, 232, 221));
     right.insertAdjacentHTML('beforeend',
       `<div style="border:2px solid #C99944;background:#101B1E;padding:9px 12px;margin-top:10px">
         <div style="font-size:19px;letter-spacing:1.5px;color:#F2A93B;white-space:nowrap"><span class="hint-lamp ${hs.unlocked ? 'on' : ''}"></span> STALL MONITOR</div>
@@ -355,7 +355,7 @@ export function renderEscapeDebrief(root, state, dispatch) {
   const c = div('debrief-card');
   c.innerHTML = `
     <div class="grade-badge"><div class="grade-letter">${grade}</div>
-      <div><div style="font-size:18.5px;letter-spacing:2px;color:#F2A93B;white-space:nowrap">GRADE ${grade} · KEEPER'S SEAL</div>
+      <div><div style="font-size:15.5px;letter-spacing:1px;color:#F2A93B;white-space:nowrap">GRADE ${grade} · KEEPER'S SEAL</div>
       <h2>CAISSON 07<br><b>ESCAPED</b></h2></div></div>
     <div class="debrief-stats"><b>3/3</b> LOCKS · <b>${state.hintsUsed}</b> HINTS · <b>${state.wrongTotal}</b> WRONG
       <br><span style="font-size:16px;color:#88ABA5">STORM WINDOW HELD · S = 0 HINTS INSIDE 10:00</span></div>

@@ -1,5 +1,4 @@
-// Camera: one wide frame that holds the whole room, six close stations,
-// a breath of mouse parallax, and the shudder of moving sea.
+// Camera: wide room frame, six stations, parallax, sea shudder.
 import * as THREE from '../vendor/three.module.min.js';
 import { STATION_CAMERAS } from './roomLayout.js';
 export function createCameraDirector(camera) {

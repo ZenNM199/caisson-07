@@ -1,5 +1,4 @@
-// Six tools, all used, none thrown away. The float tube is the one item
-// you open in your hands; the rest each have exactly one socket in the room.
+// Six tools, all used; the float tube opens in your hands.
 import { give, has, progress } from './puzzleGraph.js';
 export const ITEMS = [
   { id: 'crank-pin', name: 'CRANK PIN', iconKey: 'pin', canUnscrew: false,

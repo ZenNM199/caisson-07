@@ -206,11 +206,11 @@ export function drawTidePilasterTexture(g, w, h) {
     g.fillStyle = i % 6 ? 'rgba(38,59,62,.7)' : P.steel;
     g.fillRect(w * .07, y - 2, i % 6 ? w * .15 : w * .26, i % 6 ? 4 : 7); }
   for (const [L, label, col, cy, fs] of [[3.0, '3.0M', P.rust, Y(3.0) - h * .045, w * .38],
-      [1.8, '1.8M · V-5', P.rust, Y(2.42), w * .155], [0, '0.0M · DRY', P.steel, Y(2.08), w * .155]]) {
+      [1.8, '1.8M · V-5', P.rust, Y(2.42), w * .172], [0, '0.0M · DRY', P.steel, Y(2.08), w * .172]]) {
     rect(g, col, 0, Y(L) - 7, w, 14);
     g.fillStyle = 'rgba(238,231,208,.97)';
     g.fillRect(w * .03, cy - h * .046, w * .94, h * .092);
-    pen(g, col, 7); g.strokeRect(w * .03, cy - h * .046, w * .94, h * .092);
+    pen(g, col, 11); g.strokeRect(w * .03, cy - h * .046, w * .94, h * .092);
     text(g, label, w * .50, cy, fs, col);
   }
 }
@@ -286,8 +286,8 @@ export function drawTideChartMatrix(g, w, h, card = false) {
     g.fillRect(x, y, cw - 2, ch - 2);
     pen(g, 'rgba(38,59,62,.55)', 1.5); g.strokeRect(x, y, cw - 2, ch - 2);
     const v = isHot ? (c === 2 ? '2' : '9') : rnd() < .45 ? String(1 + Math.floor(rnd() * 9)) : String(10 + Math.floor(rnd() * 89));
-    mono(g, v, x + cw / 2, y + ch / 2, isHot && card ? ch * .98 : ch * .62,
-      isHot && card ? '#ff7a5c' : 'rgba(220,231,225,.88)');
+    mono(g, v, x + cw / 2, y + ch / 2, isHot && card ? ch * .98 : ch * .74,
+      isHot && card ? '#ff7a5c' : '#eef6ee');
   }
   if (card) {
     g.save();
@@ -436,22 +436,22 @@ export function paintHatchFace(g, w, h, rings = [0, 0, 0, 'N'], open = false) {
   }
   pen(g, 'rgba(242,169,59,.85)', 9); g.beginPath(); g.arc(cx, cy, R * .985, 0, 7); g.stroke();
   g.fillStyle = 'rgba(13,22,25,.94)';
-  g.beginPath(); g.roundRect(cx - R * .29, cy - R * .95, R * .58, R * .82, 16); g.fill();
+  g.beginPath(); g.roundRect(cx - R * .34, cy - R * .95, R * .68, R * .82, 16); g.fill();
   pen(g, P.amber, 7);
-  g.beginPath(); g.roundRect(cx - R * .29, cy - R * .95, R * .58, R * .82, 16); g.stroke();
+  g.beginPath(); g.roundRect(cx - R * .34, cy - R * .95, R * .68, R * .82, 16); g.stroke();
   g.shadowColor = 'rgba(242,169,59,.85)'; g.shadowBlur = 8;
   rings.forEach((v, k) => { const y = cy - R * (.84 - k * .19);
-    rect(g, 'rgba(242,169,59,.16)', cx - R * .22, y - R * .085, R * .44, R * .17);
-    text(g, String(v), cx, y, R * .24, '#ffd98a'); });
+    rect(g, 'rgba(242,169,59,.20)', cx - R * .26, y - R * .088, R * .52, R * .176);
+    text(g, String(v), cx, y, R * .235, '#ffd98a'); });
   g.shadowBlur = 0;
   g.fillStyle = P.rust; g.beginPath(); g.moveTo(cx - R * .055, cy - R * .995);
   g.lineTo(cx + R * .055, cy - R * .995); g.lineTo(cx, cy - R * .925); g.fill();
   brassDisc(g, cx, cy, R * .17, '#2e4a4c');
   text(g, '07', cx, cy, R * .13, P.amber);
-  g.fillStyle='rgba(13,22,25,.96)'; g.beginPath(); g.roundRect(cx-R*.42,cy+R*.48,R*.84,R*.26,12); g.fill();
-  pen(g, P.brass, 5); g.beginPath(); g.roundRect(cx-R*.42,cy+R*.48,R*.84,R*.26,12); g.stroke();
+  g.fillStyle='rgba(13,22,25,.96)'; g.beginPath(); g.roundRect(cx-R*.46,cy+R*.48,R*.92,R*.26,12); g.fill();
+  pen(g, P.brass, 5); g.beginPath(); g.roundRect(cx-R*.46,cy+R*.48,R*.92,R*.26,12); g.stroke();
   caption(g, 'BULKHEAD 07', cx, cy + R * .565, R * .118, 'rgba(240,234,214,.98)', 3);
-  caption(g, 'NO DRY OPENING', cx, cy + R * .678, R * .082, '#ffa08a', 3);
+  caption(g, 'NO DRY OPENING', cx, cy + R * .678, R * .098, '#ff8a70', 3);
   wear(g, w, h, 240);
 }
 export function paintSign(g, w, h, lines, accent = P.amber) {
@@ -485,7 +485,7 @@ export function paintWallChart(g, w, h) {
   resetSeed(127);
   rect(g, '#66573c', 0, 0, w, h);
   pen(g, '#7D5D27', 12); g.strokeRect(8, 8, w - 16, h - 16);
-  caption(g, 'NORTH SEA · CAISSON 07', w * .60, h * .07, w * .068, '#e9e2cc', 2);
+  caption(g, 'NORTH SEA · CAISSON 07', w * .62, h * .075, w * .074, '#f4ecd4', 2);
   rect(g, 'rgba(34,70,72,.96)', w * .05, h * .13, w * .9, h * .52);
   g.fillStyle = '#63522f'; g.beginPath(); g.moveTo(w * .05, h * .13);
   for (let i = 0; i <= 20; i++) g.lineTo(w * .05 + w * .9 * i / 20, h * .13 + h * .16 + sin(i * 1.7) * h * .07 + rnd() * 14);
