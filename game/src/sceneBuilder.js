@@ -205,8 +205,8 @@ export function buildCaissonArchitecture(sc,tex,R){
     rep(6,i=>{
       B(1.15,.09,.42,i%2?flr:dk,sx*3.35,2.38+i*.19,-1.55-i*.30);B(1.15,.05,.06,br,sx*3.35,2.44+i*.19,-1.36-i*.30)
     });
-    Pp([sx*2.82,3.25,-1.3],[sx*2.82,4.35,-3.2],.045,br);
-    Pp([sx*3.88,3.25,-1.3],[sx*3.88,4.35,-3.2],.045,br);
+    Pp([sx*2.82,3.25,-1.3],[sx*2.82,4.02,-2.62],.045,br);C(.04,.04,.95,br,sx*2.82,3.55,-2.62);
+    Pp([sx*3.88,3.25,-1.3],[sx*3.88,4.02,-2.62],.045,br);C(.04,.04,.95,br,sx*3.88,3.55,-2.62);
     for(let i=0;i<4;i++) C(.035,.035,.95,ir,sx*2.82,2.8+i*.3,-1.4-i*.55)
   }
   const rail=(a,b,h=.92)=>{
@@ -329,13 +329,13 @@ function gauge(g,R,x,y,z,ry){
   addBox(gr,1.72,1.20,.14,R.mats.dk,0,0,0);
   const face=canvasTexture(640,450,(c,w,h)=>{
     plate(c,4,4,w-8,h-8,'#24383c')
-    cap(c,'PIPE PRESSURE',w/2,42,58,P.am,3);[[120,170,86,.7,'WELL'],[320,155,104,.45,'SEA'],[520,170,86,.85,'SEAL'],
+    cap(c,'PIPE PRESSURE',w/2,42,64,P.am,3);[[120,170,86,.7,'WELL'],[320,155,104,.45,'SEA'],[520,170,86,.85,'SEAL'],
     [200,360,62,.3,'AIR'],[440,360,62,.62,'PUMP']].forEach(([cx,centerY,r,f,lab])=>{
       brass(c,cx,centerY,r,'#efe4c8')
       for(let i=0;i<=10;i++){
         const a=PI*.75+i/10*PI*1.5;pen(c,i>7?P.ru:P.sl,4);beginPath(c);moveTo(c,cx+cos(a)*r*.66,centerY+sin(a)*r*.66);lineTo(c,cx+cos(a)*r*.79,centerY+sin(a)*r*.79)
         strokePath(c)}
-      const a=PI*.75+f*PI*1.5;pen(c,P.ru,7);beginPath(c);moveTo(c,cx,centerY);lineTo(c,cx+cos(a)*r*.72,centerY+sin(a)*r*.72);strokePath(c);disc(c,cx,centerY,10,P.ik);cap(c,lab,cx,centerY+r*.52,38,P.sd,2)
+      const a=PI*.75+f*PI*1.5;pen(c,P.ru,7);beginPath(c);moveTo(c,cx,centerY);lineTo(c,cx+cos(a)*r*.72,centerY+sin(a)*r*.72);strokePath(c);disc(c,cx,centerY,10,P.ik);cap(c,lab,cx,centerY+r*.52,44,P.sd,1)
     })
   });
   addPlane(gr,1.66,1.14,basicMaterial(face),0,0,.085);
@@ -405,7 +405,7 @@ export function buildLockAssemblies(sc,tex,R,st){
   }
   R.drawer=addBox(desk,.62,.16,.7,wd,.72,.78,.45);
   R.drawer.visible=false;
-  const log=addPlane(desk,1.05,.72,paint(760,520,logFace),-.42,1.0,.08)
+  const log=addPlane(desk,1.05,.72,paint(760,520,logFace),-.58,1.0,.14)
   setRotation(log,-PI/2+.12,0,.08);
   const bal=addGroup(desk,.02,.98,-.20,.55,1.02);
   addCylinder(bal,.20,.26,.08,br,0,.04,0);
@@ -454,7 +454,7 @@ export function buildLockAssemblies(sc,tex,R,st){
     const key=addCylinder(tel,.132,.145,.07,k=='SEND'?standardMaterial('#1f7a5e',.35,.5):br,-.30+col*.30,1.80-row*.25,
     .22,20);setRotation(key,PI/2);const cap=mesh(new Circle(.128,20),paint(256,256,(c)=>{
       disc(c,128,128,124,k=='SEND'?'#14503e' :k=='CLR'?'#a83a28' :'#efe4c8')
-      pen(c,P.sd,10);strokePath(c);text(c,k,128,128,k.length>3?104:k.length>1?120:160,k=='SEND'?'#eafff6' :k=='CLR'?'#fff0e8' :P.sl,'center','Oswald',700,k.length>1?4:0)
+      pen(c,P.sd,10);strokePath(c);text(c,k,128,128,k.length>3?110:k.length>1?128:160,k=='SEND'?'#eafff6' :k=='CLR'?'#fff0e8' :P.sl,'center','Oswald',700,k.length>1?1:0)
     }));put(tel,cap,-.30+col*.30,1.80-row*.25,.265);R.keys3d[k]=key
   });
   R.relay=addBox(tel,.86,.52,.06,standardMaterial('#4c3a22',.6,.4),0,.34,.18);
