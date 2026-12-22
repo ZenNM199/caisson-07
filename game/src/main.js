@@ -32,21 +32,21 @@ export function bootCaissonGame() {
   const renderer = new THREE.WebGLRenderer({ antialias: true }); // no preserved buffer: the room redraws every frame anyway
   renderer.setSize(1280, 800); renderer.setPixelRatio(Math.min(1.5, devicePixelRatio || 1));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.38;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.46;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   $('caisson-canvas').append(renderer.domElement);
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#263B3E');
   scene.fog = new THREE.Fog('#33504f', 16, 34);
   const camera = new THREE.PerspectiveCamera(48, 1280 / 800, .1, 80);
-  scene.add(new THREE.HemisphereLight('#DCE7E1', '#3A5556', 1.85));
+  scene.add(new THREE.HemisphereLight('#DCE7E1', '#3A5556', 2.45));
   const stormLight = new THREE.DirectionalLight('#cfe4da', 3.2);
   stormLight.position.set(-6, 9, -9); stormLight.castShadow = true;
   stormLight.shadow.mapSize.set(1024, 1024);
   Object.assign(stormLight.shadow.camera, { left: -10, right: 10, top: 10, bottom: -6, far: 30 });
   scene.add(stormLight);
-  const fill = new THREE.DirectionalLight('#ffe0b0', 1.15); fill.position.set(5, 7, 9); scene.add(fill);
-  const seaBounce = new THREE.PointLight('#47C4B4', 14, 12, 1.8);
+  const fill = new THREE.DirectionalLight('#DCE7E1', 1.55); fill.position.set(5, 7, 9); scene.add(fill);
+  const seaBounce = new THREE.PointLight('#47C4B4', 9, 12, 1.8);
   seaBounce.position.set(0, 2.6, 1.4); scene.add(seaBounce);
   const G = {};
   G.state = createPuzzleState();

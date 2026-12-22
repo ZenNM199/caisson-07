@@ -206,7 +206,7 @@ export function drawTidePilasterTexture(g, w, h) {
     g.fillStyle = i % 6 ? 'rgba(38,59,62,.7)' : P.steel;
     g.fillRect(w * .07, y - 2, i % 6 ? w * .15 : w * .26, i % 6 ? 4 : 7); }
   for (const [L, label, col, cy, fs] of [[3.0, '3.0M', P.rust, Y(3.0) - h * .045, w * .30],
-      [1.8, '1.8M · V-5', P.rust, Y(2.42), w * .19], [0, '0.0M · DRY', P.steel, Y(2.08), w * .19]]) {
+      [1.8, '1.8M · V-5', P.rust, Y(2.66), w * .19], [0, '0.0M · DRY', P.steel, Y(2.28), w * .19]]) {
     rect(g, col, 0, Y(L) - 7, w, 14);
     g.fillStyle = 'rgba(238,231,208,.97)';
     g.fillRect(w * .03, cy - h * .046, w * .94, h * .092);
@@ -253,10 +253,10 @@ export function paintManometer(g, w, h, open = true) {
     g.save(); g.translate(cx, cy); g.rotate(a + PI / 2);
     g.fillStyle = P.rust; g.beginPath(); g.moveTo(-7, r * .14); g.lineTo(0, -r * .74); g.lineTo(7, r * .14); g.fill(); g.restore();
     disc(g, cx, cy, r * .1, P.ink);
-    rect(g, P.ink, cx - r * .52, cy + r * .30, r * 1.04, r * .56);
-    pen(g, P.brass, 5); g.strokeRect(cx - r * .52, cy + r * .30, r * 1.04, r * .56);
-    mono(g, '47', cx, cy + r * .59, r * .54, '#ffb45e');
-    text(g, 'kPa · WELL LINE', cx, cy + r * .24, r * .1, P.shade);
+    rect(g, P.ink, cx - r * .52, cy + r * .26, r * 1.04, r * .72);
+    pen(g, P.brass, 5); g.strokeRect(cx - r * .52, cy + r * .26, r * 1.04, r * .72);
+    mono(g, '47', cx, cy + r * .63, r * .67, '#ffb45e');
+    text(g, 'kPa · WELL LINE', cx, cy + r * .17, r * .1, P.shade);
   } else {
     caption(g, 'SEALED', cx, cy, r * .22, P.chalk, 4);
     text(g, 'BY PIPE PRESSURE', cx, cy + r * .24, r * .1, P.horizon);
@@ -304,9 +304,9 @@ export function drawTideChartMatrix(g, w, h, card = false) {
     pen(g, 'rgba(126,43,29,.55)', 2); g.strokeRect(w*.22,h*.235,w*.56,h*.375);
     for(let r2=0;r2<5;r2++)for(let c2=0;c2<16;c2++){ if(r2>=1&&r2<=3&&c2>3&&c2<13) continue;
       disc(g, w*.23+c2*w*.034,h*(.27+r2*.075),3.6, 'rgba(16,27,30,.55)'); }
-    rect(g, P.ink, w * .14, h * .775, w * .72, h * .20);
-    pen(g, P.amber, 6); g.strokeRect(w * .14, h * .775, w * .72, h * .20);
-    mono(g, '29', w / 2, h * .88, h * .21, '#ffb45e');
+    rect(g, P.ink, w * .14, h * .745, w * .72, h * .235);
+    pen(g, P.amber, 6); g.strokeRect(w * .14, h * .745, w * .72, h * .235);
+    mono(g, '29', w / 2, h * .865, h * .245, '#ffb45e');
   }
   wear(g, w, h, 160);
 }
@@ -436,19 +436,19 @@ export function paintHatchFace(g, w, h, rings = [0, 0, 0, 'N'], open = false) {
   }
   pen(g, 'rgba(242,169,59,.95)', 13); g.beginPath(); g.arc(cx, cy, R * .985, 0, 7); g.stroke();
   g.fillStyle = 'rgba(13,22,25,.94)';
-  g.beginPath(); g.roundRect(cx - R * .47, cy - R * .99, R * .94, R * .98, 16); g.fill();
+  g.beginPath(); g.roundRect(cx - R * .47, cy - R * 1.03, R * .94, R * 1.06, 16); g.fill();
   pen(g, P.amber, 7);
-  g.beginPath(); g.roundRect(cx - R * .47, cy - R * .99, R * .94, R * .98, 16); g.stroke();
+  g.beginPath(); g.roundRect(cx - R * .47, cy - R * 1.03, R * .94, R * 1.06, 16); g.stroke();
   g.shadowColor = 'rgba(242,169,59,.85)'; g.shadowBlur = 8;
-  rings.forEach((v, k) => { const y = cy - R * (.88 - k * .215);
-    rect(g, 'rgba(242,169,59,.24)', cx - R * .39, y - R * .098, R * .78, R * .196);
+  rings.forEach((v, k) => { const y = cy - R * (.92 - k * .25);
+    rect(g, 'rgba(242,169,59,.24)', cx - R * .39, y - R * .11, R * .78, R * .22);
     text(g, 'ABCD'[k], cx - R * .30, y, R * .145, '#a8c8c0');
-    text(g, String(v), cx + R * .10, y, R * .30, '#ffd98a'); });
+    text(g, String(v), cx + R * .13, y, R * .28, '#ffd98a'); });
   g.shadowBlur = 0;
   g.fillStyle = P.rust; g.beginPath(); g.moveTo(cx - R * .055, cy - R * .995);
   g.lineTo(cx + R * .055, cy - R * .995); g.lineTo(cx, cy - R * .925); g.fill();
-  brassDisc(g, cx, cy, R * .17, '#2e4a4c');
-  text(g, '07', cx, cy, R * .13, P.amber);
+  brassDisc(g, cx, cy, R * .14, '#2e4a4c');
+  text(g, '07', cx, cy, R * .11, P.amber);
   g.fillStyle='rgba(13,22,25,.96)'; g.beginPath(); g.roundRect(cx-R*.58,cy+R*.44,R*1.16,R*.34,12); g.fill();
   pen(g, P.brass, 5); g.beginPath(); g.roundRect(cx-R*.58,cy+R*.44,R*1.16,R*.34,12); g.stroke();
   caption(g, 'BULKHEAD 07', cx, cy + R * .555, R * .13, 'rgba(240,234,214,.98)', 3);
