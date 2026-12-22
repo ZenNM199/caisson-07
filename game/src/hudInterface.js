@@ -1,4 +1,4 @@
-// Brass-and-chalk interface.
+// Brass/chalk UI.
 import { ITEMS, itemById } from './inventorySystem.js';
 import { hintStatus } from './hintDirector.js';
 import { gradeOf } from './puzzleGraph.js';
@@ -240,7 +240,7 @@ export function renderStationPanel(root, state, dispatch, store) {
         <div style="font-size:19px;letter-spacing:1.5px;color:#F2A93B;white-space:nowrap"><span class="hint-lamp ${hs.unlocked ? 'on' : ''}"></span> STALL MONITOR</div>
         <div style="color:#DCE7E1;line-height:1.32;margin-top:3px;white-space:nowrap">
         <span style="font-size:16px;letter-spacing:.5px">HINTS UNLOCK ONLY AFTER</span><br>
-        <span style="font-size:20px;letter-spacing:.5px"><b style="color:#F2A93B">90s STALL</b> OR <b style="color:#F2A93B">5 WRONG</b></span></div>
+        <span style="font-size:16px;letter-spacing:0"><b style="color:#F2A93B">90s STALL</b> OR <b style="color:#F2A93B">5 WRONG TRIES</b></span></div>
         <div style="font-family:'IBM Plex Mono';font-size:14px;color:#88ABA5;margin-top:3px">${hs.unlocked ? 'HINT READY [H]' : 'INTERKOM DARK WHILE YOU MOVE'}</div></div>`);
     const rb = div('row'); rb.style.marginTop = '12px';
     rb.append(btn('◀ WHOLE ROOM [ESC]', 'overview')); right.append(rb);
