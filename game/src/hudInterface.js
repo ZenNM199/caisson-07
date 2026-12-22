@@ -86,6 +86,7 @@ export function itemIcon(g,id,w=160,h=140){
     strokeRect(g,-26,-14,24,30);
     strokeRect(g,4,-14,24,30)
   } else if(id=='wt'){
+    g.scale(1.45,1.22);
     const st=lin(g,-40,0,40,0,[0,'#5a7370',.45,'#c8d8ce',1,P.sl]);
     setFill(g,st);
     beginPath(g);
@@ -102,6 +103,7 @@ export function itemIcon(g,id,w=160,h=140){
     rect(g,P.ik,-34,12,68,32)
     mono(g,'200g',0,29,28,'#9fd3c2')
   } else if(id=='ckey'||id=='bkey'){
+    g.scale(1.22,1.22);
     g.rotate(-.5);
     pen(g,brass,id=='bkey'?13:10);
     beginPath(g);
@@ -153,8 +155,8 @@ export function renderInventoryTray(root,S,go){
   ITEMS.map((item,i)=>{
     const have=S.items.includes(item.id);const slot=div('slot'+(have?'' :' empty')+(S.sel==item.id?' sel' :'')+(S._pop==item.id?' pop' :''))
     slot.innerHTML=`<span class="num">0${i + 1}</span>`
-    + (S.used.includes(item.id)?'<span class="used">FITTED</span>' :'')
-    + `<span class="nm">${have ? item.name : '—'}</span>`;if(have){
+    + (S.used.includes(item.id)?'<span class="used">FITTED</span>' :have?'<span class="used held">HELD</span>' :'')
+    + `<span class="nm">${have ? item.name : 'EMPTY'}</span>`;if(have){
       const c=canvas(160,140);itemIcon(c.getContext('2d'),item.id)
       add(slot,c);slot.title=item.name+' — click to select, I to inspect';slot.onclick=()=>go('sel',item.id);slot.ondblclick=()=>go('inspect',
       item.id)
@@ -198,16 +200,16 @@ export function stationPanel(root,S,go,store){
     const left=mach('padding:10px')
     add(left,face(560,760,(g,w,h)=>manometerFace(g,w,h,S.spec),270,366));
     const mid=mach('padding:7px 11px;width:258px');
-    mid.innerHTML=`<h2 style="font-size:24px;letter-spacing:1.5px;color:#F2A93B;text-align:center">TELEGRAPH KEYPAD</h2>
-<div style="background:#0a1214;border:3px solid #C99944;margin:6px 4px 10px;padding:2px 0 6px;text-align:center;
-font-family:'IBM Plex Mono';font-size:68px;letter-spacing:14px;color:${S.lock2 ? '#9fd3c2' : '#ffb45e'};
-text-shadow:0 0 26px rgba(242,169,59,.85)">${(S.kp + '····').slice(0, 4)}</div>`;
+    mid.innerHTML=`<h2 style="font-size:23px;letter-spacing:1px;color:#F2A93B;text-align:center;white-space:nowrap">TELEGRAPH KEYPAD</h2>
+<div style="background:#0a1214;border:3px solid #C99944;margin:6px 4px 10px;padding:2px 0 6px;display:flex;
+font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:60px;line-height:1.25;color:${S.lock2 ? '#9fd3c2' : '#ffb45e'};
+text-shadow:0 0 26px rgba(242,169,59,.85)">${[...(S.kp + '····').slice(0, 4)].map((ch,i)=>`<span style="flex:1;text-align:center;${i?'border-left:2px solid rgba(201,153,68,.45)':''}">${ch=='·'?'<span style="display:inline-block;transform:translateY(-7px)">·</span>':ch}</span>`).join('')}</div>`;
     const grid=div('keys');
     ['1','2','3','4','5','6','7','8','9','CLR','0','SEND'].map(k=>{const b=btn(k,'key',k=='SEND'?'send' :k=='CLR'?'clr' :'',
       k);add(grid,b)
     });
     add(mid,grid);
-    html(mid,`<div class="sub" style="text-align:center;margin-top:12px">${S.lock2
+    html(mid,`<div class="sub" style="text-align:center;margin-top:12px;font-size:15px;white-space:nowrap">${S.lock2
 ? 'RELAY OPEN · ROOF VANE <b style="color:#9fd3c2;font-size:20px">W</b>'
 : 'TYPE 0–9 · ENTER SENDS<br>WRONG CODES NEVER LOCK'}</div>`);
     if(S.lock2&&!has('bkey')){
@@ -228,7 +230,7 @@ text-shadow:0 0 26px rgba(242,169,59,.85)">${(S.kp + '····').slice(0, 4)}</d
         mono(g,'FOUR DIGITS · TWO SOURCES',w/2,h-70,28,P.ch)}
     },300,263));
     html(right,`<div class="sub" style="padding:4px 6px;font-size:15px">${S.cardIn
-? 'CARD OVER MATRIX · TWO WINDOWS ONLY'
+? 'CARD OVER MATRIX · 2 WINDOWS'
 : haveCard ? 'The matrix it masks hangs by the storm window [5].'
 : 'Chalk says a card. The room has not given you one yet.'}</div>`);
     const rb=div('row');
@@ -249,7 +251,7 @@ text-shadow:0 0 26px rgba(242,169,59,.85)">${(S.kp + '····').slice(0, 4)}</d
     hf.classList.add('hatch-face');
     add(left,hf);
     const ctl=el('div');
-    ctl.style.width='216px';
+    ctl.style.width='230px';
     ctl.innerHTML=`<h2 style="font-size:24px;letter-spacing:2px;color:#F2A93B">FOUR TUMBLERS</h2>
 <div class="sub">${S.plate ? '4,000 combinations. The room knows.'
 : 'Unlabelled iron. The keeper engraved the names somewhere dry.'}<br>W/S ring · A/D turn</div>`;
@@ -276,7 +278,7 @@ text-shadow:0 0 26px rgba(242,169,59,.85)">${(S.kp + '····').slice(0, 4)}</d
       roundRect(g,x,y0,62,y1-y0,30);strokePath(g);[[3,'3.0M'],[1.8,'1.8M'],[0,'0.0M']].forEach(([v,l])=>{
         const y=y1-6-(y1-y0-12)*v/3;rect(g,v==3?P.ru:P.ho,x+68,y-3,26,6)
         text(g,l,x+104,y,25,v==3?'#ff8a70' :P.ch,'left')
-      });cap(g,S.lvl.toFixed(1)+'M',300,140,76,P.sh,1);cap(g,tideName(S.lvl),314,192,24,P.ch,1);cap(g,S.lvl>=3?'SEAL READY' :'SEAL DRY',300,246,28,S.lvl>=3?'#9fd3c2' :'#ff8a70',1);
+      });cap(g,S.lvl.toFixed(1)+'M',302,140,76,P.sh,1);cap(g,tideName(S.lvl),302,192,24,P.ch,1);cap(g,S.lvl>=3?'SEAL READY' :'SEAL DRY',302,246,28,S.lvl>=3?'#9fd3c2' :'#ff8a70',1);
       [S.lock1,S.lock2,S.lvl>=3].map((o,i)=>{
         setFill(g,o?P.vd:P.ru);g.shadowColor=g.fillStyle;g.shadowBlur=20;disc(g,258+i*56,322,18)
         g.shadowBlur=0;pen(g,P.br,4);strokePath(g)
@@ -417,7 +419,7 @@ export function renderEscapeDebrief(root,S,go){
   '3.0M HIGH TIDE','b'],['7−3 · DRIFT · BEACON · VANE','4 · 7 · 3 · W','a']]
   .map(([k,v,tag])=>'<div><span>'+k+'</span>'+(tag=='b'?'<b>'+v+'</b>':'<span class="a">'+v+'</span>')+'</div>').join('');
   c.innerHTML=`
-<div class="badge"><div class="grade">${grade}</div>
+<div class="badge"><div class="grade"><span>${grade}</span></div>
 <div><div style="font-size:15.5px;letter-spacing:1px;color:#F2A93B;white-space:nowrap">GRADE ${grade} · KEEPER'S SEAL</div>
 <h2>CAISSON 07<br><b>ESCAPED</b></h2></div></div>
 <div class="stats"><b>3/3</b> LOCKS · <b>${S.hints}</b> HINTS · <b>${S.wrong}</b> WRONG

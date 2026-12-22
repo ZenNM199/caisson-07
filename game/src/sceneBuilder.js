@@ -2,7 +2,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import{
   P,canvasTexture,storm,drawTidePilasterTexture,dialFace,manometerFace,drawTideChartMatrix,drawBarographPaper,floorFace,
   keyFace,hatchFace,signFace,logFace,chartFace,brass,text,cap,mono,disc,rect,pen,lin,radial,plate,wear,beginPath,
-  lineTo,moveTo,strokePath,fillPath,arcPath,fillRect,setFill,fade,rep,frame,ring,roundRect,translateCtx,saveCtx,
+  lineTo,moveTo,strokePath,fillPath,arcPath,strokeRect,fillRect,setFill,fade,rep,frame,ring,roundRect,translateCtx,saveCtx,
   restoreCtx}
 from './textureAtlas.js'
 import{createTidalWaterMaterial,createRainGlassMaterial}
@@ -161,7 +161,7 @@ export function buildCaissonArchitecture(sc,tex,R){
   setRotation(base,-PI/2);
   const wellFloor=Pl(6.4,4.8,flr,0,.02,1.2)
   setRotation(wellFloor,-PI/2);
-  R.floorP=Pl(3.4,1.55,paint(1024,470,floorFace),0,.06,1.15);
+  R.floorP=Pl(3.4,1.55,paint(1024,470,floorFace),1.3,.06,1.15);
   setRotation(R.floorP,-PI/2);
   const wel=paint(1024,360,(c,w,h)=>{
     rect(c,'#1d3236',0,0,w,h)
@@ -288,6 +288,16 @@ export function buildExteriorStormSea(sc,tex,R){
   R.rainM=createRainGlassMaterial(tex.storm);
   const rain=mesh(geo.clone(),R.rainM)
   put(g,rain,-3.5,5.1,-5.36);
+  /* 7M tide board: one real board bolted to the pole (pole right edge x=-4.08),
+     in front of rain glass, identical in every shot/station */
+  B(1.59,1.12,.06,ir,-3.30,5.82,-5.30);
+  Pl(1.55,1.08,paint(620,432,(c,w,h)=>{
+    rect(c,'#e9e2cc',0,0,w,h);pen(c,P.ik,10);strokeRect(c,6,6,w-12,h-12);
+    text(c,'7M',w/2,h*.34,176,'#a8321f');
+    rect(c,'#263B3E',30,h*.64,w-60,h*.23);cap(c,'SEA',w/2,h*.755,66,'#E5F7F2',12)
+  }),-3.30,5.82,-5.26);
+  addPipe(g,[-4.22,6.08,-5.30],[-4.04,6.08,-5.28],.028,ir);
+  addPipe(g,[-4.22,5.48,-5.30],[-4.04,5.48,-5.28],.028,ir);
   const arch=tor(ir,2.16,.11,10,36,PI);
   put(g,arch,-3.5,5.7,-5.32);
   const arch2=tor(br,2.16,.045,8,36,PI)
@@ -305,30 +315,30 @@ export function buildExteriorStormSea(sc,tex,R){
     put(g,glass,x,y,-5.4)
   }
   R.beacon=glow([0,'#ffebb4ff',.35,fade(P.am,.55),1,fade(P.am,0)]);
-  put(g,R.beacon,-2.07,6.80,-5.22);
+  put(g,R.beacon,-2.07,6.80,-5.42);
   R.beamG=Pl(3.9,1.2,new Basic({
     transparent:true,depthWrite:false,side:DoubleSide,map:canvasTexture(256,96,(c)=>{
       const r=lin(c,256,0,0,0,[0,'#d66808fa',.55,'#e88212b8',1,fade(P.am,0)])
       setFill(c,r);beginPath(c);moveTo(c,256,48);lineTo(c,0,2);lineTo(c,0,94);fillPath(c)
-    })}),-3.95,6.72,-5.24);
+    })}),-3.95,6.72,-5.42);
   setRotation(R.beamG,0,0,.06);
   return g
 }
 function gauge(g,R,x,y,z,ry){
   const gr=addGroup(g,x,y,z,ry);
-  addBox(gr,1.5,1.05,.14,R.mats.dk,0,0,0);
+  addBox(gr,1.72,1.20,.14,R.mats.dk,0,0,0);
   const face=canvasTexture(640,450,(c,w,h)=>{
     plate(c,4,4,w-8,h-8,'#24383c')
-    cap(c,'PIPE PRESSURE',w/2,36,34,P.am,3);[[120,170,86,.7,'WELL'],[320,155,104,.45,'SEA'],[520,170,86,.85,'SEAL'],
+    cap(c,'PIPE PRESSURE',w/2,42,58,P.am,3);[[120,170,86,.7,'WELL'],[320,155,104,.45,'SEA'],[520,170,86,.85,'SEAL'],
     [200,360,62,.3,'AIR'],[440,360,62,.62,'PUMP']].forEach(([cx,centerY,r,f,lab])=>{
       brass(c,cx,centerY,r,'#efe4c8')
       for(let i=0;i<=10;i++){
         const a=PI*.75+i/10*PI*1.5;pen(c,i>7?P.ru:P.sl,4);beginPath(c);moveTo(c,cx+cos(a)*r*.66,centerY+sin(a)*r*.66);lineTo(c,cx+cos(a)*r*.79,centerY+sin(a)*r*.79)
         strokePath(c)}
-      const a=PI*.75+f*PI*1.5;pen(c,P.ru,7);beginPath(c);moveTo(c,cx,centerY);lineTo(c,cx+cos(a)*r*.72,centerY+sin(a)*r*.72);strokePath(c);disc(c,cx,centerY,10,P.ik);cap(c,lab,cx,centerY+r*.52,24,P.sd,2)
+      const a=PI*.75+f*PI*1.5;pen(c,P.ru,7);beginPath(c);moveTo(c,cx,centerY);lineTo(c,cx+cos(a)*r*.72,centerY+sin(a)*r*.72);strokePath(c);disc(c,cx,centerY,10,P.ik);cap(c,lab,cx,centerY+r*.52,38,P.sd,2)
     })
   });
-  addPlane(gr,1.44,1.0,basicMaterial(face),0,0,.085);
+  addPlane(gr,1.66,1.14,basicMaterial(face),0,0,.085);
   return gr
 }
 export function buildLockAssemblies(sc,tex,R,st){
@@ -359,7 +369,7 @@ export function buildLockAssemblies(sc,tex,R,st){
     const a=i/6*PI*2+.26;const sp=addCylinder(R.valve,.015,.015,.30,rs,cos(a)*.47,sin(a)*.47,0)
     setRotation(sp,0,0,a-PI/2);const knob=makeSphere(br,.06,14,10);setPosition(knob,cos(a)*.62,sin(a)*.62,.09);R.valve.add(knob)
   });
-  addCylinder(R.valve,.13,.13,.18,br,0,0,0).rotation.x=PI/2
+  addCylinder(R.valve,.11,.11,.18,br,0,0,0).rotation.x=PI/2
   R.lever=addGroup(slu,.62,.55,.25);
   const la=addCylinder(R.lever,.035,.045,1.05,br,0,.5,0);
   setRotation(la,0,0,-.18);
@@ -382,7 +392,7 @@ export function buildLockAssemblies(sc,tex,R,st){
   R.sightB=makeSphere(rs,.1,14,10);
   put(pil,R.sightB,.68,.1,.06);
   Pp([-2.42,.25,-1.02],[-3.6,.25,-.6],.06,cu);
-  gauge(g,R,-5.65,4.62,-1.7,PI/2.4)
+  gauge(g,R,-5.80,4.88,-1.7,PI/2.4)
   const desk=addGroup(g,4.20,2.3,2.75,-.55);
   addBox(desk,2.3,.12,1.1,wd,0,.92,0);
   addBox(desk,2.15,.72,.95,standardMaterial('#7d968c',.6,.3,tex.steel),0,.48,-.04)
@@ -434,21 +444,21 @@ export function buildLockAssemblies(sc,tex,R,st){
   rep(4,i=>{
     const a=i/4*PI*2+.4;addPipe(stool,[cos(a)*.26,.64,sin(a)*.26],[cos(a)*.34,0,sin(a)*.34],.03,ir)
   })
-  const tel=addGroup(g,5.60,2.3,-2.55,-.42,1.26);
+  const tel=addGroup(g,5.08,2.3,-2.62,-.06,1.26);
   addBox(tel,1.15,2.5,.5,steelP,0,1.25,-.1);
   const kface=addPlane(tel,1.02,1.56,dynM(R,'keyTex',560,860),0,1.62,.17)
   R.keys3d={};
   const keys=['1','2','3','4','5','6','7','8','9','CLR','0','SEND'];
   keys.map((k,i)=>{
     const col=i%3,row=floor(i/3)
-    const key=addCylinder(tel,.12,.135,.07,k=='SEND'?standardMaterial('#1f7a5e',.35,.5):br,-.30+col*.30,1.74-row*.26,
-    .22,20);setRotation(key,PI/2);const cap=mesh(new Circle(.11,20),paint(128,128,(c)=>{
-      disc(c,64,64,62,k=='SEND'?'#14503e' :'#efe4c8')
-      pen(c,P.sd,5);strokePath(c);mono(c,k,64,68,k.length>1?38:80,k=='SEND'?'#9fd3c2' :P.sl)
-    }));put(tel,cap,-.30+col*.30,1.74-row*.26,.265);R.keys3d[k]=key
+    const key=addCylinder(tel,.12,.135,.07,k=='SEND'?standardMaterial('#1f7a5e',.35,.5):br,-.30+col*.30,1.80-row*.25,
+    .22,20);setRotation(key,PI/2);const cap=mesh(new Circle(.11,20),paint(256,256,(c)=>{
+      disc(c,128,128,124,k=='SEND'?'#14503e' :k=='CLR'?'#a83a28' :'#efe4c8')
+      pen(c,P.sd,10);strokePath(c);text(c,k,128,128,k.length>3?104:k.length>1?120:160,k=='SEND'?'#eafff6' :k=='CLR'?'#fff0e8' :P.sl,'center','Oswald',700,k.length>1?4:0)
+    }));put(tel,cap,-.30+col*.30,1.80-row*.25,.265);R.keys3d[k]=key
   });
   R.relay=addBox(tel,.86,.52,.06,standardMaterial('#4c3a22',.6,.4),0,.34,.18);
-  sign(R.relay,.8,.34,512,220,[['RELAY BOX',84,P.ch]],0,0,.04)
+  sign(R.relay,.72,.30,512,220,[['RELAY BOX',76,P.ch]],0,.02,.04)
   addBox(tel,.5,.1,.3,wd,-.85,1.0,.1);
   addCylinder(tel,.05,.05,.22,cu,-.98,1.18,.1);
   addCylinder(tel,.05,.05,.22,cu,-.82,1.18,.1);
@@ -457,17 +467,17 @@ export function buildLockAssemblies(sc,tex,R,st){
   addBox(man,1.25,1.7,.34,steelP,0,0,-.08);
   addPlane(man,1.14,1.55,dynM(R,'manoT',560,760),0,0,.12)
   Pp([6.0,2.7,-3.6],[5.9,2.55,-2.2],.08,cu);
-  gauge(g,R,5.55,4.92,.2,-PI/2.3);
-  const chart=Pl(2.62,1.82,paint(1024,710,chartFace),2.9,6.34,-5.36)
-  B(2.76,1.96,.08,woodD,2.9,6.34,-5.44);
-  B(1.54,1.38,.1,woodD,3.44,4.42,-5.42);
-  Pl(1.46,1.30,dynM(R,'matTex',640,560),3.44,4.42,-5.35)
-  const baro=addGroup(g,-5.66,3.7,-3.85,.62);
+  gauge(g,R,5.72,5.08,.2,-PI/2.3);
+  const chart=Pl(2.62,1.82,paint(1024,710,chartFace),2.55,6.22,-5.36)
+  B(2.76,1.96,.08,woodD,2.55,6.22,-5.44);
+  B(1.42,1.30,.1,woodD,3.01,4.52,-5.42);
+  Pl(1.34,1.22,dynM(R,'matTex',640,560),3.01,4.52,-5.35)
+  const baro=addGroup(g,-5.88,4.02,-3.85,.62);
   addBox(baro,1.05,.14,.6,wd,0,-.62,0);
   for(const dx of [-.45,.45]) addBox(baro,.09,1.15,.5,wd,dx,-1.2,0)
   addBox(baro,1.0,1.18,.42,standardMaterial('#4a3a22',.65,.15,tex.wood),0,0,-.06);
   addPlane(baro,.92,1.09,dynM(R,'baroT',540,640),0,0,.17);
-  const bh=addGroup(g,.35,4.95,-5.3)
+  const bh=addGroup(g,-.12,4.85,-5.3)
   const frame=tor(ir,1.58,.17,14,48);
   bh.add(frame);
   const frame2=tor(br,1.58,.06,10,48);
@@ -531,7 +541,7 @@ export function buildLockAssemblies(sc,tex,R,st){
     const x=-.55+i*.55;const ring=tor(br,.13,.035,8,22)
     put(bh,ring,x,1.98,.16);const bulb=makeSphere(glowM(P.ru),.115,18,14);put(bh,bulb,x,1.98,.17);R.lamps.push(bulb);addPlane(bh,
     .2,.2,paint(96,96,(c)=>{c.clearRect(0,0,96,96)
-      text(c,n,48,52,62,P.am)},true),x,1.72,.16)
+      text(c,n,48,48,62,P.am)},true),x,1.72,.16)
   });
   sign(g,2.35,.44,760,150,[['LOCK 3 · BULKHEAD',76,P.am]],.35,3.14,-2.42);
   for(const x of [-.65,1.35]) C(.035,.045,1.0,ir,x,2.62,-2.46)
@@ -543,16 +553,16 @@ export function buildLockAssemblies(sc,tex,R,st){
     put(g,lb,x,3.18,-2.42)}
   for(const [x,y] of [[.35,6.9],[4.72,5.9],[5.95,5.0]]){Pp([x,7.6,-5.15],[x,y,-5.15],.065,cu)
   }
-  const ik=addGroup(g,2.35,4.6,-5.25);
-  addBox(ik,.62,.95,.2,dk,0,0,0);
-  addPlane(ik,.56,.88,dynM(R,'ikTex',360,560),0,0,.12);
-  const horn=addCylinder(ik,.05,.19,.26,br,0,.66,.08,20)
+  const ik=addGroup(g,2.0,4.6,-5.25);
+  addBox(ik,.52,.85,.25,dk,0,0,0);
+  addPlane(ik,.47,.79,dynM(R,'ikTex',360,560),0,0,.14);
+  const horn=addCylinder(ik,.04,.15,.22,br,0,.54,.08,20)
   setRotation(horn,.7);
   R.waterM=createTidalWaterMaterial(tex.foam);
   R.lvl=mesh(new PlaneGeometry(6.38,4.78,72,54),R.waterM);
   setRotation(R.lvl,-PI/2)
   put(g,R.lvl,0,0,1.2);
-  R.buoy=addGroup(g,-0.55,.3,.75,0,1.38);
+  R.buoy=addGroup(g,-0.55,.3,.75,0,1.18);
   const bb=addCylinder(R.buoy,.36,.42,.12,standardMaterial(P.ru,.75,.3),0,-.05,0,24);
   addCylinder(R.buoy,.38,.38,.06,standardMaterial(P.sl,.7,.2),0,.02,0,24)
   addCylinder(R.buoy,.20,.30,.62,standardMaterial(P.br,.5,.6),0,.35,0,24);
@@ -570,7 +580,7 @@ export function buildLockAssemblies(sc,tex,R,st){
   R.buoy.add(blamp);
   sign(R.buoy,.60,.24,420,170,[['TIDE GAUGE',74,P.ch]],0,.32,.30)
   R.tube=new Group();
-  setPosition(R.tube,1.7,.3,.6);
+  setPosition(R.tube,2.45,.3,.15);
   setRotation(R.tube,.2,.6,1.25);
   g.add(R.tube);
   [[.14,.14,.78,cu,0,0,0,22],[.16,.16,.14,br,0,.44,0,22],[.15,.12,.1,vd,0,-.42,0,22]].map(a=>addCylinder(R.tube,
@@ -617,7 +627,7 @@ export function buildLockAssemblies(sc,tex,R,st){
       setRotation(r,PI/2);
       put(g,r,x,y,z)}
   }
-  const shelf=addGroup(g,5.15,3.4,.4,-PI/2);
+  const shelf=addGroup(g,6.05,3.4,1.5,-PI/2);
   rep(3,s=>{
     addBox(shelf,1.9,.07,.42,wd,0,s*.78,0);rep(6,i=>{
       const hgt=.34+((i*37+s*13)%10)/38
@@ -712,6 +722,6 @@ export function redrawFaces(R,st){const redo=(d,fn)=>{d.g.clearRect(0,0,d.w,d.h)
   redo(R.ikTex,(g,w,h)=>{
     plate(g,4,4,w-8,h-8,'#1d3236');cap(g,'STALL',w/2,58,52,P.am,4);cap(g,'MONITOR',w/2,112,52,P.am,4)
     rep(7,i=>{setFill(g,P.ik);beginPath(g);roundRect(g,55,165+i*30,w-110,13,7);fillPath(g)
-    });disc(g,w/2,430,30,P.ru);pen(g,P.br,6);strokePath(g);mono(g,'HINT 90s',w/2,512,38,P.ch)
+    });const ready=st.hints>0||st.wrong>=5;disc(g,w/2,430,30,ready?P.vd:P.ru);pen(g,P.br,6);strokePath(g);mono(g,ready?'HINT READY':'HINT 90s',w/2,512,38,ready?'#9fd3c2':P.ch)
   })
 }

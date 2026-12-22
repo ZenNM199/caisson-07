@@ -83,7 +83,9 @@ export function text(g,s,x,y,size,color=P.ch,align='center',font='Oswald',weight
   g.textBaseline='middle';
   g.font=`${weight} ${size}px ${font}, sans-serif`;
   try{g.letterSpacing=spacing+'px'} catch(e){/* older canvas */}
-  g.fillText(s,x,y);
+  const m=g.measureText(s),dx=align=='center'?(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2
+    :align=='left'?m.actualBoundingBoxLeft:-m.actualBoundingBoxRight;
+  g.fillText(s,x+dx,y+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2);
   try{g.letterSpacing='0px'} catch(e){/* noop */}
 }
 export const cap=(g,s,x,y,n,c,sp=3)=>text(g,s,x,y,n,c,'center','Oswald',700,sp);
@@ -113,7 +115,12 @@ export function readBox(g,x,y,w,h,value,size,color='#ffb45e',frame=P.br,frameW=5
   rect(g,P.ik,x,y,w,h);
   pen(g,frame,frameW)
   strokeRect(g,x,y,w,h);
-  mono(g,value,x+w/2,y+h/2,size,color)
+  const chars=[...value],cell=w/chars.length;
+  pen(g,fade(frame,.45),2);
+  chars.forEach((ch,i)=>{
+    if(i){beginPath(g);moveTo(g,x+cell*i,y+6);lineTo(g,x+cell*i,y+h-6);strokePath(g)}
+    text(g,ch,x+cell*(i+.5),y+h/2,min(size,h*.80),color)
+  })
 }
 function ticks(g,cx,centerY,r,count,hotFrom){
   for(let i=0;i<=count;i++){
@@ -268,13 +275,6 @@ export function storm(g,w,h,beam=1,clues=true){
   lineTo(g,px,top-h*.045);
   lineTo(g,px+pw*.75,top);
   fillPath(g);
-  rect(g,'#00000066',px-w*.135+8,h*.30+10,w*.27,h*.165)
-  rect(g,'#e9e2cc',px-w*.135,h*.30,w*.27,h*.165);
-  pen(g,P.ik,6);
-  strokeRect(g,px-w*.135+3,h*.30+3,w*.27-6,h*.165-6);
-  rect(g,P.ru,px-w*.135,h*.438,w*.27,5)
-  text(g,'7M',px,h*.365,h*.13,P.ru);
-  cap(g,'SEA',px,h*.448,h*.028,P.ik,4);
   for(let i=0;i<=7;i++){const y=top+(bot-top)*i/8;
     rect(g,P.ru,px+pw/2,y-3,w*.035,6)}
   rep(160,i=>{setFill(g,`rgba(240,250,246,${.4 + rnd() * .6})`);disc(g,px+(rnd()-.5)*w*.3,h*.93+(rnd()-.5)*h*.1,
@@ -282,6 +282,7 @@ export function storm(g,w,h,beam=1,clues=true){
   pen(g,'#ebf7f429',2)
   rep(120,i=>{const x=rnd()*w,y=rnd()*h;beginPath(g);moveTo(g,x,y);lineTo(g,x-13,y+34);strokePath(g)
   })
+  /* 7M board is a real mesh (sceneBuilder) so rain/beam cannot repaint it */
 }
 export function drawTidePilasterTexture(g,w,h){
   reseed(31);
@@ -318,8 +319,8 @@ export function dialFace(g,w,h,nch=5){
     lineTo(g,cx+cos(a)*r*.82,centerY+sin(a)*r*.82);strokePath(g);text(g,String(i),cx+cos(a)*r*.60,centerY+sin(a)*r*.60,
     r*.27,hot?'#a8321f' :P.ik)
   });
-  cap(g,'SLUICE',cx,centerY-r*.24,r*.13,P.sd,3);
-  text(g,'NORTH SEA · 1928',cx,centerY+r*.30,r*.085,P.sl);
+  cap(g,'SLUICE',cx,centerY-r*.365,r*.115,P.sl,3);
+  text(g,'NORTH SEA · 1928',cx,centerY+r*.34,r*.078,P.sl);
   const a=-PI/2+nch*PI/6;
   saveCtx(g)
   translateCtx(g,cx,centerY);
@@ -339,7 +340,7 @@ export function dialFace(g,w,h,nch=5){
 export function manometerFace(g,w,h,open=true){
   reseed(53);
   plate(g,4,4,w-8,h-8,'#2e4a4c');
-  cap(g,'HYDRO MANOMETER',w/2,h*.075,w*.078,P.am,2)
+  cap(g,'HYDRO MANOMETER',w/2,h*.075,w*.09,P.am,2)
   const cx=w/2,centerY=h*.44,r=w*.40;
   brass(g,cx,centerY,r,open?'#efe4c8' :'#33494c');
   if(open){
@@ -361,7 +362,7 @@ export function manometerFace(g,w,h,open=true){
     restoreCtx(g);
     disc(g,cx,centerY,r*.1,P.ik);
     readBox(g,cx-r*.52,centerY+r*.26,r*1.04,r*.72,'47',r*.67);
-    text(g,'kPa · WELL LINE',cx,centerY+r*.17,r*.1,P.sd)
+    text(g,'kPa',cx-r*.30,centerY+r*.12,r*.115,P.sd);text(g,'WELL LINE',cx+r*.32,centerY+r*.12,r*.115,P.sd)
   } else{
     cap(g,'SEALED',cx,centerY,r*.22,P.ch,4);
     text(g,'BY PIPE PRESSURE',cx,centerY+r*.24,r*.1,P.ho)
@@ -377,8 +378,7 @@ export function manometerFace(g,w,h,open=true){
     fillPath(g)}
   saveCtx(g);
   translateCtx(g,w/2,h*.895);
-  g.rotate(-.01);
-  mono(g,'KEYPAD = MANO + CARD',0,0,w*.066,'#f0f4e8f2');
+  mono(g,'KEYPAD = MANO + CARD',0,0,w*.074,'#f0f4e8f2');
   restoreCtx(g);
   wear(g,w,h,120)
 }
@@ -387,7 +387,7 @@ export function drawTideChartMatrix(g,w,h,card=false){
   rect(g,'#a8946c',0,0,w,h);
   pen(g,P.sd,10);
   strokeRect(g,6,6,w-12,h-12)
-  cap(g,'TIDE MATRIX · OCT 1928',w/2,h*.06,w*.078,'#1d3236',2);
+  cap(g,'TIDE MATRIX · OCT 1928',w/2,h*.06,w*.084,'#1d3236',1);
   pen(g,fade(P.sl,.5),2);
   rep(7,i=>{
     beginPath(g);for(let x=0;x<=w;x+=14){const y=h*.94-i*9+sin(x/60+i)*7
@@ -398,37 +398,37 @@ export function drawTideChartMatrix(g,w,h,card=false){
   for(let r=0;r<rows;r++) rep(cols,c=>{
     const x=x0+c*cw,y=y0+r*ch,isHot=hot.has(c+','+r);setFill(g,(r+c)%2?'#163032f5' :'#263e3cf5')
     fillRect(g,x,y,cw-2,ch-2);pen(g,fade(P.sl,.55),1.5);strokeRect(g,x,y,cw-2,ch-2);const v=isHot?(c==2?'2' :'9'):rnd()<.45?String(1+floor(rnd()*9)):String(10+floor(rnd()*89))
-    mono(g,v,x+cw/2,y+ch/2,isHot&&card?ch*.98:ch*.96,isHot&&card?'#ff7a5c' :'#eef6ee')
+    text(g,v,x+cw/2,y+ch/2,isHot&&card?ch*.76:ch*.78,isHot&&card?'#ff7a5c' :'#eef6ee')
   });
   if(card){
     saveCtx(g);
     beginPath(g);
-    g.rect(w*.20,h*.15,w*.60,h*.52);
+    g.rect(w*.213,h*.252,w*.573,h*.396);
     for(const c of [2,3]){const x=x0+c*cw,y=y0+2*ch;
       g.rect(x+3,y+3,cw-8,ch-8)}
     setFill(g,'#baa476f7');
     g.fill('evenodd');
     restoreCtx(g);
     pen(g,P.sd,5);
-    strokeRect(g,w*.20,h*.15,w*.60,h*.52);
+    strokeRect(g,w*.213,h*.252,w*.573,h*.396);
     for(const c of [2,3]){const x=x0+c*cw,y=y0+2*ch
       pen(g,P.am,11);
       strokeRect(g,x+3,y+3,cw-8,ch-8)}
-    cap(g,'PUNCH CARD',w/2,h*.195,w*.072,'#7e2b1d',5);
-    mono(g,'CAISSON 07 · TIDE MASK · E. VOSS',w/2,h*.638,19,P.sd);
+    rect(g,'#baa476',w*.33,h*.272,w*.34,h*.06);cap(g,'PUNCH CARD',w/2,h*.304,w*.052,'#7e2b1d',3);
+    rect(g,'#baa476',w*.24,h*.58,w*.52,h*.058);mono(g,'CAISSON 07 · TIDE MASK',w/2,h*.612,22,P.sd);
     pen(g,'#7e2b1d8c',2)
-    strokeRect(g,w*.22,h*.235,w*.56,h*.375);
+    strokeRect(g,w*.23,h*.35,w*.54,h*.22);
     for(let r2=0;r2<5;r2++)for(let c2=0;c2<16;c2++){
       if(r2>=1&&r2<=3&&c2>3&&c2<13) continue;
       disc(g,w*.23+c2*w*.034,h*(.27+r2*.075),3.6,fade(P.ik,.55))}
-    readBox(g,w*.14,h*.745,w*.72,h*.235,'29',h*.245,'#ffb45e',P.am,6)
+    readBox(g,w*.34,h*.795,w*.32,h*.19,'29',h*.15,'#ffb45e',P.am,6)
   }
   wear(g,w,h,160)
 }
 export function drawBarographPaper(g,w,h,open=true){
   reseed(71);
   plate(g,4,4,w-8,h-8,'#4a3a22',P.br);
-  cap(g,'BAROGRAPH',w/2,h*.07,w*.085,P.am,5)
+  cap(g,'BAROGRAPH',w/2,h*.07,w*.105,P.am,5)
   const x=w*.09,y=h*.15,ww=w*.82,hh=h*.58;
   rect(g,'#c3ad7f',x,y,ww,hh);
   pen(g,'#7e2b1d8c',1.5);
@@ -463,7 +463,7 @@ export function drawBarographPaper(g,w,h,open=true){
     lineTo(g,x+ww*.62,y)
     lineTo(g,x+ww*.28,y+hh);
     fillPath(g);
-    cap(g,'LOCKED GLASS',w/2,h*.86,w*.075,P.ch,3)
+    cap(g,'LOCKED GLASS',w/2,h*.86,w*.095,P.ch,3)
   } else{readBox(g,w*.16,h*.78,w*.68,h*.16,'DRIFT: 7',w*.13,'#ffb45e',P.br,4)
   }
 }
@@ -471,7 +471,7 @@ export function floorFace(g,w,h){
   reseed(83);
   rect(g,'#2c4447',0,0,w,h);
   plate(g,10,10,w-20,h-20,'#33504f','#8fa8a0');
-  cap(g,'SEAL  =',w/2,h*.16,h*.15,P.am,6)
+  cap(g,'SEAL =',w/2,h*.16,h*.15,P.am,3)
   const rows=[['A','SEA−WELL'],['B','BARO DRIFT'],['C','BEACON'],['D','VANE']];
   rows.map(([k,v],i)=>{
     const x=w*(.125+i*.25),y=h*.55
@@ -482,7 +482,7 @@ export function floorFace(g,w,h){
 export function keyFace(g,w,h,entry='',open=false,vane=false){
   reseed(97);
   plate(g,4,4,w-8,h-8,'#24383c');
-  cap(g,'TELEGRAPH · LOCK 2',w*.46,h*.055,w*.062,P.am,1)
+  cap(g,'TELEGRAPH · LOCK 2',w*.42,h*.055,w*.072,P.am,1)
   rect(g,'#0a1214',w*.12,h*.10,w*.76,h*.15);
   pen(g,P.br,6);
   strokeRect(g,w*.12,h*.10,w*.76,h*.15);
@@ -490,14 +490,14 @@ export function keyFace(g,w,h,entry='',open=false,vane=false){
   g.shadowColor=P.am;
   g.shadowBlur=26;
   rep(4,i=>{
-    const x=w*(.29+i*.14);if(entry[i]) mono(g,entry[i],x,h*.178,w*.17,nixie)
+    const x=w*(.215+i*.19);if(entry[i]) text(g,entry[i],x,h*.178,w*.17,nixie)
     else rect(g,nixie,x-w*.046,h*.170,w*.092,h*.016)});
   g.shadowBlur=0;
   const vx=w*.85,vy=h*.055;
   disc(g,vx,vy,w*.062,P.ik);
   pen(g,P.br,4)
   strokePath(g);
-  text(g,vane?'W' :'—',vx,vy+2,w*.085,vane?'#9fd3c2' :P.ho);
+  text(g,vane?'W' :'—',vx,vy,w*.085,vane?'#9fd3c2' :P.ho);
   wear(g,w,h,90)
 }
 export function hatchFace(g,w,h,rings=[0,0,0,'N'],open=false){
@@ -558,18 +558,18 @@ export function hatchFace(g,w,h,rings=[0,0,0,'N'],open=false){
   strokePath(g);
   setFill(g,'#0d1619f0');
   beginPath(g);
-  roundRect(g,cx-R*.47,centerY-R*1.03,R*.94,R*1.06,16)
+  roundRect(g,cx-R*.40,centerY-R*.98,R*.80,R*.86,16)
   fillPath(g);
   pen(g,P.am,7);
   beginPath(g);
-  roundRect(g,cx-R*.47,centerY-R*1.03,R*.94,R*1.06,16);
+  roundRect(g,cx-R*.40,centerY-R*.98,R*.80,R*.86,16);
   strokePath(g);
   g.shadowColor=fade(P.am,.85);
   g.shadowBlur=8;
   rings.map((v,k)=>{
-    const y=centerY-R*(.92-k*.25)
-    rect(g,fade(P.am,.24),cx-R*.39,y-R*.11,R*.78,R*.22);text(g,'ABCD'[k],cx-R*.30,y,R*.145,'#a8c8c0');text(g,String(v),
-    cx+R*.13,y,R*.28,'#ffd98a')})
+    const y=centerY-R*(.88-k*.21)
+    rect(g,fade(P.am,.24),cx-R*.33,y-R*.092,R*.66,R*.185);pen(g,fade(P.am,.5),3);beginPath(g);moveTo(g,cx-R*.02,y-R*.092);lineTo(g,cx-R*.02,y+R*.092);strokePath(g);text(g,'ABCD'[k],cx-R*.175,y,R*.13,'#a8c8c0');text(g,String(v)=='0'||v=='N'?'?':String(v),
+    cx+R*.155,y,R*.19,'#ffd98a')})
   g.shadowBlur=0;
   setFill(g,P.ru);
   beginPath(g);
@@ -602,7 +602,7 @@ export function logFace(g,w,h){
   rect(g,'#e9dfc4',w*.04,h*.05,w*.44,h*.9);
   rect(g,'#efe5cb',w*.52,h*.05,w*.44,h*.9)
   cap(g,'KEEPER LOG',w*.26,h*.14,h*.085,P.sl,3);
-  text(g,'OCTOBER 1928',w*.26,h*.23,h*.05,P.sd);
+  text(g,'OCTOBER 1928',w*.26,h*.23,h*.062,P.sd);
   pen(g,fade(P.sl,.55),2);
   rep(9,i=>{
     const y=h*.32+i*h*.07
@@ -612,18 +612,17 @@ export function logFace(g,w,h){
   const rows=[['0','DRY'],['5','1.8M'],['9','3.0M']];
   rows.map(([a,b],i)=>{
     const y=h*(.30+i*.16);setFill(g,i==1?fade(P.ru,.18):fade(P.ho,.2))
-    fillRect(g,w*.56,y-h*.065,w*.36,h*.13);mono(g,a,w*.63,y,h*.11,P.ru);mono(g,'=  '+b,w*.80,y,h*.09,P.sl)
+    fillRect(g,w*.56,y-h*.065,w*.36,h*.13);mono(g,a,w*.62,y,h*.11,P.ru);text(g,'= '+b,w*.685,y,h*.09,P.sl,'left','IBM Plex Mono')
   });
-  mono(g,'never open the seal dry',w*.74,h*.84,h*.040,P.ru)
-  mono(g,'— E. Voss',w*.74,h*.92,h*.05,P.sd)
+  mono(g,'never open the seal dry',w*.74,h*.84,h*.042,P.ru)
+  mono(g,'— E. Voss',w*.74,h*.92,h*.062,P.sd)
 }
 export function chartFace(g,w,h){
   reseed(127);
   rect(g,'#66573c',0,0,w,h);
   pen(g,P.sd,12);
   strokeRect(g,8,8,w-16,h-16);
-  cap(g,'NORTH SEA · CAISSON 07',w*.62,h*.075,w*.074,'#f4ecd4',2)
-  rect(g,'#224648f5',w*.05,h*.13,w*.9,h*.52);
+    rect(g,'#224648f5',w*.05,h*.13,w*.9,h*.52);
   setFill(g,'#63522f');
   beginPath(g);
   moveTo(g,w*.05,h*.13);
@@ -632,6 +631,7 @@ export function chartFace(g,w,h){
   fillPath(g);
   pen(g,P.sl,3);
   strokePath(g);
+  rect(g,fade(P.ik,.92),w*.05,h*.155,w*.42,h*.105);cap(g,'NORTH SEA',w*.26,h*.21,w*.082,'#f4ecd4',2);
   for(let i=0;i<22;i++) mono(g,String(3+floor(rnd()*40)),w*.08+rnd()*w*.84,h*.36+rnd()*h*.26,w*.030,'#a0c8c06b')
   rep(4,k=>{pen(g,`rgba(30,90,100,${.7 - k * .12})`,2.5);beginPath(g);for(let x=0;x<=40;x++){
       const px=w*.05+w*.9*x/40;const py=h*(.40+k*.06)+sin(x/4+k)*h*.035
@@ -661,7 +661,7 @@ export function chartFace(g,w,h){
     const y=h*.82-sin(t*PI*4-.6)*h*.085;
     i?lineTo(g,w*.05+w*.9*t,y):moveTo(g,w*.05,y)}
   strokePath(g)
-  rect(g,fade(P.ik,.92),w*.32,h*.685,w*.46,h*.105);
-  cap(g,'SPRING TIDE',w*.55,h*.738,w*.082,'#ffb45e',2);
+  rect(g,fade(P.ik,.96),w*.30,h*.685,w*.44,h*.105);
+  cap(g,'SPRING TIDE',w*.52,h*.738,w*.076,'#ffb45e',2);
   wear(g,w,h,140)
 }

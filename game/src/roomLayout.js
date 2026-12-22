@@ -28,7 +28,7 @@ export const STATION_CAMERAS=Object.fromEntries([
 [0,.6,.4],50],
 [5,[.4,4.8,.6],[-3.5,4.5,-5.4],48],
 [6,[0,6,4.8],
-[0,3.3,-5],50],
+[0,3.3,-5],54],
 ].map(([n,setPosition,look,fov])=>[n,{setPosition,look,fov}
 ]));
 export const INTERACTIVE_HOTSPOTS=[
