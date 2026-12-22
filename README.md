@@ -37,3 +37,9 @@ node serve.ts
 
 Entered in make.fun's best escape room game bounty
 (`best-escape-room-game-20261221-1600`): https://make.fun
+
+[![make.fun](https://make.fun/badge/best-escape-room-game-20261221-1600.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600)
+![rank](https://make.fun/badge/best-escape-room-game-20261221-1600/ZenNM199/caisson-07/rank.svg)
+![reward](https://make.fun/badge/best-escape-room-game-20261221-1600/ZenNM199/caisson-07/reward.svg)
+
+Bounty: https://make.fun/bounty/best-escape-room-game-20261221-1600
