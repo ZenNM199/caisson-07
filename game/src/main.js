@@ -1,304 +1,437 @@
 // CAISSON 07: single-room 3D tidal escape game — 3 locks, 3 water levels, 6 tools, deterministic solver, stall-gated hints (90s / 5 fails).
+const{min,max,PI,sin}
+=Math;
 import * as THREE from '../vendor/three.module.min.js';
-import { createPuzzleState, applyItemToTarget, submitKeypadCode, submitBulkheadCombination,
-  verifySolvabilityGraph, note, progress, has } from './puzzleGraph.js';
-import { createTideController, commandSluiceNotch, stepWaterLevel } from './tideSimulation.js';
-import { createSluiceDial, createTelegraphKeypad, createBulkheadTumbler,
-  stepDetentAnimations, stepBulkheadDoor, turnDial, turnRing,
-  pressTelegraphKey, stepKeypadKey } from './lockMechanisms.js';
-import { createStallHintDirector, requestTieredHint, hintStatus, recordLockMistake, recordProgressMilestone } from './hintDirector.js';
-import { createInventoryStore, collectRoomItem, selectInventorySlot,
-  inspectAndDisassembleItem } from './inventorySystem.js';
-import { STATIONS } from './roomLayout.js';
-import { buildCaissonArchitecture, buildLockAssemblies, buildExteriorStormSea,
-  syncSceneWithPuzzleState, redrawDynamicFaces } from './sceneBuilder.js';
-import { updateWaterUniforms } from './waterShader.js';
-import { loadRoomTextures } from './textureAtlas.js';
-import { createCameraDirector, focusStationCamera, returnToRoomOverview,
-  applyMicroImpulse, stepCamera } from './cameraDirector.js';
-import { attachRoomInput, makeHotspots } from './inputController.js';
-import { createProceduralAudio, playBrassDetent, playKeypadTone, playTideSurge,
-  playLockVerdict, playPickup, playLever, playInterkomBell, playBulkhead } from './audioSynth.js';
-import { renderTopStatusPanels, renderInventoryTray, renderStationPanel,
-  openInspectModal, openFieldNotebook, renderEscapeDebrief, fmtTime } from './hudInterface.js';
-const $ = id => document.getElementById(id);
-const params = new URLSearchParams(location.search);
-const SHOT = params.get('shot') || '';
-export function bootCaissonGame() {
-  const stage = $('stage');
-  const fit = () => { const s = Math.min(innerWidth / 1280, innerHeight / 800);
-    stage.style.transform = `translate(-50%,-50%) scale(${s})`; };
-  addEventListener('resize', fit); fit(); setInterval(fit, 500); // a missed resize must never strand the room off-screen
-  const renderer = new THREE.WebGLRenderer({ antialias: true }); // no preserved buffer: the room redraws every frame anyway
-  renderer.setSize(1280, 800); renderer.setPixelRatio(Math.min(1.5, devicePixelRatio || 1));
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.46;
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  $('caisson-canvas').append(renderer.domElement);
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#263B3E');
-  scene.fog = new THREE.Fog('#33504f', 16, 34);
-  const camera = new THREE.PerspectiveCamera(48, 1280 / 800, .1, 80);
-  scene.add(new THREE.HemisphereLight('#DCE7E1', '#3A5556', 2.45));
-  const stormLight = new THREE.DirectionalLight('#cfe4da', 3.2);
-  stormLight.position.set(-6, 9, -9); stormLight.castShadow = true;
-  stormLight.shadow.mapSize.set(1024, 1024);
-  Object.assign(stormLight.shadow.camera, { left: -10, right: 10, top: 10, bottom: -6, far: 30 });
-  scene.add(stormLight);
-  const fill = new THREE.DirectionalLight('#DCE7E1', 1.55); fill.position.set(5, 7, 9); scene.add(fill);
-  const seaBounce = new THREE.PointLight('#47C4B4', 9, 12, 1.8);
-  seaBounce.position.set(0, 2.6, 1.4); scene.add(seaBounce);
-  const G = {};
-  G.state = createPuzzleState();
-  G.tide = createTideController(G.state);
-  G.dial = createSluiceDial(G.state);
-  G.keypadMech = createTelegraphKeypad(G.state);
-  G.tumbler = createBulkheadTumbler(G.state);
-  G.hints = createStallHintDirector(G.state);
-  G.store = createInventoryStore(G.state);
-  G.audio = createProceduralAudio();
-  G.director = createCameraDirector(camera);
-  G.refs = {};
-  const tex = loadRoomTextures();
-  buildCaissonArchitecture(scene, tex, G.refs);
-  buildExteriorStormSea(scene, tex, G.refs);
-  buildLockAssemblies(scene, tex, G.refs, G.state);
-  redrawDynamicFaces(G.refs, G.state);
-  const hotspots = makeHotspots(scene);
-  G.state.modal = null; G.msgTimer = 0; G.bellRung = false;
-  console.info('CAISSON 07 solvability', verifySolvabilityGraph().pass);
-  G.render = () => {
-    const hud = $('hud-layer');
-    G.msgEl = renderTopStatusPanels(hud, G.state, SHOT === 'escape' || G.state.escaped && !G.state.freeInspect ? 'escape' : '');
-    renderStationPanel(hud, G.state, G.dispatch, G.store);
-    renderInventoryTray($('inventory-bar'), G.state, G.dispatch);
-    renderEscapeDebrief($('debrief-card'), G.state, G.dispatch);
-    if (G.state.message) { G.msgEl.textContent = G.state.message; G.msgEl.classList.add('show'); }
-    const sig = [G.state.dialNotch, G.state.specimenOpen, G.state.cardApplied,
-      G.state.barographOpen, G.state.rings.join(), G.state.escaped, G.state.keypad,
-      G.state.lock2, G.state.vaneLive].join('|');
-    if (sig !== G.faceSig) { G.faceSig = sig; redrawDynamicFaces(G.refs, G.state); }
+const{
+  WebGLRenderer,Scene,Color,Fog,PerspectiveCamera,HemisphereLight,DirectionalLight,PointLight,Clock,PCFSoftShadowMap,
+  ACESFilmicToneMapping,SRGBColorSpace}
+=THREE
+import{
+  createPuzzleState,applyItemToTarget as applyItem,submitKeypadCode,submitBulkheadCombination,verifySolvabilityGraph,
+  note,progress,has}
+from './puzzleGraph.js'
+import{createTideController,commandSluiceNotch,stepWaterLevel}
+from './tideSimulation.js';
+import{
+  createSluiceDial,createTelegraphKeypad as keyMech,createBulkheadTumbler,stepDetentAnimations,stepBulkheadDoor,
+  turnDial,turnRing,pressTelegraphKey,stepKeypadKey}
+from './lockMechanisms.js'
+import{createStallHintDirector,requestTieredHint,hintSt,recordLockMistake,recordProgressMilestone
+}
+from './hintDirector.js'
+import{
+  createInventoryStore,collectRoomItem,selectInventorySlot,inspectAndDisassembleItem as inspectItem
+}
+from './inventorySystem.js'
+import{STATIONS}
+from './roomLayout.js';
+import{
+  buildCaissonArchitecture,buildLockAssemblies,buildExteriorStormSea,syncSceneWithPuzzleState,redrawFaces
+}
+from './sceneBuilder.js'
+import{updateWaterUniforms}
+from './waterShader.js';
+import{loadRoomTextures}
+from './textureAtlas.js';
+import{createCameraDirector,focusStationCamera,returnToRoomOverview,applyMicroImpulse,stepCamera
+}
+from './cameraDirector.js'
+import{attachRoomInput,makeHotspots}
+from './inputController.js';
+import{
+  createProceduralAudio,playBrassDetent as detent,playKeypadTone as keyTone,playTideSurge,playLockVerdict as verdict,
+  playPickup,playLever,playInterkomBell as bell,playBulkhead}
+from './audioSynth.js'
+import{
+  renderTopStatusPanels,renderInventoryTray,stationPanel,openInspectModal,openFieldNotebook,renderEscapeDebrief,
+  fmtTime}
+from './hudInterface.js'
+const $=id=>document.getElementById(id),now=()=>performance.now();
+const params=new URLSearchParams(location.search);
+const SHOT=params.get('shot')||''
+export function bootCaissonGame(){
+  const stage=$('stage');
+  const fit=()=>{
+    const s=min(innerWidth/1280,innerHeight/800);
+    stage.style.transform=`translate(-50%,-50%) scale(${s})`}
+  addEventListener('resize',fit);
+  fit();
+  setInterval(fit,500);
+  const rend=new WebGLRenderer({antialias:true});
+  rend.setSize(1280,800)
+  rend.setPixelRatio(min(1.5,devicePixelRatio||1));
+  rend.shadowMap.enabled=true;
+  rend.shadowMap.type=PCFSoftShadowMap;
+  rend.toneMapping=ACESFilmicToneMapping
+  rend.toneMappingExposure=1.46;
+  rend.outputColorSpace=SRGBColorSpace;
+  $('caisson-canvas').append(rend.domElement);
+  const sc=new Scene()
+  sc.background=new Color('#263B3E');
+  sc.fog=new Fog('#33504f',16,34);
+  const cam=new PerspectiveCamera(48,1280/800,.1,80);
+  sc.add(new HemisphereLight('#DCE7E1','#3A5556',2.45))
+  const stormLight=new DirectionalLight('#cfe4da',3.2);
+  stormLight.position.set(-6,9,-9);
+  stormLight.castShadow=true;
+  stormLight.shadow.mapSize.set(1024,1024)
+  Object.assign(stormLight.shadow.camera,{left:-10,right:10,top:10,bottom:-6,far:30
+  });
+  sc.add(stormLight);
+  const fill=new DirectionalLight('#DCE7E1',1.55)
+  fill.position.set(5,7,9);
+  sc.add(fill);
+  const seaBounce=new PointLight('#47C4B4',9,12,1.8);
+  seaBounce.position.set(0,2.6,1.4)
+  sc.add(seaBounce);
+  const G={};
+  G.st=createPuzzleState();
+  G.tide=createTideController(G.st);
+  G.dial=createSluiceDial(G.st);
+  G.keyMech=keyMech(G.st)
+  G.tum=createBulkheadTumbler(G.st);
+  G.hints=createStallHintDirector(G.st);
+  G.store=createInventoryStore(G.st);
+  G.audio=createProceduralAudio()
+  G.director=createCameraDirector(cam);
+  G.refs={};
+  const tex=loadRoomTextures();
+  buildCaissonArchitecture(sc,tex,G.refs);
+  buildExteriorStormSea(sc,tex,G.refs)
+  buildLockAssemblies(sc,tex,G.refs,G.st);
+  redrawFaces(G.refs,G.st);
+  const hspts=makeHotspots(sc);
+  G.st.modal=null;
+  G.msgTimer=0
+  G.bellRung=false;
+  console.info('CAISSON 07 solvability',verifySolvabilityGraph().pass);
+  const S=G.st,R=G.refs,D=G.director
+  G.draw=()=>{
+    const hud=$('hud-layer');
+    G.msgEl=renderTopStatusPanels(hud,S,SHOT=='escape'||S.esc&&!S.free?'escape' :'');
+    stationPanel(hud,S,G.dispatch,G.store)
+    renderInventoryTray($('inventory-bar'),S,G.dispatch);
+    renderEscapeDebrief($('debrief-card'),S,G.dispatch);
+    if(S.msg){G.msgEl.textContent=S.msg
+      G.msgEl.classList.add('show')}
+    const sig=[S.nch,S.spec,S.cardIn,S.baro,S.rings.join(),S.esc,S.kp,S.lock2,S.vane].join('|');
+    if(sig!=G.faceSig){G.faceSig=sig;
+      redrawFaces(R,S)}
   };
-  G.say = (text, hold = 3400) => {
-    G.state.message = text;
+  G.say=(text,hold=3400)=>{
+    S.msg=text;
     clearTimeout(G.msgTimer);
-    G.msgTimer = setTimeout(() => { G.state.message = '';
-      if (G.msgEl) G.msgEl.classList.remove('show'); }, hold);
+    G.msgTimer=setTimeout(()=>{S.msg='';if(G.msgEl) G.msgEl.classList.remove('show')
+    },hold)
   };
-  G.goStation = (n, instant = false) => {
-    G.state.station = n;
-    if (n) focusStationCamera(G.director, n, instant);
-    else returnToRoomOverview(G.director, instant);
-    if (n === 3 && G.state.specimenOpen && !G.state.manometerSeen) {
-      G.state.manometerSeen = true; note(G.state, 'Hydro manometer, well line: 47');
+  G.goStn=(n,instant=false)=>{
+    S.stn=n;
+    if(n) focusStationCamera(D,n,instant)
+    else returnToRoomOverview(D,instant);
+    if(n==3&&S.spec&&!S.mano){S.mano=true;
+      note(S,'Hydro manometer, well line: 47')
     }
-    if (n === 5) { /* eyes first, button records it */ }
+    if(n==5){/* eyes first,button records it */}
   };
-  G.dispatch = (act, arg) => dispatchRoomAction(G, act, arg);
-  let hoverEl = null, hoverSt = 0;
-  const setEmissive = (st, v) => (G.refs.hoverSets?.[st] || []).forEach(grp => grp.traverse(o => {
-    if (!o.material?.isMeshStandardMaterial) return;
-    if (!o.userData.ownMat) { o.material = o.material.clone(); o.userData.ownMat = 1; }
-    o.material.emissive.set('#F2A93B'); o.material.emissiveIntensity = v; }));
-  attachRoomInput(stage, camera, hotspots, G.state, G.dispatch, G.director, (st, px, py) => {
-    if (hoverEl) { hoverEl.remove(); hoverEl = null; }
-    stage.style.cursor = st ? 'pointer' : '';
-    if (st !== hoverSt) { setEmissive(hoverSt, 0); setEmissive(st, .18); hoverSt = st; } // design hover
-    if (G.refs.hoverGlow) { G.refs.hoverGlow.visible = !!st;
-      if (st) G.refs.hoverGlow.position.set(...STATIONS[st].pos); }
-    if (st) {
-      hoverEl = document.createElement('div'); hoverEl.className = 'hotlabel';
-      hoverEl.innerHTML = `<b>${st}</b> · ${STATIONS[st].name}`;
-      hoverEl.style.left = px + 'px'; hoverEl.style.top = py + 'px';
-      $('hud-layer').append(hoverEl);
+  G.dispatch=(act,arg)=>dispatchRoomAction(G,act,arg);
+  let hoverEl=null,hoverSt=0;
+  const setEmissive=(st,v)=>(R.hoverG?.[st]||[]).forEach(addGroup=>addGroup.traverse(o=>{
+    if(!o.material?.isMeshStandardMaterial) return
+    if(!o.userData.ownMat){o.material=o.material.clone();o.userData.ownMat=1
+    }
+    o.material.emissive.set('#F2A93B');o.material.emissiveIntensity=v}));
+  attachRoomInput(stage,cam,hspts,S,G.dispatch,D,(st,px,py)=>{if(hoverEl){
+      hoverEl.remove()
+      hoverEl=null}
+    stage.style.cursor=st?'pointer' :'';if(st!=hoverSt){setEmissive(hoverSt,0);setEmissive(st,.18);hoverSt=st
+    }
+    if(R.hover){R.hover.visible=!!st;if(st) R.hover.position.set(...STATIONS[st].setPosition)
+    }
+    if(st){hoverEl=document.createElement('div');hoverEl.className='hover';hoverEl.innerHTML=`<b>${st}</b> · ${STATIONS[st].name}`
+      hoverEl.style.left=px+'px';hoverEl.style.top=py+'px';$('hud-layer').append(hoverEl)
     }
   });
-  if (SHOT) applyInspectionPreset(G, SHOT);
-  G.render();
-  if (!SHOT) G.say('Storm lock engaged. One room, three locks — and the sea is a tool.', 5200), G.render();
-  const clock = new THREE.Clock();
-  G.runFrameLoop = () => runFrameLoop(G, renderer, scene, camera, clock, seaBounce);
+  if(SHOT) applyInspectionPreset(G,SHOT);
+  G.draw();
+  if(!SHOT) G.say('Storm lock engaged. One room, three locks — and the sea is a tool.',5200),G.draw()
+  const clock=new Clock();
+  G.runFrameLoop=()=>runFrameLoop(G,rend,sc,cam,clock,seaBounce);
   G.runFrameLoop();
-  window.CAISSON = G;
-  return G;
+  window.CAISSON=G
+  return G
 }
-export function dispatchRoomAction(G, act, arg) {
-  const s = G.state, A = G.audio;
-  const done = (msg, hold) => { if (msg) G.say(msg, hold); G.render(); }; // hold matters: a 9 s hint read in 3.4 s is no hint
-  const take = (id, msg, hold) => { collectRoomItem(s, id); recordProgressMilestone(s); s._pop = id; playPickup(A); return done(msg, hold); };
-  const fit = (id, target) => { const r = applyItemToTarget(s, id, target); playLockVerdict(A, r.ok); return done(r.why); };
-  const closeModals = () => { s.modal = null; $('inspect-modal').innerHTML = ''; $('notebook-modal').innerHTML = ''; };
-  switch (act) {
-    case 'unlock-audio': A.unlock(); return;
-    case 'mute': return done(A.toggleMute() ? 'Sound off. The sea keeps its own counsel.' : 'Sound on.');
-    case 'station': G.goStation(Number(arg)); playBrassDetent(A); return G.render();
-    case 'overview': G.goStation(0); return G.render();
-    case 'escape-key':
-      if (s.modal) { closeModals(); return; }
-      G.goStation(0); return G.render();
-    case 'close-modal': closeModals(); return G.render();
-    case 'select-item': selectInventorySlot(s, arg); playBrassDetent(A); return G.render();
-    case 'inspect': s.modal = arg; return openInspectModal($('inspect-modal'), s, arg, G.dispatch, G.store);
-    case 'inspect-selected':
-      if (s.selectedItem) return G.dispatch('inspect', s.selectedItem);
-      return done('Select a tool first.');
+export function dispatchRoomAction(G,act,arg){
+  const s=G.st,A=G.audio,D=G.director;
+  const done=(msg,hold)=>{if(msg) G.say(msg,hold)
+    G.draw()};
+  const take=(id,msg,hold)=>{
+    collectRoomItem(s,id);
+    recordProgressMilestone(s);
+    s._pop=id;
+    playPickup(A);
+    return done(msg,hold)}
+  const fit=(id,target)=>{const r=applyItem(s,id,target);
+    verdict(A,r.ok);
+    return done(r.why)};
+  const closeModals=()=>{s.modal=null
+    $('inspect-modal').innerHTML='';
+    $('notebook-modal').innerHTML=''};
+  switch(act){
+    case 'audio':A.unlock();
+    return;
+    case 'mute':return done(A.toggleMute()?'Sound off. The sea keeps its own counsel.' :'Sound on.')
+    case 'stn':G.goStn(Number(arg));
+    detent(A);
+    return G.draw();
+    case 'overview':G.goStn(0);
+    return G.draw();
+    case 'esc-key':
+    if(s.modal){closeModals();
+      return}
+    G.goStn(0);
+    return G.draw();
+    case 'close':closeModals();
+    return G.draw();
+    case 'sel':selectInventorySlot(s,arg);
+    detent(A);
+    return G.draw()
+    case 'inspect':s.modal=arg;
+    return openInspectModal($('inspect-modal'),s,arg,G.dispatch,G.store);
+    case 'insp-sel':
+    if(s.sel) return G.dispatch('inspect',s.sel);
+    return done('Select a tool first.');
     case 'notebook':
-      if (s.modal === 'notes') return G.dispatch('close-modal');
-      s.modal = 'notes'; return openFieldNotebook($('notebook-modal'), s, G.dispatch);
-    case 'hint': {
-      const hs = hintStatus(s);
-      if (s.hintTier >= 3) return done('STALL MONITOR — all three tiers given. The room has said its piece.', 4200);
-      if (!hs.unlocked) return done(hs.gated
-        ? `Interkom cooling. Next tier in ${hs.wait}s.`
-        : `STALL MONITOR LOCKED — ${hs.stall}s stalled, ${s.failures} wrong. Hints wake at 90s or 5.`, 4200);
-      const h = requestTieredHint(s); playInterkomBell(A);
-      return done(`HINT ${h.tier}/3 — ${h.text}`, 9000);
+    if(s.modal=='notes') return G.dispatch('close');
+    s.modal='notes';
+    return openFieldNotebook($('notebook-modal'),s,G.dispatch)
+    case 'hint':{
+      const hs=hintSt(s);
+      if(s.tier>=3) return done('STALL MONITOR — all three tiers given. The room has said its piece.',4200)
+      if(!hs.open) return done(hs.gated
+      ?`Interkom cooling. Next tier in ${hs.wait}s.`
+      :`STALL MONITOR LOCKED — ${hs.stall}s stalled, ${s.fails} wrong. Hints wake at 90s or 5.`,4200);
+      const h=requestTieredHint(s)
+      bell(A);
+      return done(`HINT ${h.tier}/3 — ${h.text}`,9000)
     }
-    case 'take-pin': return take('crank-pin', 'CRANK PIN taken. Somewhere west, an empty hub is waiting.');
-    case 'read-log': s.logSeen = true; // log stays on the desk; notebook seats are for observed clues
-      return done('“0 = DRY · 5 = 1.8M · 9 = 3.0M — never open the seal dry.” — E. Voss', 5200);
-    case 'fit-pin': return fit('crank-pin', 'sluice');
-    case 'fit-bypass': return fit('bypass-key', 'sluice-bypass');
-    case 'dial': {
-      const n = (s.dialNotch + Number(arg) + 12) % 12;
-      turnDial(G.dial, n); playBrassDetent(A); applyMicroImpulse(G.director); return G.render();
+    case 't-pin':return take('pin','CRANK PIN taken. Somewhere west, an empty hub is waiting.');
+    case 'r-log':s.log=true;
+    return done('“0 = DRY · 5 = 1.8M · 9 = 3.0M — never open the seal dry.” — E. Voss',5200)
+    case 'f-pin':return fit('pin','slu');
+    case 'f-byp':return fit('bkey','bypass');
+    case 'dial':{
+      const n=(s.nch+Number(arg)+12)%12
+      turnDial(G.dial,n);
+      detent(A);
+      applyMicroImpulse(D);
+      return G.draw()
     }
-    case 'turn-active':
-      if (s.station === 1) return G.dispatch('dial', arg);
-      if (s.station === 6) return G.dispatch('ring', `${s.activeRing},${arg}`);
-      return;
-    case 'ring-focus': s.activeRing = (s.activeRing + Number(arg) + 4) % 4; playBrassDetent(A); return G.render();
-    case 'space': if (s.station === 1) return G.dispatch('lever'); return;
-    case 'lever': {
-      playLever(A); G.leverT0 = performance.now();
-      const before = s.water;
-      const refusal = commandSluiceNotch(G.tide, s.dialNotch);
-      if (refusal) { recordLockMistake(s); playLockVerdict(A, false); return done(refusal, 4600); }
-      playTideSurge(A); progress(s, 'tide:' + s.water);
-      // high tide first: dry straight to notch 9 is 3.0M, never a half-flood
-      if (s.water >= 3) { note(s, 'Well high tide: 3.0M'); return done('3.0M HIGH TIDE. The bulkhead seal is alive with pressure.', 5200); }
-      if (s.water >= 1.8 && before < 1.8) {
-        return done('Sea through the sluice — 1.8M. The float rises, and pipes push the specimen glass open.', 5600);
+    case 'turn':
+    if(s.stn==1) return G.dispatch('dial',arg);
+    if(s.stn==6) return G.dispatch('ring',`${s.ring},${arg}`);
+    return;
+    case 'r-focus':s.ring=(s.ring+Number(arg)+4)%4
+    detent(A);
+    return G.draw();
+    case 'space':if(s.stn==1) return G.dispatch('lever');
+    return;
+    case 'lever':{
+      playLever(A);
+      G.leverT0=now()
+      const before=s.lvl;
+      const refusal=commandSluiceNotch(G.tide,s.nch);
+      if(refusal){recordLockMistake(s);
+        verdict(A,false);
+        return done(refusal,4600)}
+      playTideSurge(A);
+      progress(s,'tide:'+s.lvl);
+      if(s.lvl>=3){
+        note(s,'Well high tide: 3.0M');
+        return done('3.0M HIGH TIDE. The bulkhead seal is alive with pressure.',5200)
       }
-      if (s.water === 0) return done('Drained dry. The floor plate can be read again.');
-      return done(`Tide settling at ${s.water.toFixed(1)}M.`);
-    }
-    case 'read-plate': s.plateSeen = true;
-      note(s, 'Floor plate: SEAL = [A] SEA−WELL | [B] BARO DRIFT | [C] BEACON | [D] VANE');
-      return done('SEAL = [A] SEA−WELL | [B] BARO DRIFT | [C] BEACON | [D] VANE', 6000);
-    case 'take-float': return take('float-tube', 'FLOAT TUBE, dripping. Something shifts inside — inspect it [I].', 4800);
-    case 'unscrew': {
-      const r = inspectAndDisassembleItem(G.store, 'float-tube'); playBrassDetent(A);
-      if (r.opened) { s._pop = 'punch-card'; playPickup(A); G.say('Cap off: PUNCH CARD and a 200g WEIGHT, dry as Sunday.', 5200); }
-      G.render(); return openInspectModal($('inspect-modal'), s, 'float-tube', G.dispatch, G.store);
-    }
-    case 'apply-card': { const r = applyItemToTarget(s, 'punch-card', 'tide-matrix'); playPickup(A); return done(r.why + ' The matrix had it all along.'); }
-    case 'place-weight': { const r = applyItemToTarget(s, 'weight-200', 'balance'); playLockVerdict(A, true); return done(r.why); }
-    case 'take-cabinet': return take('cabinet-key', 'CABINET KEY. Glass by the storm window, most likely.');
-    case 'open-baro': return fit('cabinet-key', 'barograph');
-    case 'observe-sea':
-      s.seaSeen = s.beaconSeen = true;
-      note(s, 'Exterior sea pole: 7.0M'); note(s, 'Lighthouse: 3 flashes a cycle');
-      return done('Tide pole 7M. Lighthouse: three flashes, then dark. Scenery with a memory.', 5600);
-    case 'key': {
-      pressTelegraphKey(G.keypadMech, arg === 'BS' ? 'CLR' : arg);
-      if (arg === 'CLR') { s.keypad = ''; playKeypadTone(A); return G.render(); }
-      if (arg === 'BS') { s.keypad = s.keypad.slice(0, -1); playKeypadTone(A); return G.render(); }
-      if (arg === 'SEND') {
-        const r = submitKeypadCode(s); playLockVerdict(A, r.ok);
-        if (r.ok) s.keypad = '4729';
-        else setTimeout(() => { if (!s.lock2) { s.keypad = ''; G.render(); } }, 400);
-        return done(r.why, 5200);
+      if(s.lvl>=1.8&&before<1.8){
+        return done('Sea through the sluice — 1.8M. The float rises, and pipes push the specimen glass open.',5600)
       }
-      if (!s.lock2 && s.keypad.length < 4) s.keypad += arg;
-      playKeypadTone(A); return G.render();
+      if(s.lvl==0) return done('Drained dry. The floor plate can be read again.');
+      return done(`Tide settling at ${s.lvl.toFixed(1)}M.`)
     }
-    case 'take-bypass': return take('bypass-key', 'BYPASS KEY, still warm from the relays. Notches 6–11 await.');
-    case 'ring': {
-      const [i, d] = arg.split(',').map(Number);
-      s.activeRing = i; turnRing(s, i, d); playBrassDetent(A); applyMicroImpulse(G.director);
-      G.ringKick = performance.now(); G.render();
-      document.querySelectorAll('.ring-row')[i]?.querySelector('.rv')?.classList.add('detent');
-      return;
-    }
-    case 'wheel': {
-      if (s.escaped) return done('The bulkhead already stands open. Storm light, no more iron.', 4200);
-      const r = submitBulkheadCombination(s);
-      if (r.ok) {
-        playBulkhead(A); s.station = 0; G.tumbler.doorT0 = performance.now();
-        G.director.toPos.set(2.9, 5.1, 3.4); G.director.toLook.set(1.15, 4.15, -5.3);
-        G.director.fromPos.copy(G.director.pos); G.director.fromLook.copy(G.director.look);
-        G.director.t0 = performance.now(); G.director.dur = 900; G.director.station = 0;
-        const secs = fmtTime(s.escapedAt - s.startedAt);
-        const best = localStorage.getItem('caisson07-best');
-        if (!best || secs < best) localStorage.setItem('caisson07-best', secs);
-        return done('', 1);
+    case 'r-plate':s.plate=true;
+    note(s,'Floor plate: SEAL = [A] SEA−WELL | [B] BARO DRIFT | [C] BEACON | [D] VANE');
+    return done('SEAL = [A] SEA−WELL | [B] BARO DRIFT | [C] BEACON | [D] VANE',6000)
+    case 't-float':return take('tube','FLOAT TUBE, dripping. Something shifts inside — inspect it [I].',4800);
+    case 'unscrew':{
+      const r=inspectItem(G.store,'tube')
+      detent(A);
+      if(r.opened){
+        s._pop='card';
+        playPickup(A);
+        G.say('Cap off: PUNCH CARD and a 200g WEIGHT, dry as Sunday.',5200)
       }
-      playLockVerdict(A, false); return done(r.why, 5000);
+      G.draw();
+      return openInspectModal($('inspect-modal'),s,'tube',G.dispatch,G.store)
     }
-    case 'free-inspect': s.freeInspect = true; G.goStation(0);
-      return done('Free inspect. The room is yours — flood it, drain it, watch the beacon.', 5200);
-    case 'debrief': s.freeInspect = false; return G.render();
-    case 'replay': location.search = ''; return;
+    case 'a-card':{
+      const r=applyItem(s,'card','matrix');
+      playPickup(A);
+      return done(r.why+' The matrix had it all along.')}
+    case 'p-wt':{const r=applyItem(s,'wt','balance');
+      verdict(A,true);
+      return done(r.why)}
+    case 't-ckey':return take('ckey','CABINET KEY. Glass by the storm window, most likely.');
+    case 'o-baro':return fit('ckey','baro');
+    case 'obs':
+    s.sea=s.beacon=true;
+    note(s,'Exterior sea pole: 7.0M');
+    note(s,'Lighthouse: 3 flashes a cycle');
+    return done('Tide pole 7M. Lighthouse: three flashes, then dark. Scenery with a memory.',5600)
+    case 'key':{
+      pressTelegraphKey(G.keyMech,arg=='BS'?'CLR' :arg);
+      if(arg=='CLR'){s.kp='';
+        keyTone(A);
+        return G.draw()}
+      if(arg=='BS'){s.kp=s.kp.slice(0,-1);
+        keyTone(A);
+        return G.draw()}
+      if(arg=='SEND'){
+        const r=submitKeypadCode(s);
+        verdict(A,r.ok);
+        if(r.ok) s.kp='4729'
+        else setTimeout(()=>{if(!s.lock2){s.kp='';G.draw()}
+        },400);
+        return done(r.why,5200)
+      }
+      if(!s.lock2&&s.kp.length<4) s.kp+=arg;
+      keyTone(A);
+      return G.draw()
+    }
+    case 't-bkey':return take('bkey','BYPASS KEY, still warm from the relays. Notches 6–11 await.');
+    case 'ring':{
+      const [i,d]=arg.split(',').map(Number)
+      s.ring=i;
+      turnRing(s,i,d);
+      detent(A);
+      applyMicroImpulse(D);
+      G.ringKick=now();
+      G.draw();
+      document.querySelectorAll('.ring')[i]?.querySelector('.rv')?.classList.add('detent')
+      return
+    }
+    case 'wheel':{
+      if(s.esc) return done('The bulkhead already stands open. Storm light, no more iron.',4200);
+      const r=submitBulkheadCombination(s)
+      if(r.ok){
+        playBulkhead(A);
+        s.stn=0;
+        G.tum.doorT0=now();
+        D.toPos.set(2.9,5.1,3.4);
+        D.toLook.set(1.15,4.15,-5.3);
+        D.fromPos.copy(D.setPosition)
+        D.fromLook.copy(D.look);
+        D.t0=now();
+        D.dur=900;
+        D.stn=0;
+        const secs=fmtTime(s.escAt-s.start);
+        const best=localStorage.getItem('caisson07-best')
+        if(!best||secs<best) localStorage.setItem('caisson07-best',secs);
+        return done('',1)
+      }
+      verdict(A,false);
+      return done(r.why,5000)
+    }
+    case 'free':s.free=true;
+    G.goStn(0);
+    return done('Free inspect. The room is yours — flood it, drain it, watch the beacon.',5200)
+    case 'debrief':s.free=false;
+    return G.draw();
+    case 'replay':location.search='';
+    return
   }
 }
-// Screenshot states: the player's own dispatch actions, in order.
-export function applyInspectionPreset(G, shot) {
-  const d = (a, b) => dispatchRoomAction(G, a, b);
-  const s = G.state;
-  const settle = () => { G.tide.shown = G.tide.to; G.tide.from = G.tide.to; G.tide.t0 = 0; };
-  // steps 1-5 + 9: plate, pin, half-flood, float, card+weight, balance
-  d('read-plate'); d('take-pin'); d('read-log'); d('fit-pin');
-  s.dialNotch = 5; G.dial.shown = G.dial.to = 5; d('lever'); settle();
-  d('take-float');
-  inspectAndDisassembleItem(G.store, 'float-tube');
-  inspectAndDisassembleItem(G.store, 'float-tube');
-  d('place-weight'); d('take-cabinet');
-  s.message = '';
-  if (shot === 'cover') { G.goStation(0, true); return; }
-  // steps 6-8: manometer, card, code entered
-  s.specimenOpen = true; s.manometerSeen = true; note(s, 'Hydro manometer, well line: 47');
-  d('apply-card');
-  for (const k of '4729') d('key', k);
-  s.message = '';
-  if (shot === 'keypad') { G.goStation(3, true); return; }
-  d('key', 'SEND'); d('take-bypass'); d('open-baro'); d('observe-sea');
-  d('fit-bypass'); s.dialNotch = 9; G.dial.shown = G.dial.to = 9; d('lever'); settle();
-  s.rings = [4, 7, 3, 'W']; s.message = '';
-  if (shot === 'wheel') { G.goStation(6, true); return; }
-  if (shot === 'escape') {
+export function applyInspectionPreset(G,shot){const d=(a,b)=>dispatchRoomAction(G,a,b);
+  const{tide,dial,store,tum,director:D}
+  =G
+  const s=G.st;
+  const settle=()=>{tide.shw=tide.to;
+    tide.from=tide.to;
+    tide.t0=0};
+  d('r-plate');
+  d('t-pin');
+  d('r-log');
+  d('f-pin')
+  s.nch=5;
+  dial.shw=dial.to=5;
+  d('lever');
+  settle();
+  d('t-float');
+  inspectItem(store,'tube');
+  inspectItem(store,'tube');
+  d('p-wt')
+  d('t-ckey');
+  s.msg='';
+  if(shot=='cover'){G.goStn(0,true);
+    return}
+  s.spec=true;
+  s.mano=true;
+  note(s,'Hydro manometer, well line: 47');
+  d('a-card');
+  for(const k of '4729') d('key',k);
+  s.msg=''
+  if(shot=='keypad'){G.goStn(3,true);
+    return}
+  d('key','SEND');
+  d('t-bkey');
+  d('o-baro');
+  d('obs');
+  d('f-byp');
+  s.nch=9;
+  dial.shw=dial.to=9;
+  d('lever');
+  settle();
+  s.rings=[4,7,3,'W']
+  s.msg='';
+  if(shot=='wheel'){G.goStn(6,true);
+    return}
+  if(shot=='escape'){
     d('wheel');
-    G.tumbler.doorT0 = performance.now() - 7000; // door travel finished
-    G.director.pos.set(3.15, 5.0, 3.2); G.director.look.set(1.3, 4.05, -5.3);
-    G.director.fromPos.copy(G.director.pos); G.director.fromLook.copy(G.director.look);
-    G.director.toPos.copy(G.director.pos); G.director.toLook.copy(G.director.look);
-    s.message = '';
+    tum.doorT0=now()-7000;
+    D.setPosition.set(3.15,5.0,3.2);
+    D.look.set(1.3,4.05,-5.3);
+    D.fromPos.copy(D.setPosition)
+    D.fromLook.copy(D.look);
+    D.toPos.copy(D.setPosition);
+    D.toLook.copy(D.look);
+    s.msg=''
   }
 }
-export function runFrameLoop(G, renderer, scene, camera, clock, seaBounce) {
-  const tick = () => {
-    requestAnimationFrame(tick);
-    const now = performance.now(), t = clock.getElapsedTime();
-    const shown = stepWaterLevel(G.tide, now);
-    G.director.shake = G.tide.surge;
-    stepCamera(G.director, now, t);
-    const dialShown = stepDetentAnimations(G.dial, now);
-    if (G.refs.valveWheel) G.refs.valveWheel.rotation.z = -dialShown * Math.PI / 6;
-    if (G.refs.lever) { const lt = G.leverT0 ? (now - G.leverT0) / 340 : 9;
-      G.refs.lever.rotation.x = lt < 1 ? -Math.sin(lt * Math.PI) * .85 : -G.tide.surge * .25; }
-    if (G.refs.keyMeshes) { const kd = stepKeypadKey(G.keypadMech, now);
-      for (const [k, m] of Object.entries(G.refs.keyMeshes))
-        m.position.z = .22 - (k === G.keypadMech.pressed ? kd * .05 : 0); }
-    const doorK = stepBulkheadDoor(G.tumbler, now);
-    syncSceneWithPuzzleState(G.refs, G.state, shown, t, doorK, G.tumbler, G.ringKick);
-    updateWaterUniforms(G.refs.waterMat, t, G.tide.surge, shown);
-    G.refs.rainMat.uniforms.uTime.value = t;
-    seaBounce.intensity = 4 + shown * 5;
-    seaBounce.position.y = Math.max(1.2, shown + .8);
-    const hu = hintStatus(G.state, now).unlocked;
-    if (hu && !G.bellRung) { G.bellRung = true; playInterkomBell(G.audio); G.render(); } else if (!hu) G.bellRung = false;
-    renderer.render(scene, camera);
+export function runFrameLoop(G,rend,sc,cam,clock,seaBounce){
+  const R=G.refs,S=G.st,D=G.director,T=G.tide;
+  const tick=()=>{
+    requestAnimationFrame(tick)
+    const nw=now(),t=clock.getElapsedTime();
+    const shw=stepWaterLevel(T,nw);
+    D.shake=T.surge;
+    stepCamera(D,nw,t);
+    const dialShown=stepDetentAnimations(G.dial,nw)
+    if(R.valve) R.valve.rotation.z=-dialShown*PI/6;
+    if(R.lever){
+      const lineTo=G.leverT0?(nw-G.leverT0)/340:9;
+      R.lever.rotation.x=lineTo<1?-sin(lineTo*PI)*.85 :-T.surge*.25}
+    if(R.keys3d){
+      const kd=stepKeypadKey(G.keyMech,nw);
+      for(const [k,m] of Object.entries(R.keys3d))
+      m.position.z=.22-(k==G.keyMech.pressed?kd*.05:0)}
+    const doorK=stepBulkheadDoor(G.tum,nw);
+    syncSceneWithPuzzleState(R,S,shw,t,doorK,G.tum,G.ringKick);
+    updateWaterUniforms(R.waterM,t,T.surge,shw)
+    R.rainM.uniforms.uT.value=t;
+    seaBounce.intensity=4+shw*5;
+    seaBounce.position.y=max(1.2,shw+.8);
+    const hu=hintSt(S,nw).open
+    if(hu&&!G.bellRung){G.bellRung=true;
+      bell(G.audio);
+      G.draw()} else if(!hu) G.bellRung=false;
+    rend.render(sc,cam)
   };
-  tick();
+  tick()
 }
-document.fonts.ready.then(() => bootCaissonGame());
+document.fonts.ready.then(()=>bootCaissonGame());

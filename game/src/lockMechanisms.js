@@ -1,56 +1,57 @@
-// Weight of iron: detents, key travel, lever, six bolts.
-export const FEEL = {
-  pickupMs: 220, detentMs: 180, overshootDeg: 3.5, snapMs: 45,
-  keyDownMs: 65, keyUpMs: 95, leverMs: 340, valveDelayMs: 140,
-  floodMs: 1800, boltMs: 130, wheelMs: 1400, doorMs: 1600,
+const now=()=>performance.now();
+const{min,max,pow,sign}
+=Math;
+export const FEEL={
+  pickupMs:220,detentMs:180,overshootDeg:3.5,snapMs:45,keyDownMs:65,keyUpMs:95,leverMs:340,valveDelayMs:140,floodMs:1800,
+  boltMs:130,wheelMs:1400,doorMs:1600,
 };
-export function createSluiceDial(state) {
-  return { state, shown: state.dialNotch, from: state.dialNotch, to: state.dialNotch, t0: 0 };
-}
-export function createTelegraphKeypad(state) { return { state, pressed: null, t0: 0 }; }
-export function pressTelegraphKey(mech, key) { mech.pressed = key; mech.t0 = performance.now(); }
-// Brass key travel: 65 ms down, 95 ms spring back. Returns 0..1 depth.
-export function stepKeypadKey(mech, now = performance.now()) {
-  const t = now - mech.t0;
-  if (!mech.pressed || t > FEEL.keyDownMs + FEEL.keyUpMs) return 0;
-  return t < FEEL.keyDownMs ? t / FEEL.keyDownMs : 1 - (t - FEEL.keyDownMs) / FEEL.keyUpMs;
-}
-export function createBulkheadTumbler(state) {
-  return { state, door: 0, doorT0: 0, wheel: 0 };
-}
-export function turnDial(dial, notch) {
-  dial.from = dial.shown; dial.to = notch; dial.t0 = performance.now();
-  dial.state.dialNotch = notch;
-}
-// 180 ms travel, +3.5° past the notch, 45 ms snap home.
-export function stepDetentAnimations(dial, now = performance.now()) {
-  const t = now - dial.t0, total = FEEL.detentMs + FEEL.snapMs;
-  if (t >= total) { dial.shown = dial.to; return dial.shown; }
-  const over = FEEL.overshootDeg / 30 * Math.sign(dial.to - dial.from || 1);
-  if (t < FEEL.detentMs) {
-    const k = t / FEEL.detentMs, e = 1 - Math.pow(1 - k, 3);
-    dial.shown = dial.from + (dial.to + over - dial.from) * e;
-  } else {
-    const k = (t - FEEL.detentMs) / FEEL.snapMs;
-    dial.shown = dial.to + over * (1 - k);
+export function createSluiceDial(s){return{st:s,shw:s.nch,from:s.nch,to:s.nch,t0:0
   }
-  return dial.shown;
 }
-export function stepBulkheadDoor(tumbler, now = performance.now()) {
-  if (!tumbler.state.escaped) return 0;
-  if (!tumbler.doorT0) tumbler.doorT0 = now;
-  const t = now - tumbler.doorT0; tumbler.elapsed = t;
-  // in sequence, never overlapping: 6 bolts, then wheel, then the leaf
-  tumbler.wheel = Math.min(1, Math.max(0, (t - FEEL.boltMs * 6) / FEEL.wheelMs));
-  const k = Math.min(1, Math.max(0, (t - FEEL.boltMs * 6 - FEEL.wheelMs) / FEEL.doorMs));
-  tumbler.door = 1 - Math.pow(1 - k, 3);
-  return tumbler.door;
+export function createTelegraphKeypad(s){return{st:s,pressed:null,t0:0}
 }
-export const RING_ALPHABETS = ['0123456789', '0123456789', '0123456789', 'NESW'];
-export function turnRing(state, index, dir) {
-  const a = RING_ALPHABETS[index];
-  const cur = a.indexOf(String(state.rings[index]));
-  const next = a[(cur + dir + a.length) % a.length];
-  state.rings[index] = index === 3 ? next : Number(next);
-  return state.rings[index];
+export function pressTelegraphKey(mech,key){mech.pressed=key;
+  mech.t0=now()}
+export function stepKeypadKey(mech,t=now()){
+  const e=t-mech.t0;
+  if(!mech.pressed||e>FEEL.keyDownMs+FEEL.keyUpMs) return 0
+  return e<FEEL.keyDownMs?e/FEEL.keyDownMs:1-(e-FEEL.keyDownMs)/FEEL.keyUpMs
+}
+export function createBulkheadTumbler(s){return{st:s,door:0,doorT0:0,wheel:0
+  }
+}
+export function turnDial(dial,nch){dial.from=dial.shw;
+  dial.to=nch;
+  dial.t0=now();
+  dial.st.nch=nch
+}
+export function stepDetentAnimations(dial,t=now()){
+  const e=t-dial.t0,total=FEEL.detentMs+FEEL.snapMs;
+  if(e>=total){dial.shw=dial.to;
+    return dial.shw}
+  const over=FEEL.overshootDeg/30*sign(dial.to-dial.from||1);
+  if(t<FEEL.detentMs){const k=t/FEEL.detentMs,e=1-pow(1-k,3);
+    dial.shw=dial.from+(dial.to+over-dial.from)*e
+  } else{const k=(e-FEEL.detentMs)/FEEL.snapMs;
+    dial.shw=dial.to+over*(1-k)
+  }
+  return dial.shw
+}
+export function stepBulkheadDoor(tum,t=now()){
+  if(!tum.st.esc) return 0;
+  if(!tum.doorT0) tum.doorT0=t;
+  const e=t-tum.doorT0
+  tum.elapsed=e;
+  tum.wheel=min(1,max(0,(e-FEEL.boltMs*6)/FEEL.wheelMs));
+  const k=min(1,max(0,(e-FEEL.boltMs*6-FEEL.wheelMs)/FEEL.doorMs))
+  tum.door=1-pow(1-k,3);
+  return tum.door
+}
+export const RING_ALPHABETS=['0123456789','0123456789','0123456789','NESW'];
+export function turnRing(s,index,dir){
+  const a=RING_ALPHABETS[index]
+  const cur=a.indexOf(String(s.rings[index]));
+  const next=a[(cur+dir+a.length)%a.length];
+  s.rings[index]=index==3?next:Number(next)
+  return s.rings[index]
 }

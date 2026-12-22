@@ -1,658 +1,717 @@
-// Split-level caisson, three locks, storm sea.
 import * as THREE from '../vendor/three.module.min.js';
-import { P, canvasTexture, paintStormSea, drawTidePilasterTexture, paintSluiceDial,
-  paintManometer, drawTideChartMatrix, drawBarographPaper, paintFloorPlate,
-  paintKeypadFace, paintHatchFace, paintSign, paintLogbook, paintWallChart,
-  brassDisc, text, caption, mono, disc, rect, pen, linear, radial, plate, wear } from './textureAtlas.js';
-import { createTidalWaterMaterial, createRainGlassMaterial } from './waterShader.js';
-import { computeBuoyElevation } from './tideSimulation.js';
-const { Mesh, Group, TorusGeometry, SphereGeometry, CircleGeometry, MeshBasicMaterial } = THREE;
-const { PI, sin, cos } = Math;
-const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
-function mat(color, rough = .82, metal = .18, map = null) {
-  return new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, map });
+import{
+  P,canvasTexture,storm,drawTidePilasterTexture,dialFace,manometerFace,drawTideChartMatrix,drawBarographPaper,floorFace,
+  keyFace,hatchFace,signFace,logFace,chartFace,brass,text,cap,mono,disc,rect,pen,lin,radial,plate,wear,beginPath,
+  lineTo,moveTo,strokePath,fillPath,arcPath,fillRect,setFill,fade,rep,frame,ring,roundRect,translateCtx,saveCtx,
+  restoreCtx}
+from './textureAtlas.js'
+import{createTidalWaterMaterial,createRainGlassMaterial}
+from './waterShader.js';
+import{computeBuoyElevation as buoyY}
+from './tideSimulation.js'
+const{
+  Mesh,Group,TorusGeometry,SphereGeometry,CircleGeometry:Circle,MeshBasicMaterial:Basic,BoxGeometry,CylinderGeometry:CylGeo,
+  PlaneGeometry,MeshStandardMaterial,MeshPhysicalMaterial:Phys,CanvasTexture,Sprite,SpriteMaterial,PointLight,Shape,
+  ShapeGeometry,DoubleSide,AdditiveBlending,SRGBColorSpace,Vector3}
+=THREE
+const{PI,sin,cos,abs,max,min,hypot,floor,round:rnd}
+=Math;
+const V3=(x,y,z)=>new Vector3(x,y,z);
+function standardMaterial(color,rough=.82,metal=.18,map=null){return new MeshStandardMaterial({
+    color,roughness:rough,metalness:metal,map})
 }
-function basic(map, transparent = false) {
-  return new MeshBasicMaterial({ map, transparent });
+function basicMaterial(map,transparent=false){return new Basic({map,transparent
+  })
 }
-function box(parent, w, h, d, m, x, y, z, ry = 0) {
-  const o = new Mesh(new THREE.BoxGeometry(w, h, d), m);
-  o.position.set(x, y, z); o.rotation.y = ry; o.castShadow = o.receiveShadow = true;
-  parent.add(o); return o;
+function addBox(par,w,h,d,m,x,y,z,ry=0){
+  const o=new Mesh(new BoxGeometry(w,h,d),m);
+  setPosition(o,x,y,z);
+  setRotation(o,0,ry);
+  o.castShadow=o.receiveShadow=true;
+  par.add(o);
+  return o
 }
-function cyl(parent, r1, r2, h, m, x, y, z, seg = 20) {
-  const o = new Mesh(new THREE.CylinderGeometry(r1, r2, h, seg), m);
-  o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; parent.add(o); return o;
+function addCylinder(par,r1,r2,h,m,x,y,z,seg=20){
+  const o=new Mesh(new CylGeo(r1,r2,h,seg),m);
+  setPosition(o,x,y,z);
+  o.castShadow=o.receiveShadow=true;
+  par.add(o);
+  return o
 }
-function pipe(parent, a, b, r, m) {
-  const d = V3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), len = d.length();
-  const o = new Mesh(new THREE.CylinderGeometry(r, r, len, 14), m);
-  o.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2);
-  o.quaternion.setFromUnitVectors(V3(0, 1, 0), d.normalize());
-  o.castShadow = true; parent.add(o);
-  for (const p of [a, b]) { const j = ball(m, r * 1.45, 14, 10);
-    j.position.set(...p); parent.add(j); }
-  return o;
+function addPipe(par,a,b,r,m){
+  const d=V3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),len=d.length();
+  const o=new Mesh(new CylGeo(r,r,len,14),m)
+  setPosition(o,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);
+  o.quaternion.setFromUnitVectors(V3(0,1,0),d.normalize());
+  o.castShadow=true
+  par.add(o);
+  for(const p of [a,b]){const j=makeSphere(m,r*1.45,14,10);
+    setPosition(j,...p);
+    par.add(j)}
+  return o
 }
-function plane(parent, w, h, m, x, y, z, ry = 0, rx = 0) {
-  const o = new Mesh(new THREE.PlaneGeometry(w, h), m);
-  o.position.set(x, y, z); o.rotation.set(rx, ry, 0); parent.add(o); return o;
+function addPlane(par,w,h,m,x,y,z,ry=0,rx=0){
+  const o=new Mesh(new PlaneGeometry(w,h),m);
+  setPosition(o,x,y,z);
+  setRotation(o,rx,ry,0);
+  par.add(o);
+  return o
 }
-function group(parent, x, y, z, ry = 0, scale = 1) {
-  const o = new Group(); o.position.set(x, y, z);
-  o.rotation.y = ry; o.scale.setScalar(scale); parent.add(o); return o;
+function addGroup(par,x,y,z,ry=0,scale=1){
+  const o=new Group();
+  setPosition(o,x,y,z);
+  setRotation(o,0,ry);
+  o.scale.setScalar(scale);
+  par.add(o);
+  return o
 }
-function place(parent, o, x, y, z) { o.position.set(x, y, z); parent.add(o); return o; }
-const painted = (w, h, fn, tr) => basic(canvasTexture(w, h, fn), tr);
-const torus = (m, ...a) => new Mesh(new TorusGeometry(...a), m);
-const ball = (m, ...a) => new Mesh(new SphereGeometry(...a), m);
-const round = (m, ...a) => new Mesh(new CircleGeometry(...a), m);
-function glowSprite(list) {
-  return new THREE.Sprite(new THREE.SpriteMaterial({
-    map: canvasTexture(128, 128, (c) => rect(c, radial(c, 64, 64, 2, 64, 64, 64, list), 0, 0, 128, 128)),
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+function put(par,o,x,y,z){setPosition(o,x,y,z);
+  par.add(o);
+  return o}
+const setPosition=(o,x,y,z)=>{o.position.set(x,y,z);
+  return o};
+const setRotation=(o,x=0,y=0,z=0)=>{o.rotation.set(x,y,z);
+  return o};
+const paint=(w,h,fn,translateCtx)=>basicMaterial(canvasTexture(w,h,fn),translateCtx)
+const mesh=(geo,m)=>new Mesh(geo,m)
+const tor=(m,...a)=>mesh(new TorusGeometry(...a),m);
+const makeSphere=(m,...a)=>mesh(new SphereGeometry(...a),m);
+const round=(m,...a)=>mesh(new Circle(...a),m)
+function glow(list){
+  return new Sprite(new SpriteMaterial({
+    map:canvasTexture(128,128,(c)=>rect(c,radial(c,64,64,2,64,64,64,list),0,0,128,128)),transparent:true,depthWrite:false,
+    blending:AdditiveBlending}))
 }
-function dynTexture(w, h) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-  return { c, g: c.getContext('2d'), t, w, h };
+function dynTex(w,h){
+  const c=document.createElement('canvas');
+  c.width=w;
+  c.height=h;
+  const t=new CanvasTexture(c);
+  t.colorSpace=SRGBColorSpace
+  t.anisotropy=8;
+  return{c,g:c.getContext('2d'),t,w,h}
 }
-export function buildCaissonArchitecture(scene, tex, refs) {
-  const g = new Group(); scene.add(g);
-  const steel = mat('#39565a', .62, .45, tex.steel);
-  const darkSteel = mat('#263B3E', .6, .5);
-  const iron = mat('#1d3236', .55, .55);
-  const brass = mat('#C99944', .36, .72, tex.brass);
-  const copper = mat('#8f5f3d', .38, .85);
-  const verd = mat('#4C9A86', .5, .4);
-  const rust = mat('#C94B34', .7, .25);
-  refs.mats = { steel, darkSteel, iron, brass, copper, verd, rust };
-  const backTex = canvasTexture(2048, 1280, (c, w, h) => {
-    const gr = linear(c, 0, 0, 0, h, [[0, '#4e615c'], [.32, '#7e8c7c'], [.60, '#5d6f66'], [1, '#263f42']]);
-    rect(c, gr, 0, 0, w, h);
-    pen(c, 'rgba(38,59,62,.45)', 3);
-    for (let y = 0; y < h * .66; y += 92) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke();
-      for (let x = (y / 92 % 2) * 140; x < w; x += 280) { c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 92); c.stroke(); } }
-    for (let y = h * .66; y < h; y += 64) for (let x = 0; x < w; x += 64) {
-      const cols = ['#1f5a5e', '#276b66', '#1a4a52', '#2c7568', '#c8c2b0'];
-      c.fillStyle = cols[Math.floor(Math.abs(sin(x * 12.9 + y * 7.7)) * 4.4)];
-      c.beginPath(); c.roundRect(x + 3, y + 3, 58, 58, 7); c.fill();
-      rect(c, 'rgba(229,247,242,.20)', x + 6, y + 6, 52, 14);
+const dynM=(R,key,w,h)=>{R[key]=dynTex(w,h);
+  return basicMaterial(R[key].t)};
+const glowM=color=>new Basic({color})
+const sign=(par,w,h,cw,ch,lines,x,y,z,ry=0)=>
+addPlane(par,w,h,paint(cw,ch,(c,ww,hh)=>signFace(c,ww,hh,lines)),x,y,z,ry);
+export function buildCaissonArchitecture(sc,tex,R){
+  const g=new Group()
+  sc.add(g);
+  const B=(...a)=>addBox(g,...a),C=(...a)=>addCylinder(g,...a),Pp=(...a)=>addPipe(g,...a),Pl=(...a)=>addPlane(g,
+  ...a);
+  const st=standardMaterial('#39565a',.62,.45,tex.steel)
+  const dk=standardMaterial(P.sl,.6,.5);
+  const ir=standardMaterial('#1d3236',.55,.55);
+  const br=standardMaterial(P.br,.36,.72,tex.brs);
+  const cu=standardMaterial('#8f5f3d',.38,.85)
+  const vd=standardMaterial(P.vd,.5,.4);
+  const rs=standardMaterial(P.ru,.7,.25);
+  R.mats={st:st,dk:dk,ir:ir,br:br,cu:cu,vd:vd,rs:rs};
+  const backTex=canvasTexture(2048,1280,(c,w,h)=>{
+    const gr=lin(c,0,0,0,h,[0,'#4e615c',.32,'#7e8c7c',.60,'#5d6f66',1,'#263f42'])
+    rect(c,gr,0,0,w,h);pen(c,fade(P.sl,.45),3);for(let y=0;y<h*.66;y+=92){
+      beginPath(c);moveTo(c,0,y);lineTo(c,w,y);strokePath(c);for(let x=(y/92%2)*140;x<w;x+=280){
+        beginPath(c)
+        moveTo(c,x,y);lineTo(c,x,y+92);strokePath(c)}
     }
-    rect(c, '#C99944', 0, h * .655, w, 10);
-    rect(c, '#263B3E', 0, h * .64, w, 14);
-    for (const [fy, col] of [[.60, 'rgba(201,75,52,.75)'], [.76, 'rgba(76,154,134,.8)'], [.88, 'rgba(16,27,30,.7)']]) {
-      pen(c, col, 7); c.beginPath();
-      for (let x = 0; x <= w; x += 16) { const y = h * fy + sin(x / 90) * 6;
-        x ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke();
+    for(let y=h*.66;y<h;y+=64) for(let x=0;x<w;x+=64){
+      const cols=['#1f5a5e','#276b66','#1a4a52','#2c7568',P.ch];setFill(c,cols[floor(abs(sin(x*12.9+y*7.7))*4.4)])
+      beginPath(c);roundRect(c,x+3,y+3,58,58,7);fillPath(c);rect(c,fade(P.fo,.20),x+6,y+6,52,14)
     }
-    for (let x = 60; x < w; x += 342) {
-      rect(c, 'rgba(20,36,40,.55)', x + 26, 0, 34, h);
-      rect(c, '#2c4447', x, 0, 30, h);
-      rect(c, 'rgba(201,153,68,.7)', x + 30, 0, 4, h);
-      for (let y = 30; y < h; y += 64) { c.fillStyle = '#9db8b0';
-        disc(c, x + 15, y, 6); } }
-    for (let i = 0; i < 70; i++) { const x = (i * 173) % w;
-      c.fillStyle = i % 3 ? 'rgba(38,70,70,.20)' : 'rgba(160,80,50,.18)';
-      c.fillRect(x, (i * 97) % 500, 4 + i % 12, 180 + (i * 53) % 520); }
-    wear(c, w, h, 900);
+    rect(c,P.br,0,h*.655,w,10);rect(c,P.sl,0,h*.64,w,14);for(const [fy,col] of [[.60,fade(P.ru,.75)],[.76,fade(P.vd,.8)],
+    [.88,fade(P.ik,.7)]]){
+      pen(c,col,7)
+      beginPath(c);for(let x=0;x<=w;x+=16){const y=h*fy+sin(x/90)*6;x?lineTo(c,x,y):moveTo(c,x,y)
+      }
+      strokePath(c)
+    }
+    for(let x=60;x<w;x+=342){
+      rect(c,'#1424288c',x+26,0,34,h);rect(c,'#2c4447',x,0,30,h);rect(c,fade(P.br,.7),x+30,0,4,h);for(let y=30;y<h;y+=64){
+        setFill(c,'#9db8b0')
+        disc(c,x+15,y,6)}
+    }
+    rep(70,i=>{
+      const x=(i*173)%w;setFill(c,i%3?'#26464633' :'#a050322e');fillRect(c,x,(i*97)%500,4+i%12,180+(i*53)%520)
+    });wear(c,w,h,900)
   });
-  plane(g, 14, 8.8, basic(backTex), 0, 4.4, -5.5);
-  tex.concrete.repeat.set(2, 1);
-  const sideM = mat('#b4c6ba', .88, .04, tex.concrete);
-  plane(g, 11, 8.8, sideM, -7, 4.4, 0, PI / 2);
-  plane(g, 11, 8.8, sideM, 7, 4.4, 0, -PI / 2);
-  const ceil = plane(g, 14, 11, mat('#66766f', .9, .04, tex.concrete), 0, 8.8, 0);
-  ceil.rotation.x = PI / 2;
-  for (const z of [-5.2, -2.6, 0, 2.6, 5.0]) {
-    const rib = torus(iron, 7.6, .13, 10, 42, PI);
-    rib.position.set(0, 2.2, z); rib.scale.y = .88; g.add(rib);
-    const rib2 = torus(brass, 7.6, .05, 8, 42, PI);
-    rib2.position.set(0, 2.2, z + .18); rib2.scale.y = .88; g.add(rib2);
+  Pl(14,8.8,basicMaterial(backTex),0,4.4,-5.5);
+  tex.concrete.repeat.set(2,1);
+  const sideM=standardMaterial('#b4c6ba',.88,.04,tex.concrete);
+  Pl(11,8.8,sideM,-7,4.4,0,PI/2)
+  Pl(11,8.8,sideM,7,4.4,0,-PI/2);
+  const ceil=Pl(14,11,standardMaterial('#66766f',.9,.04,tex.concrete),0,8.8,0);
+  setRotation(ceil,PI/2);
+  for(const z of [-5.2,-2.6,0,2.6,5.0]){
+    const rib=tor(ir,7.6,.13,10,42,PI)
+    setPosition(rib,0,2.2,z);
+    rib.scale.y=.88;
+    g.add(rib);
+    const rib2=tor(br,7.6,.05,8,42,PI);
+    setPosition(rib2,0,2.2,z+.18);
+    rib2.scale.y=.88;
+    g.add(rib2)
   }
-  for (const x of [-6.8, -3.4, 3.4, 6.8]) pipe(g, [x, 8.55, -5.4], [x, 8.55, 5.2], .07, copper);
-  const floorTex = tex.floorplate;
-  floorTex.repeat.set(1.05, 1.05);
-  const floorM = mat('#2a3d3a', .72, .3, floorTex);
-  const base = plane(g, 14, 11, mat('#33504f', .8, .2, tex.tile), 0, 0, 0); base.rotation.x = -PI / 2;
-  const wellFloor = plane(g, 6.4, 4.8, floorM, 0, .02, 1.2); wellFloor.rotation.x = -PI / 2;
-  refs.floorPlate = plane(g, 3.4, 1.55, painted(1024, 470, paintFloorPlate), 0, .06, 1.15);
-  refs.floorPlate.rotation.x = -PI / 2;
-  const wellM = painted(1024, 360, (c, w, h) => {
-    rect(c, '#1d3236', 0, 0, w, h);
-    for (let y = 0; y < h; y += 45) for (let x = 0; x < w; x += 64) {
-      c.fillStyle = ['#243f42','#2c4a4a','#1f3a3e','#33524c'][Math.floor(Math.abs(sin(x*9.1+y*5.3))*3.9)];
-      c.beginPath(); c.roundRect(x+3, y+3, 58, 39, 6); c.fill();
-      rect(c, 'rgba(185,207,201,.14)', x+6, y+6, 52, 9); }
-    const gr = linear(c, 0, 0, 0, h, [[0, 'rgba(220,231,225,.16)'], [1, 'rgba(10,40,46,.62)']]);
-    rect(c, gr, 0, 0, w, h);
-    for (const [fy, col, lw] of [[.18,'rgba(201,75,52,.45)',5],[.52,'rgba(229,247,242,.80)',7],[.80,'rgba(76,200,180,.65)',5]]) {
-      pen(c, col, lw); c.beginPath();
-      for (let x = 0; x <= w; x += 12) { const y = h*fy + sin(x/70+fy*9)*5; x ? c.lineTo(x,y) : c.moveTo(x,y); } c.stroke(); }
-    for (let i = 0; i < 130; i++) { c.fillStyle = `rgba(229,247,242,${.3+((i*37)%10)/16})`;
-      disc(c, (i*167)%w, h*.5+((i*53)%40)-8, 2+(i%5)); }
-  });
-  box(g, 6.7, 2.2, .28, wellM, 0, 1.1, -1.32); box(g, 6.7, 2.2, .28, wellM, 0, 1.1, 3.72);
-  box(g, .28, 2.2, 5.3, wellM, -3.32, 1.1, 1.2); box(g, .28, 2.2, 5.3, wellM, 3.32, 1.1, 1.2);
-  for (const [w, d, x, z] of [[6.9, .42, 0, -1.32], [6.9, .42, 0, 3.72], [.42, 5.5, -3.32, 1.2], [.42, 5.5, 3.32, 1.2]])
-    box(g, w, .12, d, darkSteel, x, 2.26, z);
-  for (const [x, z] of [[-3.05, -1.05], [3.05, -1.05], [-3.05, 3.45], [3.05, 3.45]]) {
-    box(g, 2.60, .46, .78, darkSteel, x, 2.12, z, x * z > 0 ? .78 : -.78);
-    box(g, 2.60, .10, .82, steel, x, 2.38, z, x * z > 0 ? .78 : -.78); }
-  box(g, 3.7, .18, 8.6, floorM, -5.15, 2.2, .4);
-  box(g, 3.7, .18, 8.6, floorM, 5.15, 2.2, .4);
-  box(g, 7.0, .18, 2.2, floorM, 0, 2.2, 4.7);
-  box(g, 14, .18, 1.5, floorM, 0, 2.2, -2.0);
-  box(g, 5.6, .2, 2.2, floorM, 0, 3.4, -4.4);
-  box(g, 5.6, .14, .18, brass, 0, 3.42, -2.62);
-  for (const x of [-2.6, -1.3, 0, 1.3, 2.6]) cyl(g, .07, .09, 3.4, iron, x, 1.7, -2.75);
-  for (const sx of [-1, 1]) for (let i = 0; i < 5; i++) {
-    cyl(g, .08, .1, 2.2, iron, sx * 3.7, 1.1, -2.4 + i * 1.7);
-    pipe(g, [sx * 3.7, .6, -2.4 + i * 1.7], [sx * 4.6, 2.1, -2.4 + i * 1.7], .045, iron);
-  }
-  for (let i = 0; i < 7; i++) box(g, .07, .03, 2.1, brass, -2.4 + i * .8, 3.52, -4.4);
-  for (const x of [-2.78, 2.78]) { cyl(g, .11, .14, .55, iron, x, 3.78, -2.95);
-    const cap = ball(brass, .13, 14, 10);
-    place(g, cap, x, 4.08, -2.95); }
-  for (const sx of [-1, 1]) {
-    for (let i = 0; i < 6; i++) {
-      box(g, 1.15, .09, .42, i % 2 ? floorM : darkSteel, sx * 3.35, 2.38 + i * .19, -1.55 - i * .30);
-      box(g, 1.15, .05, .06, brass, sx * 3.35, 2.44 + i * .19, -1.36 - i * .30);
+  for(const x of [-6.8,-3.4,3.4,6.8]) Pp([x,8.55,-5.4],[x,8.55,5.2],.07,cu);
+  const floorTex=tex.floorplate;
+  floorTex.repeat.set(1.05,1.05)
+  const flr=standardMaterial('#2a3d3a',.72,.3,floorTex);
+  const base=Pl(14,11,standardMaterial('#33504f',.8,.2,tex.tile),0,0,0);
+  setRotation(base,-PI/2);
+  const wellFloor=Pl(6.4,4.8,flr,0,.02,1.2)
+  setRotation(wellFloor,-PI/2);
+  R.floorP=Pl(3.4,1.55,paint(1024,470,floorFace),0,.06,1.15);
+  setRotation(R.floorP,-PI/2);
+  const wel=paint(1024,360,(c,w,h)=>{
+    rect(c,'#1d3236',0,0,w,h)
+    for(let y=0;y<h;y+=45) for(let x=0;x<w;x+=64){
+      setFill(c,['#243f42','#2c4a4a','#1f3a3e','#33524c'][floor(abs(sin(x*9.1+y*5.3))*3.9)])
+      beginPath(c);roundRect(c,x+3,y+3,58,39,6);fillPath(c);rect(c,fade(P.st,.14),x+6,y+6,52,9)
     }
-    pipe(g, [sx * 2.82, 3.25, -1.3], [sx * 2.82, 4.35, -3.2], .045, brass);
-    pipe(g, [sx * 3.88, 3.25, -1.3], [sx * 3.88, 4.35, -3.2], .045, brass);
-    for (let i = 0; i < 4; i++) cyl(g, .035, .035, .95, iron, sx * 2.82, 2.8 + i * .3, -1.4 - i * .55);
-  }
-  const rail = (a, b, h = .92) => {
-    pipe(g, [a[0], a[1] + h, a[2]], [b[0], b[1] + h, b[2]], .045, iron);
-    pipe(g, [a[0], a[1] + h * .55, a[2]], [b[0], b[1] + h * .55, b[2]], .028, brass);
-    const n = Math.max(2, Math.round(Math.hypot(b[0] - a[0], b[2] - a[2]) / .8));
-    for (let i = 0; i <= n; i++) cyl(g, .032, .032, h, iron,
-      a[0] + (b[0] - a[0]) * i / n, a[1] + h / 2, a[2] + (b[2] - a[2]) * i / n);
-  };
-  rail([-3.45, 2.3, .1], [-3.45, 2.3, 3.6]);
-  rail([3.45, 2.3, -1.2], [3.45, 2.3, 3.6]);
-  rail([-3.45, 2.3, 3.85], [-1.5, 2.3, 3.85], .8);
-  rail([1.5, 2.3, 3.85], [3.45, 2.3, 3.85], .8);
-  rail([-2.8, 3.5, -2.65], [-2.8, 3.5, -4.6], .85);
-  rail([2.8, 3.5, -2.65], [2.8, 3.5, -4.6], .85);
-  pipe(g, [-5.6, 2.55, -.6], [-5.6, 2.55, -4.9], .11, copper);
-  pipe(g, [-5.6, 2.55, -4.9], [5.4, 2.55, -5.15], .11, copper);
-  pipe(g, [-5.35, 2.85, -.6], [-5.35, 2.85, -4.9], .07, verd);
-  pipe(g, [-5.35, 2.85, -4.9], [5.4, 2.85, -5.15], .07, verd);
-  pipe(g, [0, 2.55, -5.1], [0, 3.6, -5.15], .13, copper);
-  pipe(g, [5.4, 2.55, -5.15], [5.9, 2.55, -2.2], .09, copper);
-  pipe(g, [-6.7, 7.6, -5.2], [6.7, 7.6, -5.2], .09, copper);
-  pipe(g, [-6.7, 7.25, -5.2], [6.7, 7.25, -5.2], .06, brass);
-  for (const x of [-6.2, -2.0, 2.2, 6.2]) {
-    cyl(g, .16, .16, .3, brass, x, 2.55, -5.12).rotation.z = PI / 2;
-    const vw = torus(rust, .22, .035, 8, 22);
-    place(g, vw, x, 3.0, -5.05);
-    cyl(g, .035, .035, .3, brass, x, 2.8, -5.08);
-  }
-  refs.lampGlows = [];
-  for (const [x, z] of [[-3.6, .6], [1.55, -3.8], [3.6, .6], [-5.4, -3.4], [5.4, -3.4]]) {
-    cyl(g, .02, .02, 1.5, iron, x, 8.05, z);
-    const shade = cyl(g, .09, .42, .34, mat('#1f4a4a', .4, .6), x, 7.2, z, 24);
-    shade.material.side = THREE.DoubleSide;
-    const bulb = ball(new MeshBasicMaterial({ color: '#ffd98a' }), .15, 18, 14);
-    place(g, bulb, x, 7.02, z);
-    const spr = glowSprite([[0, 'rgba(255,205,110,.9)'], [1, 'rgba(255,180,80,0)']]);
-    spr.scale.set(1.35, 1.35, 1); place(g, spr, x, 7.02, z); refs.lampGlows.push(spr);
-    const pt = new THREE.PointLight('#F2A93B', 11, 11, 1.7); place(g, pt, x, 6.9, z);
-  }
-  const shaft = plane(g, 3.7, 7.2, new MeshBasicMaterial({ transparent: true, opacity: .38,
-    depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
-    map: canvasTexture(128, 256, (c) => { const r = linear(c, 0, 0, 128, 0, [[0, 'rgba(185,207,201,0)'], [.5, 'rgba(205,228,218,.58)'], [1, 'rgba(185,207,201,0)']]);
-      rect(c, r, 0, 0, 128, 256);
-      c.globalCompositeOperation = 'destination-out';
-      const f = linear(c, 0, 0, 0, 256, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.92)']]);
-      rect(c, f, 0, 0, 128, 256); }) }), -2.7, 4.5, -2.7);
-  shaft.rotation.x = -1.02; shaft.rotation.z = .10;
-  for (const [x, z, r] of [[-4.6, 4.5, 1.0], [4.4, 4.8, 1.2], [-5.3, 1.4, .8], [5.6, -.6, .9], [0, -2.0, 1.3]]) {
-    const pd = new Mesh(new THREE.CircleGeometry(r, 26), new MeshBasicMaterial({
-      color: '#1d5652', transparent: true, opacity: .22, depthWrite: false }));
-    pd.rotation.x = -PI / 2; pd.scale.y = .55; place(g, pd, x, 2.31, z); }
-  plane(g, 1.5, .8, painted(512, 280, (c, w, h) =>
-    paintSign(c, w, h, [['DANGER', 86, P.rust], ['HIGH WATER 3.0M', 52, P.chalk]])), -6.9, 5.6, 2.2, PI / 2);
-  return g;
-}
-export function buildExteriorStormSea(scene, tex, refs) {
-  const g = new Group(); scene.add(g);
-  const { iron, brass, copper } = refs.mats;
-  const shape = new THREE.Shape();
-  shape.moveTo(-2.1, -2.7); shape.lineTo(-2.1, .6);
-  shape.absarc(0, .6, 2.1, PI, 0, true);
-  shape.lineTo(2.1, -2.7); shape.closePath();
-  refs.seaTex = dynTexture(1024, 1320);
-  paintStormSea(refs.seaTex.g, 1024, 1320, 0);
-  const geo = new THREE.ShapeGeometry(shape, 28);
-  { const uv = geo.attributes.uv, pos = geo.attributes.position;
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, (pos.getX(i) + 2.1) / 4.2, (pos.getY(i) + 2.7) / 5.4); }
-  const sea = new Mesh(geo, basic(refs.seaTex.t));
-  place(g, sea, -3.5, 5.1, -5.44);
-  refs.rainMat = createRainGlassMaterial(tex.storm);
-  const rain = new Mesh(geo.clone(), refs.rainMat);
-  place(g, rain, -3.5, 5.1, -5.36);
-  const arch = torus(iron, 2.16, .11, 10, 36, PI);
-  place(g, arch, -3.5, 5.7, -5.32);
-  const arch2 = torus(brass, 2.16, .045, 8, 36, PI);
-  place(g, arch2, -3.5, 5.7, -5.2);
-  box(g, .2, 3.4, .16, iron, -5.65, 4.05, -5.32); box(g, .2, 3.4, .16, iron, -1.35, 4.05, -5.32);
-  box(g, 4.7, .2, .34, iron, -3.5, 2.36, -5.28); box(g, 4.7, .07, .4, brass, -3.5, 2.5, -5.28);
-  for (const dx of [-1.98, 1.98]) box(g, .07, 3.6, .07, iron, -3.5 + dx, 4.3, -5.3);
-  box(g, 4.2, .06, .07, iron, -3.5, 3.05, -5.3);
-  for (const [x, y, r] of [[5.95, 6.7, .58], [-6.45, 7.6, .45]]) {
-    const ring = torus(brass, r, .09, 10, 30);
-    place(g, ring, x, y, -5.34);
-    const glass = new Mesh(new CircleGeometry(r, 30), basic(tex.storm));
-    place(g, glass, x, y, -5.4);
-  }
-  refs.beacon = glowSprite([[0, 'rgba(255,235,180,1)'], [.35, 'rgba(242,169,59,.55)'], [1, 'rgba(242,169,59,0)']]);
-  place(g, refs.beacon, -2.07, 6.80, -5.22);
-  refs.beaconBeam = plane(g, 3.9, 1.2, new MeshBasicMaterial({ transparent: true,
-    depthWrite: false, side: THREE.DoubleSide,
-    map: canvasTexture(256, 96, (c) => { const r = linear(c, 256, 0, 0, 0, [[0, 'rgba(214,104,8,.98)'], [.55, 'rgba(232,130,18,.72)'], [1, 'rgba(242,169,59,0)']]);
-      c.fillStyle = r; c.beginPath(); c.moveTo(256, 48); c.lineTo(0, 2); c.lineTo(0, 94); c.fill(); }) }),
-    -3.95, 6.72, -5.24); refs.beaconBeam.rotation.z = .06;
-  return g;
-}
-function gaugeCluster(g, refs, x, y, z, ry) {
-  const grp = group(g, x, y, z, ry);
-  box(grp, 1.5, 1.05, .14, refs.mats.darkSteel, 0, 0, 0);
-  const face = canvasTexture(640, 450, (c, w, h) => {
-    plate(c, 4, 4, w - 8, h - 8, '#24383c');
-    caption(c, 'PIPE PRESSURE', w / 2, 36, 34, P.amber, 3);
-    [[120, 170, 86, .7, 'WELL'], [320, 155, 104, .45, 'SEA'], [520, 170, 86, .85, 'SEAL'],
-     [200, 360, 62, .3, 'AIR'], [440, 360, 62, .62, 'PUMP']].forEach(([cx, cy, r, f, lab]) => {
-      brassDisc(c, cx, cy, r, '#efe4c8');
-      for (let i = 0; i <= 10; i++) { const a = PI * .75 + i / 10 * PI * 1.5;
-        pen(c, i > 7 ? P.rust : P.steel, 4); c.beginPath();
-        c.moveTo(cx + cos(a) * r * .66, cy + sin(a) * r * .66);
-        c.lineTo(cx + cos(a) * r * .79, cy + sin(a) * r * .79); c.stroke(); }
-      const a = PI * .75 + f * PI * 1.5;
-      pen(c, P.rust, 7); c.beginPath(); c.moveTo(cx, cy);
-      c.lineTo(cx + cos(a) * r * .72, cy + sin(a) * r * .72); c.stroke();
-      disc(c, cx, cy, 10, P.ink);
-      caption(c, lab, cx, cy + r * .52, 24, P.shade, 2);
+    const gr=lin(c,0,0,0,h,[0,fade(P.fg,.16),1,'#0a282e9e']);rect(c,gr,0,0,w,h);for(const [fy,col,lw] of [[.18,
+    fade(P.ru,.45),5],[.52,fade(P.fo,.80),7],[.80,'#4cc8b4a6',5]]){
+      pen(c,col,lw)
+      beginPath(c);for(let x=0;x<=w;x+=12){const y=h*fy+sin(x/70+fy*9)*5;x?lineTo(c,x,y):moveTo(c,x,y)
+      }
+      strokePath(c)}
+    rep(130,i=>{setFill(c,`rgba(229,247,242,${.3+((i*37)%10)/16})`);disc(c,(i*167)%w,h*.5+((i*53)%40)-8,2+(i%5))
+    })
+  });
+  B(6.7,2.2,.28,wel,0,1.1,-1.32);
+  B(6.7,2.2,.28,wel,0,1.1,3.72);
+  B(.28,2.2,5.3,wel,-3.32,1.1,1.2);
+  B(.28,2.2,5.3,wel,3.32,1.1,1.2)
+  for(const [w,d,x,z] of [[6.9,.42,0,-1.32],[6.9,.42,0,3.72],[.42,5.5,-3.32,1.2],[.42,5.5,3.32,1.2]])
+  B(w,.12,d,dk,x,2.26,z);
+  for(const [x,z] of [[-3.05,-1.05],[3.05,-1.05],[-3.05,3.45],[3.05,3.45]]){
+    B(2.60,.46,.78,dk,x,2.12,z,x*z>0?.78 :-.78)
+    B(2.60,.10,.82,st,x,2.38,z,x*z>0?.78 :-.78)}
+  B(3.7,.18,8.6,flr,-5.15,2.2,.4);
+  B(3.7,.18,8.6,flr,5.15,2.2,.4);
+  B(7.0,.18,2.2,flr,0,2.2,4.7);
+  B(14,.18,1.5,flr,0,2.2,-2.0)
+  B(5.6,.2,2.2,flr,0,3.4,-4.4);
+  B(5.6,.14,.18,br,0,3.42,-2.62);
+  for(const x of [-2.6,-1.3,0,1.3,2.6]) C(.07,.09,3.4,ir,x,1.7,-2.75)
+  for(const sx of [-1,1]) rep(5,i=>{
+    C(.08,.1,2.2,ir,sx*3.7,1.1,-2.4+i*1.7);Pp([sx*3.7,.6,-2.4+i*1.7],[sx*4.6,2.1,-2.4+i*1.7],.045,ir)
+  });
+  for(let i=0;i<7;i++) B(.07,.03,2.1,br,-2.4+i*.8,3.52,-4.4);
+  for(const x of [-2.78,2.78]){C(.11,.14,.55,ir,x,3.78,-2.95)
+    const cap=makeSphere(br,.13,14,10);
+    put(g,cap,x,4.08,-2.95)}
+  for(const sx of [-1,1]){
+    rep(6,i=>{
+      B(1.15,.09,.42,i%2?flr:dk,sx*3.35,2.38+i*.19,-1.55-i*.30);B(1.15,.05,.06,br,sx*3.35,2.44+i*.19,-1.36-i*.30)
     });
-  });
-  plane(grp, 1.44, 1.0, basic(face), 0, 0, .085);
-  return grp;
+    Pp([sx*2.82,3.25,-1.3],[sx*2.82,4.35,-3.2],.045,br);
+    Pp([sx*3.88,3.25,-1.3],[sx*3.88,4.35,-3.2],.045,br);
+    for(let i=0;i<4;i++) C(.035,.035,.95,ir,sx*2.82,2.8+i*.3,-1.4-i*.55)
+  }
+  const rail=(a,b,h=.92)=>{
+    Pp([a[0],a[1]+h,a[2]],[b[0],b[1]+h,b[2]],.045,ir);
+    Pp([a[0],a[1]+h*.55,a[2]],[b[0],b[1]+h*.55,b[2]],.028,br)
+    const n=max(2,rnd(hypot(b[0]-a[0],b[2]-a[2])/.8));
+    for(let i=0;i<=n;i++) C(.032,.032,h,ir,a[0]+(b[0]-a[0])*i/n,a[1]+h/2,a[2]+(b[2]-a[2])*i/n)
+  };
+  rail([-3.45,2.3,.1],[-3.45,2.3,3.6]);
+  rail([3.45,2.3,-1.2],[3.45,2.3,3.6]);
+  rail([-3.45,2.3,3.85],[-1.5,2.3,3.85],.8);
+  rail([1.5,2.3,3.85],[3.45,2.3,3.85],.8)
+  rail([-2.8,3.5,-2.65],[-2.8,3.5,-4.6],.85);
+  rail([2.8,3.5,-2.65],[2.8,3.5,-4.6],.85);
+  Pp([-5.6,2.55,-.6],[-5.6,2.55,-4.9],.11,cu)
+  Pp([-5.6,2.55,-4.9],[5.4,2.55,-5.15],.11,cu);
+  Pp([-5.35,2.85,-.6],[-5.35,2.85,-4.9],.07,vd);
+  Pp([-5.35,2.85,-4.9],[5.4,2.85,-5.15],.07,vd)
+  Pp([0,2.55,-5.1],[0,3.6,-5.15],.13,cu);
+  Pp([5.4,2.55,-5.15],[5.9,2.55,-2.2],.09,cu);
+  Pp([-6.7,7.6,-5.2],[6.7,7.6,-5.2],.09,cu)
+  Pp([-6.7,7.25,-5.2],[6.7,7.25,-5.2],.06,br);
+  for(const x of [-6.2,-2.0,2.2,6.2]){
+    C(.16,.16,.3,br,x,2.55,-5.12).rotation.z=PI/2
+    const vw=tor(rs,.22,.035,8,22);
+    put(g,vw,x,3.0,-5.05);
+    C(.035,.035,.3,br,x,2.8,-5.08)
+  }
+  R.glows=[];
+  for(const [x,z] of [[-3.6,.6],[1.55,-3.8],[3.6,.6],[-5.4,-3.4],[5.4,-3.4]]){
+    C(.02,.02,1.5,ir,x,8.05,z);
+    const shade=C(.09,.42,.34,standardMaterial('#1f4a4a',.4,.6),x,7.2,z,24)
+    shade.material.side=DoubleSide;
+    const bulb=makeSphere(glowM('#ffd98a'),.15,18,14);
+    put(g,bulb,x,7.02,z);
+    const spr=glow([0,'#ffcd6ee6',1,'#ffb45000'])
+    spr.scale.set(1.35,1.35,1);
+    put(g,spr,x,7.02,z);
+    R.glows.push(spr);
+    const pt=new PointLight(P.am,11,11,1.7);
+    put(g,pt,x,6.9,z)
+  }
+  const shaft=Pl(3.7,7.2,new Basic({
+    transparent:true,opacity:.38,depthWrite:false,side:DoubleSide,blending:AdditiveBlending,map:canvasTexture(128,256,(c)=>{
+      const r=lin(c,0,0,128,0,[0,fade(P.st,0),.5,'#cde4da94',1,fade(P.st,0)])
+      rect(c,r,0,0,128,256);c.globalCompositeOperation='destination-out';const f=lin(c,0,0,0,256,[0,'#00000000',1,'#000000eb'])
+      rect(c,f,0,0,128,256)})}),-2.7,4.5,-2.7);
+  setRotation(shaft,-1.02,0,.10);
+  for(const [x,z,r] of [[-4.6,4.5,1.0],[4.4,4.8,1.2],[-5.3,1.4,.8],[5.6,-.6,.9],[0,-2.0,1.3]]){
+    const pd=mesh(new Circle(r,26),new Basic({color:'#1d5652',transparent:true,opacity:.22,depthWrite:false
+    }))
+    setRotation(pd,-PI/2);
+    pd.scale.y=.55;
+    put(g,pd,x,2.31,z)}
+  sign(g,1.5,.8,512,280,[['DANGER',86,P.ru],['HIGH WATER 3.0M',52,P.ch]],-6.9,5.6,2.2,PI/2);
+  return g
 }
-export function buildLockAssemblies(scene, tex, refs, state) {
-  const g = new Group(); scene.add(g);
-  const { iron, brass, copper, verd, rust, darkSteel } = refs.mats;
-  const woodM = mat('#66503a', .94, .05, tex.wood);
-  const sluice = group(g, -5.35, 2.3, .55, .42);
-  box(sluice, 1.25, .22, .95, iron, 0, .11, 0);
-  const body = box(sluice, 1.05, 1.5, .62, mat('#2e5a58', .5, .5, tex.steel), 0, .95, -.12);
-  body.rotation.x = -.06;
-  cyl(sluice, .30, .36, .5, copper, 0, .35, -.35);
-  refs.dialTex = dynTexture(512, 512);
-  const dial = round(basic(refs.dialTex.t, true), .52, 36);
-  place(sluice, dial, -.08, 1.55, .24);
-  refs.valveWheel = group(sluice, -.08, 1.55, .42);
-  const rim = torus(rust, .62, .038, 12, 40); refs.valveWheel.add(rim);
-  const rim2 = torus(brass, .62, .022, 8, 40); rim2.position.z = .05; refs.valveWheel.add(rim2);
-  for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2 + .26;
-    const sp = cyl(refs.valveWheel, .015, .015, .30, rust, cos(a) * .47, sin(a) * .47, 0);
-    sp.rotation.z = a - PI / 2;
-    const knob = ball(brass, .06, 14, 10);
-    knob.position.set(cos(a) * .62, sin(a) * .62, .09); refs.valveWheel.add(knob); }
-  cyl(refs.valveWheel, .13, .13, .18, brass, 0, 0, 0).rotation.x = PI / 2;
-  refs.lever = group(sluice, .62, .55, .25);
-  const la = cyl(refs.lever, .035, .045, 1.05, brass, 0, .5, 0); la.rotation.z = -.18;
-  const grip = ball(mat('#C94B34', .3, .2), .13, 18, 14);
-  place(refs.lever, grip, -.19, 1.02, 0);
-  box(sluice, .2, .5, .3, iron, .62, .35, .25);
-  plane(sluice, 1.05, .3, painted(640, 190, (c, w, h) =>
-    paintSign(c, w, h, [['LOCK 1 · SLUICE', 72, P.amber]])), 0, 2.20, .1);
-  pipe(g, [-5.6, 2.6, .1], [-5.6, 2.55, -.6], .12, copper);
-  pipe(g, [-5.0, 2.4, .9], [-3.6, 1.2, 1.2], .10, copper);
-  const pil = group(g, -1.95, 0, -0.35, .08);
-  for (const dx of [-.47, .47]) cyl(pil, .045, .055, 3.8, iron, dx, 1.8, -.08);
-  box(pil, .98, 3.72, .09, darkSteel, 0, 1.725, -.05);
-  plane(pil, .92, 3.65, painted(420, 1680, drawTidePilasterTexture), 0, 1.725, .005);
-  box(pil, 1.04, .11, .28, brass, 0, 3.62, 0);
-  const tube = cyl(pil, .085, .085, 3.3, new THREE.MeshPhysicalMaterial({
-    color: '#cfe8de', transparent: true, opacity: .30, roughness: .1, metalness: 0 }), .68, 1.65, .06, 18);
-  refs.sightFill = cyl(pil, .068, .068, 1, new MeshBasicMaterial({ color: '#1E7E7A' }), .68, .5, .06, 14);
-  cyl(pil, .13, .15, .2, brass, .68, .02, .06); cyl(pil, .13, .11, .2, brass, .68, 3.36, .06);
-  refs.sightBuoy = ball(rust, .1, 14, 10);
-  place(pil, refs.sightBuoy, .68, .1, .06);
-  pipe(g, [-2.42, .25, -1.02], [-3.6, .25, -.6], .06, copper);
-  gaugeCluster(g, refs, -5.65, 4.62, -1.7, PI / 2.4);
-  const desk = group(g, 4.20, 2.3, 2.75, -.55);
-  box(desk, 2.3, .12, 1.1, woodM, 0, .92, 0);
-  box(desk, 2.15, .72, .95, mat('#7d968c', .6, .3, tex.steel), 0, .48, -.04);
-  for (const dx of [-.72, 0, .72]) {
-    box(desk, .6, .5, .05, darkSteel, dx, .5, .46);
-    const hnd = torus(brass, .09, .02, 8, 18, PI);
-    hnd.position.set(dx, .5, .52); hnd.rotation.z = PI; desk.add(hnd);
+export function buildExteriorStormSea(sc,tex,R){
+  const g=new Group();
+  sc.add(g);
+  const B=(...a)=>addBox(g,...a),Pl=(...a)=>addPlane(g,...a)
+  const{ir:ir,br:br,cu:cu}
+  =R.mats;
+  const shape=new Shape();
+  shape.moveTo(-2.1,-2.7);
+  shape.lineTo(-2.1,.6);
+  shape.absarc(0,.6,2.1,PI,0,true)
+  shape.lineTo(2.1,-2.7);
+  shape.closePath();
+  R.seaT=dynTex(1024,1320);
+  storm(R.seaT.g,1024,1320,0);
+  const geo=new ShapeGeometry(shape,28)
+  {
+    const uv=geo.attributes.uv,setPosition=geo.attributes.position;
+    for(let i=0;i<uv.count;i++) uv.setXY(i,(setPosition.getX(i)+2.1)/4.2,(setPosition.getY(i)+2.7)/5.4)
   }
-  refs.drawer = box(desk, .62, .16, .7, woodM, .72, .78, .45); refs.drawer.visible = false;
-  const log = plane(desk, 1.05, .72, painted(760, 520, paintLogbook), -.42, 1.0, .08);
-  log.rotation.x = -PI / 2 + .12; log.rotation.z = .08;
-  const bal = group(desk, .02, .98, -.20, .55, 1.02);
-  cyl(bal, .20, .26, .08, brass, 0, .04, 0); cyl(bal, .028, .028, .78, brass, 0, .42, 0);
-  refs.balanceBeam = group(bal, 0, .82, 0);
-  const beam = cyl(refs.balanceBeam, .022, .022, 1.05, brass, 0, 0, 0); beam.rotation.z = PI / 2;
-  const fin = ball(brass, .07, 14, 10);
-  fin.position.y = .12; refs.balanceBeam.add(fin);
-  for (const sx of [-1, 1]) {
-    for (const a of [-.5, .5]) pipe(refs.balanceBeam, [sx * .5, 0, 0], [sx * .5 + a * .18, -.30, a * .1], .008, brass);
-    const pan = cyl(refs.balanceBeam, .25, .13, .07, brass, sx * .5, -.34, 0, 24);
-    pan.material = brass;
+  const sea=mesh(geo,basicMaterial(R.seaT.t));
+  put(g,sea,-3.5,5.1,-5.44);
+  R.rainM=createRainGlassMaterial(tex.storm);
+  const rain=mesh(geo.clone(),R.rainM)
+  put(g,rain,-3.5,5.1,-5.36);
+  const arch=tor(ir,2.16,.11,10,36,PI);
+  put(g,arch,-3.5,5.7,-5.32);
+  const arch2=tor(br,2.16,.045,8,36,PI)
+  put(g,arch2,-3.5,5.7,-5.2);
+  B(.2,3.4,.16,ir,-5.65,4.05,-5.32);
+  B(.2,3.4,.16,ir,-1.35,4.05,-5.32);
+  B(4.7,.2,.34,ir,-3.5,2.36,-5.28)
+  B(4.7,.07,.4,br,-3.5,2.5,-5.28);
+  for(const dx of [-1.98,1.98]) B(.07,3.6,.07,ir,-3.5+dx,4.3,-5.3);
+  B(4.2,.06,.07,ir,-3.5,3.05,-5.3)
+  for(const [x,y,r] of [[5.95,6.7,.58],[-6.45,7.6,.45]]){
+    const ring=tor(br,r,.09,10,30);
+    put(g,ring,x,y,-5.34);
+    const glass=mesh(new Circle(r,30),basicMaterial(tex.storm))
+    put(g,glass,x,y,-5.4)
   }
-  refs.deskWeight = cyl(bal, .09, .11, .16, darkSteel, .5, .55, 0); refs.deskWeight.visible = false;
-  cyl(desk, .13, .17, .06, brass, .92, 1.0, .38);
-  pipe(desk, [.92, 1.0, .38], [.82, 1.34, .30], .024, brass);
-  const dshade = cyl(desk, .055, .20, .19, mat('#1f6a58', .35, .5), .78, 1.38, .28, 22);
-  dshade.rotation.z = .5;
-  const dbulb = ball(new MeshBasicMaterial({ color: '#ffe0a0' }), .075, 14, 10);
-  place(desk, dbulb, .83, 1.32, .27);
-  const dpt = new THREE.PointLight('#F2A93B', 13, 7, 1.8); place(desk, dpt, .8, 1.4, .3);
-  cyl(desk, .07, .06, .13, mat('#C94B34', .4, .1), .15, 1.05, .38);
-  for (let i = 0; i < 3; i++) { const roll = cyl(desk, .05, .05, .95, mat('#e3d9bd', .9, 0), .35 + i * .11, 1.03 + (i === 1 ? .07 : 0), -.42);
-    roll.rotation.z = PI / 2; roll.rotation.y = .15; }
-  refs.crankPin3d = group(desk, -.05, 1.06, .35);
-  const pinShaft = cyl(refs.crankPin3d, .035, .035, .42, brass, 0, 0, 0); pinShaft.rotation.z = PI / 2.3;
-  box(refs.crankPin3d, .11, .11, .11, brass, .17, .08, 0);
-  const stool = group(g, 4.2, 2.3, 2.9);
-  cyl(stool, .34, .34, .08, woodM, 0, .68, 0, 22);
-  for (let i = 0; i < 4; i++) { const a = i / 4 * PI * 2 + .4;
-    pipe(stool, [cos(a) * .26, .64, sin(a) * .26], [cos(a) * .34, 0, sin(a) * .34], .03, iron); }
-  const tel = group(g, 5.60, 2.3, -2.55, -.42, 1.26);
-  box(tel, 1.15, 2.5, .5, mat('#3A5556', .5, .5, tex.steel), 0, 1.25, -.1);
-  refs.keypadTex = dynTexture(560, 860);
-  const kface = plane(tel, 1.02, 1.56, basic(refs.keypadTex.t), 0, 1.62, .17);
-  refs.keyMeshes = {};
-  const keys = ['1','2','3','4','5','6','7','8','9','CLR','0','SEND'];
-  keys.forEach((k, i) => {
-    const col = i % 3, row = Math.floor(i / 3);
-    const key = cyl(tel, .12, .135, .07, k === 'SEND' ? mat('#1f7a5e', .35, .5) : brass,
-      -.30 + col * .30, 1.74 - row * .26, .22, 20);
-    key.rotation.x = PI / 2;
-    const cap = new Mesh(new CircleGeometry(.11, 20),
-      painted(128, 128, (c) => {
-        disc(c, 64, 64, 62, k === 'SEND' ? '#14503e' : '#efe4c8');
-        pen(c, '#7D5D27', 5); c.stroke();
-        mono(c, k, 64, 68, k.length > 1 ? 38 : 80, k === 'SEND' ? '#9fd3c2' : '#263B3E');
-      }));
-    place(tel, cap, -.30 + col * .30, 1.74 - row * .26, .265);
-    refs.keyMeshes[k] = key;
-  });
-  refs.relayDoor = box(tel, .86, .52, .06, mat('#4c3a22', .6, .4), 0, .34, .18);
-  plane(refs.relayDoor, .8, .34, painted(512, 220, (c, w, h) =>
-    paintSign(c, w, h, [['RELAY BOX', 84, P.chalk]])), 0, 0, .04);
-  box(tel, .5, .1, .3, woodM, -.85, 1.0, .1);
-  cyl(tel, .05, .05, .22, copper, -.98, 1.18, .1); cyl(tel, .05, .05, .22, copper, -.82, 1.18, .1);
-  pipe(tel, [-1.05, 1.3, .1], [-.65, 1.42, .1], .02, brass);
-  const man = group(g, 4.85, 4.72, -5.15, -.06, 1.32);
-  box(man, 1.25, 1.7, .34, mat('#3A5556', .5, .5, tex.steel), 0, 0, -.08);
-  refs.manoTex = dynTexture(560, 760);
-  plane(man, 1.14, 1.55, basic(refs.manoTex.t), 0, 0, .12);
-  pipe(g, [6.0, 2.7, -3.6], [5.9, 2.55, -2.2], .08, copper);
-  gaugeCluster(g, refs, 5.55, 4.92, .2, -PI / 2.3);
-  const chart = plane(g, 2.62, 1.82, painted(1024, 710, paintWallChart), 2.9, 6.34, -5.36);
-  box(g, 2.76, 1.96, .08, mat('#4a3a22', .7, .1), 2.9, 6.34, -5.44);
-  refs.matrixTex = dynTexture(640, 560);
-  box(g, 1.54, 1.38, .1, mat('#4a3a22', .7, .1), 3.44, 4.42, -5.42);
-  plane(g, 1.46, 1.30, basic(refs.matrixTex.t), 3.44, 4.42, -5.35);
-  const baro = group(g, -5.66, 3.7, -3.85, .62);
-  box(baro, 1.05, .14, .6, woodM, 0, -.62, 0);
-  for (const dx of [-.45, .45]) box(baro, .09, 1.15, .5, woodM, dx, -1.2, 0);
-  box(baro, 1.0, 1.18, .42, mat('#4a3a22', .65, .15, tex.wood), 0, 0, -.06);
-  refs.baroTex = dynTexture(540, 640);
-  plane(baro, .92, 1.09, basic(refs.baroTex.t), 0, 0, .17);
-  const bh = group(g, .35, 4.95, -5.3);
-  const frame = torus(iron, 1.58, .17, 14, 48); bh.add(frame);
-  const frame2 = torus(brass, 1.58, .06, 10, 48);
-  frame2.position.z = .14; bh.add(frame2);
-  for (let i = 0; i < 20; i++) { const a = i / 20 * PI * 2;
-    const b = cyl(bh, .065, .065, .14, brass, cos(a) * 1.58, sin(a) * 1.58, .16, 10);
-    b.rotation.x = PI / 2; }
-  const beyond = new Mesh(new CircleGeometry(1.52, 44),
-    painted(760, 760, (c, w, h) => {
-      paintStormSea(c, w, h, 0, false);
-      rect(c, 'rgba(185,207,201,.14)', 0, 0, w, h * .58);
-      const gr = radial(c, w * .42, h * .26, 30, w / 2, h / 2, w * .70, [[0, 'rgba(255,246,214,.52)'], [.45, 'rgba(220,231,225,.24)'], [1, 'rgba(220,231,225,0)']]);
-      rect(c, gr, 0, 0, w, h);
-      c.fillStyle = '#1d3236'; c.beginPath();
-      c.moveTo(w * .52, h); c.lineTo(w * .60, h * .55); c.lineTo(w * .72, h * .22);
-      c.lineTo(w, 0); c.lineTo(w, h); c.fill();
-      c.fillStyle = 'rgba(220,231,225,.55)';
-      for (let i = 0; i < 26; i++) c.fillRect(w * .62 + (i * 67) % (w * .34), (i * 113) % h, 26 + i % 40, 5);
-      rect(c, '#2e4a4c', w * .18, h * .88, w * .64, h * .12);
-      rect(c, '#F2A93B', w * .18, h * .88, w * .64, 12);
-      c.fillStyle = 'rgba(16,27,30,.55)';
-      c.fillRect(w * .565, h * .06, 38, h * .84); c.fillRect(w * .745, h * .06, 38, h * .84);
-      c.fillStyle = '#101B1E';
-      c.fillRect(w * .56, h * .06, 28, h * .84); c.fillRect(w * .74, h * .06, 28, h * .84);
-      pen(c, '#101B1E', 54); c.beginPath(); c.moveTo(w * .56, h * .96); c.lineTo(w * .77, h * .06); c.stroke();
-      pen(c, '#101B1E', 30); c.beginPath(); c.moveTo(w * .76, h * .96); c.lineTo(w * .94, h * .06); c.stroke();
-      pen(c, '#F2A93B', 14); c.beginPath(); c.moveTo(w * .54, h * .82); c.lineTo(w * .75, h * .00); c.stroke();
-      for (let i = 0; i < 6; i++) { c.fillStyle = '#5d471c';
-        c.fillRect(w * .56, h * (.14 + i * .135) + 10, w * .20, 24);
-        c.fillStyle = '#f0d488';
-        c.fillRect(w * .56, h * (.14 + i * .135), w * .20, 23); }
-      for (let i = 0; i < 5; i++) { c.fillStyle = '#101B1E';
-        c.fillRect(w * .73, h * (.16 + i * .17), w * .09, 8); }
-    }));
-  beyond.position.z = -.12; bh.add(beyond);
-  refs.hatchPivot = group(bh, -1.52, 0, .05);
-  refs.hatchTex = dynTexture(1024, 1024);
-  const door = new Mesh(new THREE.CylinderGeometry(1.52, 1.52, .16, 48), darkSteel);
-  door.rotation.x = PI / 2; place(refs.hatchPivot, door, 1.52, 0, 0);
-  const face = round(basic(refs.hatchTex.t, true), 1.52, 48);
-  place(refs.hatchPivot, face, 1.52, 0, .095);
-  const inner = new Mesh(new CircleGeometry(1.52, 48), painted(760,760,(c,w,h)=>{
-    disc(c, 380,380,378, radial(c,300,280,40,380,380,378,[[0,'#1a2c2f'],[.6,'#122024'],[1,'#081214']]));
-    pen(c, '#C99944', 10);c.beginPath();c.arc(380,380,350,0,7);c.stroke();
-    pen(c, 'rgba(16,27,30,.8)', 6);
-    for(const r of [290,210,130]){c.beginPath();c.arc(380,380,r,0,7);c.stroke();}
-    for(let i=0;i<12;i++){const a=i/12*PI*2;c.save();c.translate(380,380);c.rotate(a);
-      rect(c, '#16262a', 120,-22,185,44);rect(c, '#C99944', 290,-22,18,44);c.restore();}
-    brassDisc(c,380,380,80,'#101e21'); text(c,'07',380,380,50,'#a87424');
-    caption(c,'CAISSON 07 · 1928',380,665,34,'#b8b09a', 4); wear(c,w,h,180);
-  }, true));
-  inner.position.set(1.52,0,-.095); inner.rotation.y=PI; refs.hatchPivot.add(inner);
-  refs.hatchWheel = group(refs.hatchPivot, 1.52, 0, .42);
-  const hw = torus(iron, .36, .042, 12, 38); refs.hatchWheel.add(hw);
-  for (let i = 0; i < 5; i++) { const a = i / 5 * PI * 2 + .31;
-    const sp = cyl(refs.hatchWheel, .024, .024, .36, iron, cos(a) * .18, sin(a) * .18, 0);
-    sp.rotation.z = a - PI / 2;
-    const knob = ball(brass, .06, 14, 10);
-    knob.position.set(cos(a) * .36, sin(a) * .36, .14); refs.hatchWheel.add(knob); }
-  cyl(refs.hatchWheel, .12, .12, .2, brass, 0, 0, 0).rotation.x = PI / 2;
-  refs.bolts = [];
-  for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2 + .26;
-    const b = box(refs.hatchPivot, .42, .13, .1, mat('#a9c2b8', .3, .8),
-      1.52 + cos(a) * 1.28, sin(a) * 1.28, .14);
-    b.rotation.z = a; b.userData.a = a; refs.bolts.push(b); }
-  for (const y of [-.95, 0, .95]) { cyl(bh, .09, .09, .5, iron, -1.58, y, .08);
-    box(bh, .5, .16, .1, iron, -1.35, y, .1); }
-  refs.lockLamps = [];
-  box(bh, 1.7, .34, .18, iron, 0, 1.98, .05);
-  ['1', '2', '3'].forEach((n, i) => {
-    const x = -.55 + i * .55;
-    const ring = torus(brass, .13, .035, 8, 22);
-    place(bh, ring, x, 1.98, .16);
-    const bulb = ball(new MeshBasicMaterial({ color: '#C94B34' }), .115, 18, 14);
-    place(bh, bulb, x, 1.98, .17); refs.lockLamps.push(bulb);
-    plane(bh, .2, .2, painted(96, 96, (c) => {
-      c.clearRect(0, 0, 96, 96); text(c, n, 48, 52, 62, '#F2A93B'); }, true), x, 1.72, .16);
-  });
-  plane(g, 2.35, .44, painted(760, 150, (c, w, h) =>
-    paintSign(c, w, h, [['LOCK 3 · BULKHEAD', 76, P.amber]])), .35, 3.14, -2.42);
-  for (const x of [-.65, 1.35]) cyl(g, .035, .045, 1.0, iron, x, 2.62, -2.46);
-  pipe(g, [-2.7, 2.42, -2.55], [2.7, 2.42, -2.55], .075, copper);
-  for (const x of [-2.1, -1.25, 1.95, 2.55]) { const vw2 = torus(brass, .13, .028, 8, 20);
-    place(g, vw2, x, 2.72, -2.5); cyl(g, .03, .03, .3, brass, x, 2.52, -2.53); }
-  for (const x of [-.9, 1.6]) { const lb = ball(new MeshBasicMaterial({ color: '#F2A93B' }), .085, 14, 10); place(g, lb, x, 3.18, -2.42); }
-  for (const [x, y] of [[.35, 6.9], [4.72, 5.9], [5.95, 5.0]]) {
-    pipe(g, [x, 7.6, -5.15], [x, y, -5.15], .065, copper);
- }
-  const ik = group(g, 2.35, 4.6, -5.25);
-  box(ik, .62, .95, .2, darkSteel, 0, 0, 0);
-  refs.interkomTex = dynTexture(360, 560);
-  plane(ik, .56, .88, basic(refs.interkomTex.t), 0, 0, .12);
-  const horn = cyl(ik, .05, .19, .26, brass, 0, .66, .08, 20); horn.rotation.x = .7;
-  refs.waterMat = createTidalWaterMaterial(tex.foam);
-  refs.water = new Mesh(new THREE.PlaneGeometry(6.38, 4.78, 72, 54), refs.waterMat);
-  refs.water.rotation.x = -PI / 2; place(g, refs.water, 0, 0, 1.2);
-  refs.buoy = group(g, -0.55, .3, .75, 0, 1.38);
-  const bb = cyl(refs.buoy, .36, .42, .12, mat('#C94B34', .75, .3), 0, -.05, 0, 24);
-  cyl(refs.buoy, .38, .38, .06, mat('#263B3E', .7, .2), 0, .02, 0, 24);
-  cyl(refs.buoy, .20, .30, .62, mat('#C99944', .5, .6), 0, .35, 0, 24);
-  for (const [y, r] of [[.18, .29], [.52, .23]]) { const bd = torus(rust, r, .035, 8, 26);
-    bd.rotation.x = PI / 2; bd.position.y = y; refs.buoy.add(bd); }
-  const dome = ball(mat('#7D5D27', .6, .5), .20, 22, 12); dome.scale.y = .18; dome.position.y = .65; refs.buoy.add(dome);
-  cyl(refs.buoy, .028, .028, .20, iron, 0, .78, 0);
-  const blamp = ball(new MeshBasicMaterial({ color: '#F2A93B' }), .105, 16, 12);
-  blamp.position.y = .92; refs.buoy.add(blamp);
-  plane(refs.buoy, .60, .24, painted(420, 170, (c, w, h) =>
-    paintSign(c, w, h, [['TIDE GAUGE', 74, P.chalk]])), 0, .32, .30);
-  refs.floatTube = new Group(); refs.floatTube.position.set(1.7, .3, .6);
-  refs.floatTube.rotation.set(.2, .6, 1.25); g.add(refs.floatTube);
-  cyl(refs.floatTube, .14, .14, .78, copper, 0, 0, 0, 22);
-  cyl(refs.floatTube, .16, .16, .14, brass, 0, .44, 0, 22);
-  cyl(refs.floatTube, .15, .12, .1, verd, 0, -.42, 0, 22);
-  for (let i = 0; i < 3; i++) { const r = torus(brass, .145, .02, 6, 22);
-    r.rotation.x = PI / 2; r.position.y = -.25 + i * .25; refs.floatTube.add(r); }
-  for (const dx of [-.22, .22]) pipe(g, [2.9 + dx, 0, -1.05], [2.9 + dx, 3.1, -1.05], .035, iron);
-  for (let i = 0; i < 9; i++) pipe(g, [2.68, .3 + i * .32, -1.05], [3.12, .3 + i * .32, -1.05], .026, brass);
-  for (const [x, z] of [[-6.3, -.6], [6.2, 3.1]]) {
-    for (let i = 0; i < 16; i++) { const link = torus(iron, .07, .018, 6, 12);
-      link.position.set(x + sin(i * .7) * .05, 6.6 - i * .13, z); link.rotation.y = i % 2 ? 1.4 : 0; g.add(link); }
-    const hook = torus(iron, .16, .035, 8, 18, 4.2);
-    hook.position.set(x, 4.35, z); hook.rotation.z = 2.4; g.add(hook);
-  }
-  const pump = group(g, -6.14, 2.3, -1.2, .5);
-  cyl(pump, .42, .48, 1.5, mat('#2e5a58', .45, .6, tex.steel), 0, .75, 0, 24);
-  cyl(pump, .2, .3, .4, brass, 0, 1.7, 0, 18);
-  const fly = torus(iron, .55, .06, 10, 34);
-  fly.position.set(.62, .85, 0); fly.rotation.y = PI / 2; pump.add(fly); refs.flywheel = fly;
-  for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2;
-    const sp = cyl(fly, .03, .03, .55, iron, cos(a) * .27, sin(a) * .27, 0); sp.rotation.z = a - PI / 2; }
-  pipe(g, [-6.35, 4.2, -1.2], [-6.6, 7.4, -2.2], .08, copper);
-  for (let i = 0; i < 4; i++) {
-    const x = 6.14, z = 3.4 - i * .52;
-    cyl(g, .21, .21, 1.55, i % 2 ? verd : mat('#6d5a3a', .5, .5), x, 3.1, z, 18);
-    cyl(g, .07, .14, .22, brass, x, 3.98, z, 12);
-    const vw = torus(rust, .11, .025, 6, 16);
-    vw.position.set(x, 4.16, z); vw.rotation.x = PI / 2; g.add(vw);
-  }
-  const crateM = mat('#8a6f4d', .85, 0, tex.wood);
-  [[-6.2, 2.75, 3.6, .9, .2], [-6.1, 3.6, 3.7, .7, -.15], [-5.2, 2.65, 4.1, .7, .5],
-   [6.3, 2.7, -4.7, .8, .1], [-6.3, 2.7, -4.6, .8, .3]].forEach(([x, y, z, s, r]) => {
-    const c = box(g, s, s * .82, s, crateM, x, y, z, r);
-    box(g, s * 1.04, .08, s * 1.04, mat('#5a4030', .85, 0), x, y + s * .38, z, r);
-  });
-  for (const [x, z, col] of [[-6.4, 1.9, '#3A5556'], [-5.8, 2.5, '#9a4a34'], [6.5, 4.6, '#263B3E']]) {
-    cyl(g, .34, .34, .95, mat(col, .55, .4), x, 2.78, z, 22);
-    for (const y of [2.45, 2.8, 3.15]) { const r = torus(iron, .35, .025, 6, 26);
-      r.rotation.x = PI / 2; place(g, r, x, y, z); }
-  }
-  const shelf = group(g, 5.15, 3.4, .4, -PI / 2);
-  for (let s = 0; s < 3; s++) {
-    box(shelf, 1.9, .07, .42, woodM, 0, s * .78, 0);
-    for (let i = 0; i < 6; i++) {
-      const hgt = .34 + ((i * 37 + s * 13) % 10) / 38;
-      const jar = cyl(shelf, .085, .09, hgt, new THREE.MeshPhysicalMaterial({
-        color: ['#1d3d38', '#4f3c1c', '#263e42', '#45281c'][(i + s) % 4],
-        transparent: true, opacity: .97, roughness: .2 }), -.78 + i * .31, s * .78 + hgt / 2 + .05, 0, 14);
-      cyl(shelf, .07, .07, .06, brass, -.78 + i * .31, s * .78 + hgt + .08, 0, 12);
-    }
-  }
-  for (const dx of [-.95, .95]) box(shelf, .08, 2.3, .42, woodM, dx, .75, 0);
-  for (let i = 0; i < 4; i++) { const r = torus(mat('#57492e', .95, 0), .34 - i * .045, .042, 8, 28); r.rotation.x = PI / 2; place(g, r, -3.55, 2.36 + i * .07, 2.45); }
-  const life = group(g, -5.95, 5.4, -2.6, PI / 2);
-  life.add(torus(mat('#e9e2cc', .8, 0), .46, .14, 12, 32));
-  for (let i = 0; i < 4; i++) { const a = i / 4 * PI * 2 + .4;
-    const seg = torus(rust, .46, .145, 12, 8, .7);
-    seg.rotation.z = a; life.add(seg); }
-  const coat = group(g, 6.15, 4.6, 2.6, -PI / 2);
-  const coatBody = cyl(coat, .20, .34, 1.25, mat('#a87c2e', .65, .05), 0, -.5, 0, 16);
-  coatBody.scale.z = .55;
-  const sou = cyl(coat, .30, .36, .12, mat('#a87c2e', .65, .05), 0, .28, 0, 18); sou.scale.z = .8;
-  cyl(coat, .17, .19, .2, mat('#b57f24', .65, .05), 0, .4, 0, 16);
-  refs.buoyChain = [];
-  for (let i = 0; i < 28; i++) { const l = torus(iron, .058, .026, 6, 12);
-    l.rotation.y = i % 2 ? 1.3 : 0; g.add(l); refs.buoyChain.push(l); }
-  refs.hoverGlow = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: canvasTexture(160, 160, (c) => { pen(c, 'rgba(242,169,59,.95)', 7);
-      c.beginPath(); c.arc(80, 80, 68, 0, 7); c.stroke();
-      const r = radial(c, 80, 80, 8, 80, 80, 78, [[0, 'rgba(242,169,59,.28)'], [1, 'rgba(242,169,59,0)']]);
-      rect(c, r, 0, 0, 160, 160); }),
-    transparent: true, depthWrite: false }));
-  refs.hoverGlow.scale.set(2.4, 2.4, 1); refs.hoverGlow.visible = false; g.add(refs.hoverGlow);
-  refs.hoverSets = { 1: [sluice, pil], 2: [desk], 3: [tel, man],
-    4: [refs.buoy, refs.floatTube], 5: [baro], 6: [bh, ik] };
-  return g;
+  R.beacon=glow([0,'#ffebb4ff',.35,fade(P.am,.55),1,fade(P.am,0)]);
+  put(g,R.beacon,-2.07,6.80,-5.22);
+  R.beamG=Pl(3.9,1.2,new Basic({
+    transparent:true,depthWrite:false,side:DoubleSide,map:canvasTexture(256,96,(c)=>{
+      const r=lin(c,256,0,0,0,[0,'#d66808fa',.55,'#e88212b8',1,fade(P.am,0)])
+      setFill(c,r);beginPath(c);moveTo(c,256,48);lineTo(c,0,2);lineTo(c,0,94);fillPath(c)
+    })}),-3.95,6.72,-5.24);
+  setRotation(R.beamG,0,0,.06);
+  return g
 }
-export function syncSceneWithPuzzleState(refs, state, shown, t, doorK = 0, tumbler = {}, ringKick = 0) {
-  refs.water.visible = shown > .03;
-  refs.water.position.y = Math.max(.04, shown);
-  const spread = shown > 2.25 ? 1 + Math.min(.55, (shown - 2.25) * .8) : 1;
-  refs.water.scale.set(spread, shown > 2.25 ? 1.35 : 1, 1);
-  refs.buoy.position.y = computeBuoyElevation(shown, t) + .18;
-  refs.buoy.rotation.z = shown > .1 ? sin(t * 1.7) * .07 : 0;
-  refs.buoy.rotation.x = shown > .1 ? cos(t * 1.3) * .05 : 0;
-  refs.floatTube.visible = !state.items.includes('float-tube');
-  refs.floatTube.position.y = computeBuoyElevation(shown, t + 2) + .1;
-  refs.floatTube.rotation.z = 1.25 + (shown > .1 ? sin(t * 2) * .1 : 0);
-  const fill = Math.max(.02, shown);
-  refs.sightFill.scale.y = fill; refs.sightFill.position.y = fill / 2;
-  refs.sightBuoy.position.y = fill + .06;
-  const cols = ['#C94B34', '#4C9A86'];
-  refs.lockLamps[0].material.color.set(state.lock1 ? cols[1] : cols[0]);
-  refs.lockLamps[1].material.color.set(state.lock2 ? cols[1] : cols[0]);
-  refs.lockLamps[2].material.color.set(state.lock3 || state.water >= 3 ? cols[1] : cols[0]);
-  refs.crankPin3d.visible = !state.items.includes('crank-pin');
-  refs.drawer.visible = state.drawerOpen;
-  refs.deskWeight.visible = state.weightPlaced;
-  refs.balanceBeam.rotation.z = state.weightPlaced ? -.16 : sin(t * .8) * .02;
-  refs.relayDoor.rotation.x = state.lock2 ? -1.9 : 0;
-  refs.relayDoor.position.y = state.lock2 ? .12 : .34;
-  refs.hatchPivot.rotation.y = -doorK * 3.62;
-  const kick = ringKick ? Math.max(0, 1 - (performance.now() - ringKick) / 225) : 0;
-  refs.hatchWheel.rotation.z = -(tumbler.wheel || 0) * 5.2 + sin(kick * PI) * .12;
-  (refs.bolts || []).forEach((b, i) => {
-    const k = state.escaped ? Math.min(1, Math.max(0, ((tumbler.elapsed || 0) - i * 130) / 130)) : 0;
-    const r = 1.28 - k * .34, a = b.userData.a;
-    b.position.set(1.52 + cos(a) * r, sin(a) * r, .14); });
-  (refs.buoyChain || []).forEach((l, i) => {
-    const k = i / 27, a = refs.buoy.position;
-    l.position.set(a.x - .3 + (-1.80 - a.x + .3) * k, a.y + .10 + (shown * .5 + .2 - a.y - .10) * k - sin(k * PI) * .22, .75 - k * 1.05); });
-  refs.flywheel.rotation.x = t * (shown > .1 ? .7 : .12);
-  const cyc = t % 7.5;
-  const flash = [0, 1.5, 3.0].some(s => cyc > s && cyc < s + 1.05) ? 1 : 0;
-  refs.beacon.material.opacity = flash ? 1 : .12;
-  const bs = flash ? 1.12 : .45; refs.beacon.scale.set(bs, bs, 1);
-  if (refs.beaconBeam) refs.beaconBeam.material.opacity = flash ? .95 : 0;
+function gauge(g,R,x,y,z,ry){
+  const gr=addGroup(g,x,y,z,ry);
+  addBox(gr,1.5,1.05,.14,R.mats.dk,0,0,0);
+  const face=canvasTexture(640,450,(c,w,h)=>{
+    plate(c,4,4,w-8,h-8,'#24383c')
+    cap(c,'PIPE PRESSURE',w/2,36,34,P.am,3);[[120,170,86,.7,'WELL'],[320,155,104,.45,'SEA'],[520,170,86,.85,'SEAL'],
+    [200,360,62,.3,'AIR'],[440,360,62,.62,'PUMP']].forEach(([cx,centerY,r,f,lab])=>{
+      brass(c,cx,centerY,r,'#efe4c8')
+      for(let i=0;i<=10;i++){
+        const a=PI*.75+i/10*PI*1.5;pen(c,i>7?P.ru:P.sl,4);beginPath(c);moveTo(c,cx+cos(a)*r*.66,centerY+sin(a)*r*.66);lineTo(c,cx+cos(a)*r*.79,centerY+sin(a)*r*.79)
+        strokePath(c)}
+      const a=PI*.75+f*PI*1.5;pen(c,P.ru,7);beginPath(c);moveTo(c,cx,centerY);lineTo(c,cx+cos(a)*r*.72,centerY+sin(a)*r*.72);strokePath(c);disc(c,cx,centerY,10,P.ik);cap(c,lab,cx,centerY+r*.52,24,P.sd,2)
+    })
+  });
+  addPlane(gr,1.44,1.0,basicMaterial(face),0,0,.085);
+  return gr
 }
-export function redrawDynamicFaces(refs, state) {
-  const redo = (d, fn) => { d.g.clearRect(0, 0, d.w, d.h); fn(d.g, d.w, d.h); d.t.needsUpdate = true; };
-  redo(refs.dialTex, (g, w, h) => paintSluiceDial(g, w, h, state.dialNotch));
-  redo(refs.manoTex, (g, w, h) => paintManometer(g, w, h, state.specimenOpen));
-  redo(refs.matrixTex, (g, w, h) => drawTideChartMatrix(g, w, h, state.cardApplied));
-  redo(refs.baroTex, (g, w, h) => drawBarographPaper(g, w, h, state.barographOpen));
-  redo(refs.hatchTex, (g, w, h) => paintHatchFace(g, w, h, state.rings, state.escaped));
-  redo(refs.keypadTex, (g, w, h) => {
-    paintKeypadFace(g, w, h, state.keypad, state.lock2, state.vaneLive);
-    mono(g, state.lock2 ? 'RELAY OPEN · VANE W' : 'MANO + CARD', w / 2, h * .955, 34,
-      state.lock2 ? '#9fd3c2' : P.horizon);
+export function buildLockAssemblies(sc,tex,R,st){
+  const g=new Group();
+  sc.add(g);
+  const B=(...a)=>addBox(g,...a),C=(...a)=>addCylinder(g,...a),Pp=(...a)=>addPipe(g,...a),Pl=(...a)=>addPlane(g,
+  ...a)
+  const{ir:ir,br:br,cu:cu,vd:vd,rs:rs,dk:dk}
+  =R.mats;
+  const wd=standardMaterial('#66503a',.94,.05,tex.wood);
+  const steelP=standardMaterial(P.wt,.5,.5,tex.steel),teal=standardMaterial('#2e5a58',.5,.5,tex.steel),woodD=standardMaterial('#4a3a22',
+  .7,.1)
+  const slu=addGroup(g,-5.35,2.3,.55,.42);
+  addBox(slu,1.25,.22,.95,ir,0,.11,0);
+  const body=addBox(slu,1.05,1.5,.62,teal,0,.95,-.12);
+  setRotation(body,-.06)
+  addCylinder(slu,.30,.36,.5,cu,0,.35,-.35);
+  const dial=round((()=>{const m=dynM(R,'dialT',512,512);m.transparent=true;return m
+  })(),.52,36)
+  put(slu,dial,-.08,1.55,.24);
+  R.valve=addGroup(slu,-.08,1.55,.42);
+  const rim=tor(rs,.62,.038,12,40);
+  R.valve.add(rim);
+  const rim2=tor(br,.62,.022,8,40)
+  rim2.position.z=.05;
+  R.valve.add(rim2);
+  rep(6,i=>{
+    const a=i/6*PI*2+.26;const sp=addCylinder(R.valve,.015,.015,.30,rs,cos(a)*.47,sin(a)*.47,0)
+    setRotation(sp,0,0,a-PI/2);const knob=makeSphere(br,.06,14,10);setPosition(knob,cos(a)*.62,sin(a)*.62,.09);R.valve.add(knob)
   });
-  redo(refs.interkomTex, (g, w, h) => {
-    plate(g, 4, 4, w - 8, h - 8, '#1d3236');
-    caption(g, 'STALL', w / 2, 58, 52, P.amber, 4);
-    caption(g, 'MONITOR', w / 2, 112, 52, P.amber, 4);
-    for (let i = 0; i < 7; i++) { g.fillStyle = '#101B1E';
-      g.beginPath(); g.roundRect(55, 165 + i * 30, w - 110, 13, 7); g.fill(); }
-    disc(g, w / 2, 430, 30, '#C94B34');
-    pen(g, P.brass, 6); g.stroke();
-    mono(g, 'HINT 90s', w / 2, 512, 38, P.chalk);
+  addCylinder(R.valve,.13,.13,.18,br,0,0,0).rotation.x=PI/2
+  R.lever=addGroup(slu,.62,.55,.25);
+  const la=addCylinder(R.lever,.035,.045,1.05,br,0,.5,0);
+  setRotation(la,0,0,-.18);
+  const grip=makeSphere(standardMaterial(P.ru,.3,.2),.13,18,14)
+  put(R.lever,grip,-.19,1.02,0);
+  addBox(slu,.2,.5,.3,ir,.62,.35,.25);
+  sign(slu,1.05,.3,640,190,[['LOCK 1 · SLUICE',72,P.am]],0,2.20,.1)
+  Pp([-5.6,2.6,.1],[-5.6,2.55,-.6],.12,cu);
+  Pp([-5.0,2.4,.9],[-3.6,1.2,1.2],.10,cu);
+  const pil=addGroup(g,-1.95,0,-0.35,.08);
+  for(const dx of [-.47,.47]) addCylinder(pil,.045,.055,3.8,ir,dx,1.8,-.08)
+  addBox(pil,.98,3.72,.09,dk,0,1.725,-.05);
+  addPlane(pil,.92,3.65,paint(420,1680,drawTidePilasterTexture),0,1.725,.005);
+  addBox(pil,1.04,.11,.28,br,0,3.62,0)
+  const tube=addCylinder(pil,.085,.085,3.3,new Phys({color:'#cfe8de',transparent:true,opacity:.30,roughness:.1,
+    metalness:0}),.68,1.65,.06,18)
+  R.sight=addCylinder(pil,.068,.068,1,glowM(P.wa),.68,.5,.06,14);
+  addCylinder(pil,.13,.15,.2,br,.68,.02,.06);
+  addCylinder(pil,.13,.11,.2,br,.68,3.36,.06)
+  R.sightB=makeSphere(rs,.1,14,10);
+  put(pil,R.sightB,.68,.1,.06);
+  Pp([-2.42,.25,-1.02],[-3.6,.25,-.6],.06,cu);
+  gauge(g,R,-5.65,4.62,-1.7,PI/2.4)
+  const desk=addGroup(g,4.20,2.3,2.75,-.55);
+  addBox(desk,2.3,.12,1.1,wd,0,.92,0);
+  addBox(desk,2.15,.72,.95,standardMaterial('#7d968c',.6,.3,tex.steel),0,.48,-.04)
+  for(const dx of [-.72,0,.72]){
+    addBox(desk,.6,.5,.05,dk,dx,.5,.46);
+    const hnd=tor(br,.09,.02,8,18,PI);
+    setPosition(hnd,dx,.5,.52);
+    setRotation(hnd,0,0,PI)
+    desk.add(hnd)
+  }
+  R.drawer=addBox(desk,.62,.16,.7,wd,.72,.78,.45);
+  R.drawer.visible=false;
+  const log=addPlane(desk,1.05,.72,paint(760,520,logFace),-.42,1.0,.08)
+  setRotation(log,-PI/2+.12,0,.08);
+  const bal=addGroup(desk,.02,.98,-.20,.55,1.02);
+  addCylinder(bal,.20,.26,.08,br,0,.04,0);
+  addCylinder(bal,.028,.028,.78,br,0,.42,0)
+  R.beam=addGroup(bal,0,.82,0);
+  const beam=addCylinder(R.beam,.022,.022,1.05,br,0,0,0);
+  setRotation(beam,0,0,PI/2);
+  const fin=makeSphere(br,.07,14,10);
+  fin.position.y=.12
+  R.beam.add(fin);
+  for(const sx of [-1,1]){
+    for(const a of [-.5,.5]) addPipe(R.beam,[sx*.5,0,0],[sx*.5+a*.18,-.30,a*.1],.008,br)
+    const pan=addCylinder(R.beam,.25,.13,.07,br,sx*.5,-.34,0,24);
+    pan.material=br
+  }
+  R.deskW=addCylinder(bal,.09,.11,.16,dk,.5,.55,0);
+  R.deskW.visible=false;
+  addCylinder(desk,.13,.17,.06,br,.92,1.0,.38);
+  addPipe(desk,[.92,1.0,.38],[.82,1.34,.30],.024,br)
+  const dshade=addCylinder(desk,.055,.20,.19,standardMaterial('#1f6a58',.35,.5),.78,1.38,.28,22);
+  setRotation(dshade,0,0,.5);
+  const dbulb=makeSphere(glowM('#ffe0a0'),.075,14,10)
+  put(desk,dbulb,.83,1.32,.27);
+  const dpt=new PointLight(P.am,13,7,1.8);
+  put(desk,dpt,.8,1.4,.3);
+  addCylinder(desk,.07,.06,.13,standardMaterial(P.ru,.4,.1),.15,1.05,.38)
+  rep(3,i=>{
+    const roll=addCylinder(desk,.05,.05,.95,standardMaterial('#e3d9bd',.9,0),.35+i*.11,1.03+(i==1?.07:0),-.42);setRotation(roll,
+    0,.15,PI/2)});
+  R.pin3d=addGroup(desk,-.05,1.06,.35)
+  const pinShaft=addCylinder(R.pin3d,.035,.035,.42,br,0,0,0);
+  setRotation(pinShaft,0,0,PI/2.3);
+  addBox(R.pin3d,.11,.11,.11,br,.17,.08,0);
+  const stool=addGroup(g,4.2,2.3,2.9)
+  addCylinder(stool,.34,.34,.08,wd,0,.68,0,22);
+  rep(4,i=>{
+    const a=i/4*PI*2+.4;addPipe(stool,[cos(a)*.26,.64,sin(a)*.26],[cos(a)*.34,0,sin(a)*.34],.03,ir)
+  })
+  const tel=addGroup(g,5.60,2.3,-2.55,-.42,1.26);
+  addBox(tel,1.15,2.5,.5,steelP,0,1.25,-.1);
+  const kface=addPlane(tel,1.02,1.56,dynM(R,'keyTex',560,860),0,1.62,.17)
+  R.keys3d={};
+  const keys=['1','2','3','4','5','6','7','8','9','CLR','0','SEND'];
+  keys.map((k,i)=>{
+    const col=i%3,row=floor(i/3)
+    const key=addCylinder(tel,.12,.135,.07,k=='SEND'?standardMaterial('#1f7a5e',.35,.5):br,-.30+col*.30,1.74-row*.26,
+    .22,20);setRotation(key,PI/2);const cap=mesh(new Circle(.11,20),paint(128,128,(c)=>{
+      disc(c,64,64,62,k=='SEND'?'#14503e' :'#efe4c8')
+      pen(c,P.sd,5);strokePath(c);mono(c,k,64,68,k.length>1?38:80,k=='SEND'?'#9fd3c2' :P.sl)
+    }));put(tel,cap,-.30+col*.30,1.74-row*.26,.265);R.keys3d[k]=key
   });
+  R.relay=addBox(tel,.86,.52,.06,standardMaterial('#4c3a22',.6,.4),0,.34,.18);
+  sign(R.relay,.8,.34,512,220,[['RELAY BOX',84,P.ch]],0,0,.04)
+  addBox(tel,.5,.1,.3,wd,-.85,1.0,.1);
+  addCylinder(tel,.05,.05,.22,cu,-.98,1.18,.1);
+  addCylinder(tel,.05,.05,.22,cu,-.82,1.18,.1);
+  addPipe(tel,[-1.05,1.3,.1],[-.65,1.42,.1],.02,br)
+  const man=addGroup(g,4.85,4.72,-5.15,-.06,1.32);
+  addBox(man,1.25,1.7,.34,steelP,0,0,-.08);
+  addPlane(man,1.14,1.55,dynM(R,'manoT',560,760),0,0,.12)
+  Pp([6.0,2.7,-3.6],[5.9,2.55,-2.2],.08,cu);
+  gauge(g,R,5.55,4.92,.2,-PI/2.3);
+  const chart=Pl(2.62,1.82,paint(1024,710,chartFace),2.9,6.34,-5.36)
+  B(2.76,1.96,.08,woodD,2.9,6.34,-5.44);
+  B(1.54,1.38,.1,woodD,3.44,4.42,-5.42);
+  Pl(1.46,1.30,dynM(R,'matTex',640,560),3.44,4.42,-5.35)
+  const baro=addGroup(g,-5.66,3.7,-3.85,.62);
+  addBox(baro,1.05,.14,.6,wd,0,-.62,0);
+  for(const dx of [-.45,.45]) addBox(baro,.09,1.15,.5,wd,dx,-1.2,0)
+  addBox(baro,1.0,1.18,.42,standardMaterial('#4a3a22',.65,.15,tex.wood),0,0,-.06);
+  addPlane(baro,.92,1.09,dynM(R,'baroT',540,640),0,0,.17);
+  const bh=addGroup(g,.35,4.95,-5.3)
+  const frame=tor(ir,1.58,.17,14,48);
+  bh.add(frame);
+  const frame2=tor(br,1.58,.06,10,48);
+  frame2.position.z=.14;
+  bh.add(frame2)
+  rep(20,i=>{
+    const a=i/20*PI*2;const b=addCylinder(bh,.065,.065,.14,br,cos(a)*1.58,sin(a)*1.58,.16,10);setRotation(b,PI/2)
+  });
+  const beyond=mesh(new Circle(1.52,44),paint(760,760,(c,w,h)=>{
+    storm(c,w,h,0,false)
+    rect(c,fade(P.st,.14),0,0,w,h*.58);const gr=radial(c,w*.42,h*.26,30,w/2,h/2,w*.70,[0,'#fff6d685',.45,fade(P.fg,.24),1,fade(P.fg,0)])
+    rect(c,gr,0,0,w,h);setFill(c,'#1d3236');beginPath(c);moveTo(c,w*.52,h);lineTo(c,w*.60,h*.55);lineTo(c,w*.72,h*.22);lineTo(c,w,0);lineTo(c,w,h);fillPath(c);setFill(c,fade(P.fg,.55))
+    for(let i=0;i<26;i++) fillRect(c,w*.62+(i*67)%(w*.34),(i*113)%h,26+i%40,5);rect(c,'#2e4a4c',w*.18,h*.88,w*.64,h*.12);rect(c,P.am,w*.18,h*.88,w*.64,12)
+    setFill(c,fade(P.ik,.55));fillRect(c,w*.565,h*.06,38,h*.84);fillRect(c,w*.745,h*.06,38,h*.84);setFill(c,P.ik);fillRect(c,w*.56,h*.06,28,h*.84);fillRect(c,w*.74,h*.06,28,h*.84)
+    pen(c,P.ik,54);beginPath(c);moveTo(c,w*.56,h*.96);lineTo(c,w*.77,h*.06);strokePath(c);pen(c,P.ik,30);beginPath(c);moveTo(c,w*.76,h*.96);lineTo(c,w*.94,h*.06)
+    strokePath(c);pen(c,P.am,14);beginPath(c);moveTo(c,w*.54,h*.82);lineTo(c,w*.75,h*.00);strokePath(c);rep(6,i=>{
+      setFill(c,'#5d471c');fillRect(c,w*.56,h*(.14+i*.135)+10,w*.20,24)
+      setFill(c,'#f0d488');fillRect(c,w*.56,h*(.14+i*.135),w*.20,23)});rep(5,i=>{
+      setFill(c,P.ik);fillRect(c,w*.73,h*(.16+i*.17),w*.09,8)})
+  }));
+  beyond.position.z=-.12;
+  bh.add(beyond);
+  R.pivot=addGroup(bh,-1.52,0,.05);
+  const door=mesh(new CylGeo(1.52,1.52,.16,48),dk)
+  setRotation(door,PI/2);
+  put(R.pivot,door,1.52,0,0);
+  const face=round((()=>{const m=dynM(R,'hatchT',1024,1024);m.transparent=true;return m
+  })(),1.52,48)
+  put(R.pivot,face,1.52,0,.095);
+  const inner=mesh(new Circle(1.52,48),paint(760,760,(c,w,h)=>{
+    disc(c,380,380,378,radial(c,300,280,40,380,380,378,[0,'#1a2c2f',.6,'#122024',1,'#081214']))
+    ring(c,380,380,350,P.br,10);pen(c,fade(P.ik,.8),6);for(const r of [290,210,130]){
+      beginPath(c);arcPath(c,380,380,r,0,7);strokePath(c)}
+    rep(12,i=>{
+      const a=i/12*PI*2;saveCtx(c);translateCtx(c,380,380);c.rotate(a);rect(c,'#16262a',120,-22,185,44);rect(c,P.br,290,-22,18,44)
+      restoreCtx(c)});brass(c,380,380,80,'#101e21');text(c,'07',380,380,50,'#a87424');cap(c,'CAISSON 07 · 1928',380,665,34,'#b8b09a',4)
+    wear(c,w,h,180)
+  },true));
+  setPosition(inner,1.52,0,-.095);
+  setRotation(inner,0,PI);
+  R.pivot.add(inner);
+  R.wheel=addGroup(R.pivot,1.52,0,.42);
+  const hw=tor(ir,.36,.042,12,38)
+  R.wheel.add(hw);
+  rep(5,i=>{
+    const a=i/5*PI*2+.31;const sp=addCylinder(R.wheel,.024,.024,.36,ir,cos(a)*.18,sin(a)*.18,0);setRotation(sp,
+    0,0,a-PI/2)
+    const knob=makeSphere(br,.06,14,10);setPosition(knob,cos(a)*.36,sin(a)*.36,.14);R.wheel.add(knob)
+  });
+  addCylinder(R.wheel,.12,.12,.2,br,0,0,0).rotation.x=PI/2
+  R.bolts=[];
+  rep(6,i=>{
+    const a=i/6*PI*2+.26;const b=addBox(R.pivot,.42,.13,.1,standardMaterial('#a9c2b8',.3,.8),1.52+cos(a)*1.28,sin(a)*1.28,
+    .14)
+    setRotation(b,0,0,a);b.userData.a=a;R.bolts.push(b)});
+  for(const y of [-.95,0,.95]){addCylinder(bh,.09,.09,.5,ir,-1.58,y,.08);
+    addBox(bh,.5,.16,.1,ir,-1.35,y,.1)}
+  R.lamps=[];
+  addBox(bh,1.7,.34,.18,ir,0,1.98,.05);
+  ['1','2','3'].forEach((n,i)=>{
+    const x=-.55+i*.55;const ring=tor(br,.13,.035,8,22)
+    put(bh,ring,x,1.98,.16);const bulb=makeSphere(glowM(P.ru),.115,18,14);put(bh,bulb,x,1.98,.17);R.lamps.push(bulb);addPlane(bh,
+    .2,.2,paint(96,96,(c)=>{c.clearRect(0,0,96,96)
+      text(c,n,48,52,62,P.am)},true),x,1.72,.16)
+  });
+  sign(g,2.35,.44,760,150,[['LOCK 3 · BULKHEAD',76,P.am]],.35,3.14,-2.42);
+  for(const x of [-.65,1.35]) C(.035,.045,1.0,ir,x,2.62,-2.46)
+  Pp([-2.7,2.42,-2.55],[2.7,2.42,-2.55],.075,cu);
+  for(const x of [-2.1,-1.25,1.95,2.55]){const vw2=tor(br,.13,.028,8,20);
+    put(g,vw2,x,2.72,-2.5)
+    C(.03,.03,.3,br,x,2.52,-2.53)}
+  for(const x of [-.9,1.6]){const lb=makeSphere(glowM(P.am),.085,14,10);
+    put(g,lb,x,3.18,-2.42)}
+  for(const [x,y] of [[.35,6.9],[4.72,5.9],[5.95,5.0]]){Pp([x,7.6,-5.15],[x,y,-5.15],.065,cu)
+  }
+  const ik=addGroup(g,2.35,4.6,-5.25);
+  addBox(ik,.62,.95,.2,dk,0,0,0);
+  addPlane(ik,.56,.88,dynM(R,'ikTex',360,560),0,0,.12);
+  const horn=addCylinder(ik,.05,.19,.26,br,0,.66,.08,20)
+  setRotation(horn,.7);
+  R.waterM=createTidalWaterMaterial(tex.foam);
+  R.lvl=mesh(new PlaneGeometry(6.38,4.78,72,54),R.waterM);
+  setRotation(R.lvl,-PI/2)
+  put(g,R.lvl,0,0,1.2);
+  R.buoy=addGroup(g,-0.55,.3,.75,0,1.38);
+  const bb=addCylinder(R.buoy,.36,.42,.12,standardMaterial(P.ru,.75,.3),0,-.05,0,24);
+  addCylinder(R.buoy,.38,.38,.06,standardMaterial(P.sl,.7,.2),0,.02,0,24)
+  addCylinder(R.buoy,.20,.30,.62,standardMaterial(P.br,.5,.6),0,.35,0,24);
+  for(const [y,r] of [[.18,.29],[.52,.23]]){const bd=tor(rs,r,.035,8,26)
+    setRotation(bd,PI/2);
+    bd.position.y=y;
+    R.buoy.add(bd)}
+  const dome=makeSphere(standardMaterial(P.sd,.6,.5),.20,22,12);
+  dome.scale.y=.18;
+  dome.position.y=.65;
+  R.buoy.add(dome);
+  addCylinder(R.buoy,.028,.028,.20,ir,0,.78,0)
+  const blamp=makeSphere(glowM(P.am),.105,16,12);
+  blamp.position.y=.92;
+  R.buoy.add(blamp);
+  sign(R.buoy,.60,.24,420,170,[['TIDE GAUGE',74,P.ch]],0,.32,.30)
+  R.tube=new Group();
+  setPosition(R.tube,1.7,.3,.6);
+  setRotation(R.tube,.2,.6,1.25);
+  g.add(R.tube);
+  [[.14,.14,.78,cu,0,0,0,22],[.16,.16,.14,br,0,.44,0,22],[.15,.12,.1,vd,0,-.42,0,22]].map(a=>addCylinder(R.tube,
+  ...a))
+  rep(3,i=>{const r=tor(br,.145,.02,6,22);setRotation(r,PI/2);r.position.y=-.25+i*.25;R.tube.add(r)
+  });
+  for(const dx of [-.22,.22]) Pp([2.9+dx,0,-1.05],[2.9+dx,3.1,-1.05],.035,ir)
+  for(let i=0;i<9;i++) Pp([2.68,.3+i*.32,-1.05],[3.12,.3+i*.32,-1.05],.026,br);
+  for(const [x,z] of [[-6.3,-.6],[6.2,3.1]]){
+    rep(16,i=>{
+      const link=tor(ir,.07,.018,6,12)
+      setPosition(link,x+sin(i*.7)*.05,6.6-i*.13,z);setRotation(link,0,i%2?1.4:0);g.add(link)
+    });
+    const hook=tor(ir,.16,.035,8,18,4.2);
+    setPosition(hook,x,4.35,z)
+    setRotation(hook,0,0,2.4);
+    g.add(hook)
+  }
+  const pump=addGroup(g,-6.14,2.3,-1.2,.5);
+  addCylinder(pump,.42,.48,1.5,standardMaterial('#2e5a58',.45,.6,tex.steel),0,.75,0,24);
+  addCylinder(pump,.2,.3,.4,br,0,1.7,0,18)
+  const fly=tor(ir,.55,.06,10,34);
+  setPosition(fly,.62,.85,0);
+  setRotation(fly,0,PI/2);
+  pump.add(fly);
+  R.fly=fly;
+  rep(6,i=>{
+    const a=i/6*PI*2;const sp=addCylinder(fly,.03,.03,.55,ir,cos(a)*.27,sin(a)*.27,0)
+    setRotation(sp,0,0,a-PI/2)});
+  Pp([-6.35,4.2,-1.2],[-6.6,7.4,-2.2],.08,cu);
+  rep(4,i=>{
+    const x=6.14,z=3.4-i*.52;C(.21,.21,1.55,i%2?vd:standardMaterial('#6d5a3a',.5,.5),x,3.1,z,18)
+    C(.07,.14,.22,br,x,3.98,z,12);const vw=tor(rs,.11,.025,6,16);setPosition(vw,x,4.16,z);setRotation(vw,PI/2);g.add(vw)
+  });
+  const crateM=standardMaterial('#8a6f4d',.85,0,tex.wood);
+  [[-6.2,2.75,3.6,.9,.2],[-6.1,3.6,3.7,.7,-.15],[-5.2,2.65,4.1,.7,.5],[6.3,2.7,-4.7,.8,.1],[-6.3,2.7,-4.6,.8,.3]].forEach(([x,
+  y,z,s,r])=>{
+    const c=B(s,s*.82,s,crateM,x,y,z,r)
+    B(s*1.04,.08,s*1.04,standardMaterial('#5a4030',.85,0),x,y+s*.38,z,r)
+  });
+  for(const [x,z,col] of [[-6.4,1.9,P.wt],[-5.8,2.5,'#9a4a34'],[6.5,4.6,P.sl]]){
+    C(.34,.34,.95,standardMaterial(col,.55,.4),x,2.78,z,22)
+    for(const y of [2.45,2.8,3.15]){const r=tor(ir,.35,.025,6,26);
+      setRotation(r,PI/2);
+      put(g,r,x,y,z)}
+  }
+  const shelf=addGroup(g,5.15,3.4,.4,-PI/2);
+  rep(3,s=>{
+    addBox(shelf,1.9,.07,.42,wd,0,s*.78,0);rep(6,i=>{
+      const hgt=.34+((i*37+s*13)%10)/38
+      const jar=addCylinder(shelf,.085,.09,hgt,new Phys({
+        color:['#1d3d38','#4f3c1c','#263e42','#45281c'][(i+s)%4],transparent:true,opacity:.97,roughness:.2
+      }),-.78+i*.31,s*.78+hgt/2+.05,0,14)
+      addCylinder(shelf,.07,.07,.06,br,-.78+i*.31,s*.78+hgt+.08,0,12)
+    })
+  });
+  for(const dx of [-.95,.95]) addBox(shelf,.08,2.3,.42,wd,dx,.75,0);
+  rep(4,i=>{
+    const r=tor(standardMaterial('#57492e',.95,0),.34-i*.045,.042,8,28)
+    setRotation(r,PI/2);put(g,r,-3.55,2.36+i*.07,2.45)});
+  const life=addGroup(g,-5.95,5.4,-2.6,PI/2);
+  life.add(tor(standardMaterial('#e9e2cc',.8,0),.46,.14,12,32))
+  rep(4,i=>{
+    const a=i/4*PI*2+.4;const seg=tor(rs,.46,.145,12,8,.7);setRotation(seg,0,0,a);life.add(seg)
+  });
+  const coat=addGroup(g,6.15,4.6,2.6,-PI/2)
+  const coatBody=addCylinder(coat,.20,.34,1.25,standardMaterial('#a87c2e',.65,.05),0,-.5,0,16);
+  coatBody.scale.z=.55;
+  const sou=addCylinder(coat,.30,.36,.12,standardMaterial('#a87c2e',.65,.05),0,.28,0,18)
+  sou.scale.z=.8;
+  addCylinder(coat,.17,.19,.2,standardMaterial('#b57f24',.65,.05),0,.4,0,16);
+  R.chain=[];
+  rep(28,i=>{const l=tor(ir,.058,.026,6,12)
+    setRotation(l,0,i%2?1.3:0);g.add(l);R.chain.push(l)});
+  R.hover=new Sprite(new SpriteMaterial({
+    map:canvasTexture(160,160,(c)=>{
+      pen(c,fade(P.am,.95),7)
+      beginPath(c);arcPath(c,80,80,68,0,7);strokePath(c);const r=radial(c,80,80,8,80,80,78,[0,fade(P.am,.28),1,fade(P.am,0)]);rect(c,r,0,0,160,160)
+    }),transparent:true,depthWrite:false}))
+  R.hover.scale.set(2.4,2.4,1);
+  R.hover.visible=false;
+  g.add(R.hover);
+  R.hoverG={1:[slu,pil],2:[desk],3:[tel,man],4:[R.buoy,R.tube],5:[baro],6:[bh,ik]
+  }
+  return g
+}
+export function syncSceneWithPuzzleState(R,st,shw,t,doorK=0,tum={},ringKick=0){
+  R.lvl.visible=shw>.03;
+  R.lvl.position.y=max(.04,shw)
+  const spread=shw>2.25?1+min(.55,(shw-2.25)*.8):1;
+  R.lvl.scale.set(spread,shw>2.25?1.35:1,1);
+  R.buoy.position.y=buoyY(shw,t)+.18
+  setRotation(R.buoy,shw>.1?cos(t*1.3)*.05:0,0,shw>.1?sin(t*1.7)*.07:0);
+  R.tube.visible=!st.items.includes('tube');
+  R.tube.position.y=buoyY(shw,t+2)+.1
+  setRotation(R.tube,.2,.6,1.25+(shw>.1?sin(t*2)*.1:0));
+  const fill=max(.02,shw);
+  R.sight.scale.y=fill;
+  R.sight.position.y=fill/2;
+  R.sightB.position.y=fill+.06
+  const cols=[P.ru,P.vd];
+  R.lamps[0].material.color.set(st.lock1?cols[1]:cols[0]);
+  R.lamps[1].material.color.set(st.lock2?cols[1]:cols[0])
+  R.lamps[2].material.color.set(st.lock3||st.lvl>=3?cols[1]:cols[0]);
+  R.pin3d.visible=!st.items.includes('pin');
+  R.drawer.visible=st.drawer
+  R.deskW.visible=st.weightIn;
+  setRotation(R.beam,0,0,st.weightIn?-.16:sin(t*.8)*.02);
+  setRotation(R.relay,st.lock2?-1.9:0);
+  R.relay.position.y=st.lock2?.12 :.34
+  setRotation(R.pivot,0,-doorK*3.62);
+  const kick=ringKick?max(0,1-(performance.now()-ringKick)/225):0;
+  setRotation(R.wheel,0,0,-(tum.wheel||0)*5.2+sin(kick*PI)*.12);
+  (R.bolts||[]).map((b,i)=>{
+    const k=st.esc?min(1,max(0,((tum.elapsed||0)-i*130)/130)):0;const r=1.28-k*.34,a=b.userData.a
+    setPosition(b,1.52+cos(a)*r,sin(a)*r,.14)});
+  (R.chain||[]).map((l,i)=>{
+    const k=i/27,a=R.buoy.position;setPosition(l,a.x-.3+(-1.80-a.x+.3)*k,a.y+.10+(shw*.5+.2-a.y-.10)*k-sin(k*PI)*.22,
+    .75-k*1.05)})
+  setRotation(R.fly,t*(shw>.1?.7 :.12),PI/2);
+  const cyc=t%7.5;
+  const flash=[0,1.5,3.0].some(s=>cyc>s&&cyc<s+1.05)?1:0;
+  R.beacon.material.opacity=flash?1 :.12
+  const bs=flash?1.12 :.45;
+  R.beacon.scale.set(bs,bs,1);
+  if(R.beamG) R.beamG.material.opacity=flash?.95:0
+}
+export function redrawFaces(R,st){const redo=(d,fn)=>{d.g.clearRect(0,0,d.w,d.h);
+    fn(d.g,d.w,d.h);
+    d.t.needsUpdate=true};
+  redo(R.dialT,(g,w,h)=>dialFace(g,w,h,st.nch))
+  redo(R.manoT,(g,w,h)=>manometerFace(g,w,h,st.spec));
+  redo(R.matTex,(g,w,h)=>drawTideChartMatrix(g,w,h,st.cardIn));
+  redo(R.baroT,(g,w,h)=>drawBarographPaper(g,w,h,st.baro))
+  redo(R.hatchT,(g,w,h)=>hatchFace(g,w,h,st.rings,st.esc));
+  redo(R.keyTex,(g,w,h)=>{
+    keyFace(g,w,h,st.kp,st.lock2,st.vane);mono(g,st.lock2?'RELAY OPEN · VANE W' :'MANO + CARD',w/2,h*.955,34,st.lock2?'#9fd3c2' :P.ho)
+  });
+  redo(R.ikTex,(g,w,h)=>{
+    plate(g,4,4,w-8,h-8,'#1d3236');cap(g,'STALL',w/2,58,52,P.am,4);cap(g,'MONITOR',w/2,112,52,P.am,4)
+    rep(7,i=>{setFill(g,P.ik);beginPath(g);roundRect(g,55,165+i*30,w-110,13,7);fillPath(g)
+    });disc(g,w/2,430,30,P.ru);pen(g,P.br,6);strokePath(g);mono(g,'HINT 90s',w/2,512,38,P.ch)
+  })
 }
