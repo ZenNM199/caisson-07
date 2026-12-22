@@ -444,7 +444,7 @@ export function buildLockAssemblies(sc,tex,R,st){
   rep(4,i=>{
     const a=i/4*PI*2+.4;addPipe(stool,[cos(a)*.26,.64,sin(a)*.26],[cos(a)*.34,0,sin(a)*.34],.03,ir)
   })
-  const tel=addGroup(g,5.08,2.3,-2.62,-.06,1.26);
+  const tel=addGroup(g,5.32,2.3,-2.62,-.06,1.26);
   addBox(tel,1.15,2.5,.5,steelP,0,1.25,-.1);
   const kface=addPlane(tel,1.02,1.56,dynM(R,'keyTex',560,860),0,1.62,.17)
   R.keys3d={};
@@ -463,7 +463,7 @@ export function buildLockAssemblies(sc,tex,R,st){
   addCylinder(tel,.05,.05,.22,cu,-.98,1.18,.1);
   addCylinder(tel,.05,.05,.22,cu,-.82,1.18,.1);
   addPipe(tel,[-1.05,1.3,.1],[-.65,1.42,.1],.02,br)
-  const man=addGroup(g,4.85,4.72,-5.15,-.06,1.32);
+  const man=addGroup(g,4.42,4.72,-5.15,-.06,1.32);
   addBox(man,1.25,1.7,.34,steelP,0,0,-.08);
   addPlane(man,1.14,1.55,dynM(R,'manoT',560,760),0,0,.12)
   Pp([6.0,2.7,-3.6],[5.9,2.55,-2.2],.08,cu);
@@ -472,7 +472,7 @@ export function buildLockAssemblies(sc,tex,R,st){
   B(2.76,1.96,.08,woodD,2.55,6.22,-5.44);
   B(1.42,1.30,.1,woodD,3.01,4.52,-5.42);
   Pl(1.34,1.22,dynM(R,'matTex',640,560),3.01,4.52,-5.35)
-  const baro=addGroup(g,-6.02,4.20,-3.85,.62);
+  const baro=addGroup(g,-5.78,4.10,-3.85,.62);
   addBox(baro,1.05,.14,.6,wd,0,-.62,0);
   for(const dx of [-.45,.45]) addBox(baro,.09,1.15,.5,wd,dx,-1.2,0)
   addBox(baro,1.0,1.18,.42,standardMaterial('#4a3a22',.65,.15,tex.wood),0,0,-.06);
